@@ -1,5 +1,20 @@
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
+const wrapDelta = (angle, base, span) => {
+  let d = angle - base;
+  const half = span * 0.5;
+  if (d > half) d -= span;
+  else if (d < -half) d += span;
+  return d;
+};
+
+const getScreenAngle = () => {
+  if (window.screen?.orientation && typeof window.screen.orientation.angle === "number") {
+    return window.screen.orientation.angle;
+  }
+  return typeof window.orientation === "number" ? window.orientation : 0;
+};
+
 const springStep = (state, target, stiffness, damping, precision, dt) => {
   if (state.settled || dt === 0) return state.settled;
   const delta = target - state.value;
@@ -24,44 +39,196 @@ export const createCardMotion = (surface, card) => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const coarsePointer = window.matchMedia("(pointer: coarse)");
   const exitDelay = 500;
-  const tiltSpring = { stiffness: 0.05, damping: 0.45, precision: 0.01 };
-  const detailSpring = { stiffness: 0.066, damping: 0.25, precision: 0.01 };
+  const tiltSpring = { stiffness: 0.05, damping: 0.45, precision: 0.002 };
+  const detailSpring = { stiffness: 0.066, damping: 0.25, precision: 0.002 };
+
+  // Cache direct GPU compositor layer references so per-frame updates never
+  // cascade CSS custom properties across ~80 card DOM descendants.
+  const layers = {
+    auraFollow: surface.querySelector(".card-aura__follow"),
+    shadow: card.querySelector(".card__shadow"),
+    edgeLight: card.querySelector(".card__edge-light"),
+    edgePrimary: card.querySelector(".card__edge-spot--primary"),
+    edgeRim: card.querySelector(".card__edge-spot--rim"),
+    rimSheet: card.querySelector(".rim-foil__sheet"),
+    rimPrimary: card.querySelector(".rim-foil__spot--primary"),
+    rimSecondary: card.querySelector(".rim-foil__spot--rim"),
+    spotPrimary: card.querySelector(".card__spot--primary"),
+    spotRim: card.querySelector(".card__spot--rim"),
+    circuits: card.querySelector(".card__circuits"),
+    security: card.querySelector(".card__security"),
+    securitySheen: card.querySelector(".card__security-sheen"),
+    flare: card.querySelector(".card__flare"),
+    photoSheens: [...card.querySelectorAll(".photo__sheen")],
+  };
 
   let tiltFactor = 1.5;
   let scaleFactor = 1.02;
-  let active = false;
   let softSprings = false;
   let frame = null;
   let lastTime = performance.now();
-  let enterTimer = null;
   let exitTimer = null;
-  let pendingTarget = null;
   let destroyed = false;
+
+  // Cached layout geometry of the non-transforming surface container so
+  // pointermove and rAF never trigger synchronous getBoundingClientRect() reflows.
+  let cachedRect = null;
+  let cardW = 1000;
+  let cardH = 500;
+  let rectDirty = true;
+
+  const measureSurface = () => {
+    const r = surface.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      cachedRect = r;
+      cardW = r.width;
+      cardH = r.height;
+      rectDirty = false;
+    }
+  };
+
+  const markRectDirty = () => {
+    rectDirty = true;
+  };
 
   const x = springState(0.5);
   const y = springState(0.5);
   const activation = springState(0);
   const target = { x: 0.5, y: 0.5, activation: 0 };
 
-  const writeVariables = () => {
-    const rotation = tiltFactor * 10;
-    const scale = 1 + (scaleFactor - 1) * activation.value;
-    surface.style.setProperty("--hover-tilt-x", x.value.toFixed(6));
-    surface.style.setProperty("--hover-tilt-y", y.value.toFixed(6));
-    surface.style.setProperty("--hover-tilt-scale", scale.toFixed(6));
-    surface.style.setProperty("--hover-tilt-opacity", activation.value.toFixed(6));
-    surface.style.setProperty("--hover-tilt-rotation-x", `${rotation}deg`);
-    surface.style.setProperty("--hover-tilt-rotation-y", `${rotation}deg`);
-    surface.style.setProperty("--hover-tilt-at-edge", "0");
+  let lastX = NaN;
+  let lastY = NaN;
+  let lastOp = NaN;
+  let lastTilt = NaN;
+  let lastScale = NaN;
+  let lastReduced = null;
+
+  const writeLayers = (force = false) => {
+    const isReduced = reducedMotion.matches;
+    const xVal = isReduced ? 0.5 : x.value;
+    const yVal = isReduced ? 0.5 : y.value;
+    const op = isReduced ? 0 : activation.value;
+    const rotation = isReduced ? 0 : tiltFactor * 10;
+    const scale = isReduced ? 1 : 1 + (scaleFactor - 1) * op;
+
+    if (
+      !force &&
+      Math.abs(xVal - lastX) < 0.0003 &&
+      Math.abs(yVal - lastY) < 0.0003 &&
+      Math.abs(op - lastOp) < 0.0005 &&
+      rotation === lastTilt &&
+      scale === lastScale &&
+      isReduced === lastReduced
+    ) {
+      return;
+    }
+
+    lastX = xVal;
+    lastY = yVal;
+    lastOp = op;
+    lastTilt = rotation;
+    lastScale = scale;
+    lastReduced = isReduced;
+
+    const dx = xVal - 0.5;
+    const dy = yVal - 0.5;
+    const px = dx * cardW;
+    const py = dy * cardH;
+
+    // 1. Main 3D card tilt + subtle lift scale
+    const rx = (yVal * rotation * 2 - rotation).toFixed(3);
+    const ry = ((1 - xVal) * rotation * 2 - rotation).toFixed(3);
+    card.style.transform = `scale3d(${scale.toFixed(5)},${scale.toFixed(5)},1) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+    // 2. Ambient background aura (pure translate3d + opacity, kept tightly behind card)
+    if (layers.auraFollow) {
+      layers.auraFollow.style.transform = `translate3d(${(px * 0.28).toFixed(2)}px,${(py * 0.28).toFixed(2)}px,0)`;
+      layers.auraFollow.style.opacity = (0.45 + op * 0.4).toFixed(3);
+    }
+
+    // 3. Dynamic drop shadow (static pre-rasterized shadow moved via translate3d)
+    if (layers.shadow) {
+      const shX = (dx * 2 * cardW * 0.014).toFixed(2);
+      const shY = (dy * 2 * cardW * 0.007).toFixed(2);
+      layers.shadow.style.transform = `translate3d(${shX}px,${shY}px,0)`;
+    }
+
+    // 4. Outer edge glow behind card
+    if (layers.edgeLight) {
+      layers.edgeLight.style.opacity = (0.2 + op * 0.68).toFixed(3);
+    }
+    if (layers.edgePrimary) {
+      layers.edgePrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
+    }
+    if (layers.edgeRim) {
+      layers.edgeRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
+    }
+
+    // 5. Colored metallic foil rim sheet + rim specular highlights
+    if (layers.rimSheet) {
+      const rxOff = (-dx * cardW * 0.46).toFixed(2);
+      const ryOff = (-dy * cardH * 0.46).toFixed(2);
+      layers.rimSheet.style.transform = `translate3d(${rxOff}px,${ryOff}px,0)`;
+    }
+    if (layers.rimPrimary) {
+      layers.rimPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
+      layers.rimPrimary.style.opacity = (0.34 + op * 0.62).toFixed(3);
+    }
+    if (layers.rimSecondary) {
+      layers.rimSecondary.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
+      layers.rimSecondary.style.opacity = (0.24 + op * 0.5).toFixed(3);
+    }
+
+    // 6. Surface pointer spotlight + opposite-corner accent glow
+    if (layers.spotPrimary) {
+      layers.spotPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
+      layers.spotPrimary.style.opacity = (0.26 + op * 0.62).toFixed(3);
+    }
+    if (layers.spotRim) {
+      layers.spotRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
+      layers.spotRim.style.opacity = (0.2 + op * 0.52).toFixed(3);
+    }
+
+    // 7. Micro-etched circuit traces (static SVG, opacity modulated smoothly)
+    if (layers.circuits) {
+      layers.circuits.style.opacity = (0.025 + op * 0.065).toFixed(3);
+    }
+
+    // 8. Guilloche security rosette & geometric linework sheen
+    if (layers.security) {
+      layers.security.style.opacity = (0.1 + op * 0.36).toFixed(3);
+    }
+    if (layers.securitySheen) {
+      const sxOff = (-dx * cardW * 0.55).toFixed(2);
+      const syOff = (-dy * cardH * 0.55).toFixed(2);
+      layers.securitySheen.style.transform = `translate3d(${sxOff}px,${syOff}px,0)`;
+    }
+
+    // 9. Diagonal specular flare sweep
+    if (layers.flare) {
+      const fxOff = (-dx * cardW * 0.65).toFixed(2);
+      layers.flare.style.transform = `translate3d(${fxOff}px,0,0)`;
+      layers.flare.style.opacity = (0.05 + op * 0.26).toFixed(3);
+    }
+
+    // 10. Subtle portrait sheen tracking
+    const photoX = (dx * cardW * 0.24).toFixed(2);
+    const photoY = (dy * cardH * 0.3).toFixed(2);
+    for (let i = 0; i < layers.photoSheens.length; i++) {
+      layers.photoSheens[i].style.transform = `translate3d(${photoX}px,${photoY}px,0)`;
+    }
   };
 
   const tick = (now) => {
     frame = null;
     if (destroyed) return;
 
+    if (rectDirty) measureSurface();
+
     const elapsed = clamp(now - lastTime, 0, 1000 / 30);
     const dt = (elapsed * 60) / 1000;
     lastTime = now;
+
     const positionStiffness = softSprings ? tiltSpring.stiffness * 0.2 : tiltSpring.stiffness;
     const positionDamping = softSprings ? tiltSpring.damping * 0.5 : tiltSpring.damping;
     const activationStiffness = softSprings ? detailSpring.stiffness * 0.2 : detailSpring.stiffness;
@@ -77,14 +244,16 @@ export const createCardMotion = (surface, card) => {
       detailSpring.precision,
       dt,
     );
-    if (target.activation === 0 && activation.settled) active = false;
-    writeVariables();
 
-    if (!x.settled || !y.settled || !activation.settled) frame = requestAnimationFrame(tick);
+    writeLayers();
+
+    if (!x.settled || !y.settled || !activation.settled) {
+      frame = requestAnimationFrame(tick);
+    }
   };
 
   const requestTick = (resetTime = true) => {
-    if (frame === null && !destroyed) {
+    if (frame === null && !destroyed && !document.hidden) {
       if (resetTime) lastTime = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -99,32 +268,29 @@ export const createCardMotion = (surface, card) => {
 
   const applyActiveTarget = (nextX, nextY) => {
     clearExitTimer();
-    active = true;
     softSprings = false;
-    target.x = clamp(nextX, 0, 1);
-    target.y = clamp(nextY, 0, 1);
+    const cx = clamp(nextX, 0, 1);
+    const cy = clamp(nextY, 0, 1);
+
+    // Avoid re-waking the rAF loop for sub-pixel sensor noise when settled
+    if (
+      x.settled &&
+      y.settled &&
+      activation.settled &&
+      target.activation === 1 &&
+      Math.abs(cx - target.x) < 0.0015 &&
+      Math.abs(cy - target.y) < 0.0015
+    ) {
+      return;
+    }
+
+    target.x = cx;
+    target.y = cy;
     target.activation = 1;
     x.settled = false;
     y.settled = false;
     activation.settled = false;
     requestTick();
-  };
-
-  const setActiveTarget = (nextX, nextY) => {
-    pendingTarget = { x: nextX, y: nextY };
-    if (active) {
-      pendingTarget = null;
-      applyActiveTarget(nextX, nextY);
-      return;
-    }
-    if (enterTimer !== null) return;
-    enterTimer = setTimeout(() => {
-      enterTimer = null;
-      if (!pendingTarget) return;
-      const next = pendingTarget;
-      pendingTarget = null;
-      applyActiveTarget(next.x, next.y);
-    }, 0);
   };
 
   const setRestTarget = () => {
@@ -140,11 +306,6 @@ export const createCardMotion = (surface, card) => {
 
   const scheduleRest = () => {
     clearExitTimer();
-    if (enterTimer !== null) {
-      clearTimeout(enterTimer);
-      enterTimer = null;
-    }
-    pendingTarget = null;
     exitTimer = setTimeout(() => {
       exitTimer = null;
       setRestTarget();
@@ -152,11 +313,11 @@ export const createCardMotion = (surface, card) => {
   };
 
   const updatePointerTarget = (event) => {
-    const rect = card.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    setActiveTarget(
-      (event.clientX - rect.left) / rect.width,
-      (event.clientY - rect.top) / rect.height,
+    if (rectDirty || !cachedRect) measureSurface();
+    if (!cachedRect || !cachedRect.width || !cachedRect.height) return;
+    applyActiveTarget(
+      (event.clientX - cachedRect.left) / cachedRect.width,
+      (event.clientY - cachedRect.top) / cachedRect.height,
     );
   };
 
@@ -166,6 +327,7 @@ export const createCardMotion = (surface, card) => {
   };
 
   const handlePointerEnter = (event) => {
+    measureSurface();
     updatePointerTarget(event);
   };
 
@@ -174,6 +336,7 @@ export const createCardMotion = (surface, card) => {
   };
 
   const handlePointerDown = (event) => {
+    measureSurface();
     if (event.isTrusted) gyro.suspend();
   };
 
@@ -184,21 +347,18 @@ export const createCardMotion = (surface, card) => {
     source: null,
     baseBeta: null,
     baseGamma: null,
-    filteredGamma: 0,
-    filteredBeta: 0,
+    filteredX: 0,
+    filteredY: 0,
     lastEventAt: null,
     suspendedUntil: 0,
-    frame: null,
     orientationListener: null,
 
     reset() {
-      if (this.frame !== null) cancelAnimationFrame(this.frame);
-      this.frame = null;
       this.source = null;
       this.baseBeta = null;
       this.baseGamma = null;
-      this.filteredGamma = 0;
-      this.filteredBeta = 0;
+      this.filteredX = 0;
+      this.filteredY = 0;
       this.lastEventAt = null;
     },
 
@@ -226,6 +386,7 @@ export const createCardMotion = (surface, card) => {
       try {
         const state = await DeviceOrientationEvent.requestPermission();
         this.permissionRequested = true;
+        window.removeEventListener("pointerdown", requestGyroPermission, true);
         if (state === "granted") this.start();
       } catch {
         // Pointer interaction remains fully functional without sensor permission.
@@ -235,37 +396,54 @@ export const createCardMotion = (surface, card) => {
     },
 
     onOrientation(event) {
-      if (destroyed || event.beta == null || event.gamma == null) return;
-      if (performance.now() < this.suspendedUntil) return;
+      if (destroyed || document.hidden || reducedMotion.matches) return;
+      if (event.beta == null || event.gamma == null) return;
+      const now = performance.now();
+      if (now < this.suspendedUntil) return;
       if (this.source && event.type !== this.source) return;
       this.source = event.type;
 
       if (this.baseBeta === null || this.baseGamma === null) {
         this.baseBeta = event.beta;
         this.baseGamma = event.gamma;
-        this.filteredGamma = 0;
-        this.filteredBeta = 0;
-        this.lastEventAt = performance.now();
+        this.filteredX = 0;
+        this.filteredY = 0;
+        this.lastEventAt = now;
       }
 
-      const gamma = clamp(event.gamma - this.baseGamma, -24, 24);
-      const beta = clamp(event.beta - this.baseBeta, -28, 28);
-      const now = performance.now();
-      const elapsed = clamp(now - this.lastEventAt, 0, 64);
-      const easing = 1 - Math.exp(-elapsed / 140);
-      this.lastEventAt = now;
-      this.filteredGamma += (gamma - this.filteredGamma) * easing;
-      this.filteredBeta += (beta - this.filteredBeta) * easing;
+      // Wrap-safe shortest angular deltas prevent 180-deg gimbal snap/flashing
+      const rawGamma = wrapDelta(event.gamma, this.baseGamma, 180);
+      const rawBeta = wrapDelta(event.beta, this.baseBeta, 360);
 
-      if (this.frame !== null) return;
-      this.frame = requestAnimationFrame(() => {
-        this.frame = null;
-        if (destroyed || performance.now() < this.suspendedUntil) return;
-        setActiveTarget(
-          0.5 - (this.filteredGamma / 24) * 0.35,
-          0.5 - (this.filteredBeta / 28) * 0.35,
-        );
-      });
+      // Map device axes into current screen orientation (portrait & landscape)
+      const angle = ((getScreenAngle() % 360) + 360) % 360;
+      let tiltX;
+      let tiltY;
+      if (angle === 90) {
+        tiltX = rawBeta;
+        tiltY = -rawGamma;
+      } else if (angle === 270) {
+        tiltX = -rawBeta;
+        tiltY = rawGamma;
+      } else if (angle === 180) {
+        tiltX = -rawGamma;
+        tiltY = -rawBeta;
+      } else {
+        tiltX = rawGamma;
+        tiltY = rawBeta;
+      }
+
+      const clampedX = clamp(tiltX, -24, 24);
+      const clampedY = clamp(tiltY, -28, 28);
+
+      const elapsed = clamp(now - this.lastEventAt, 0, 64);
+      const easing = 1 - Math.exp(-elapsed / 120);
+      this.lastEventAt = now;
+      this.filteredX += (clampedX - this.filteredX) * easing;
+      this.filteredY += (clampedY - this.filteredY) * easing;
+
+      // Feed directly into the single unified spring loop (no duplicate rAF)
+      applyActiveTarget(0.5 - (this.filteredX / 24) * 0.38, 0.5 - (this.filteredY / 28) * 0.38);
     },
   };
 
@@ -275,20 +453,40 @@ export const createCardMotion = (surface, card) => {
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
     } else {
+      markRectDirty();
       requestTick(false);
     }
   };
 
-  const handleOrientationChange = () => gyro.reset();
-  const handleReducedMotion = () => requestTick();
+  const handleOrientationChange = () => {
+    gyro.reset();
+    markRectDirty();
+  };
+
+  const handleReducedMotion = () => {
+    writeLayers(true);
+    if (!reducedMotion.matches) requestTick();
+  };
+
   const requestGyroPermission = () => {
     void gyro.requestPermission();
   };
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(() => {
+      measureSurface();
+      writeLayers(true);
+    });
+    resizeObserver.observe(surface);
+  }
 
   surface.addEventListener("pointerenter", handlePointerEnter, { passive: true });
   surface.addEventListener("pointermove", handlePointerMove, { passive: true });
   surface.addEventListener("pointerleave", handlePointerLeave, { passive: true });
   surface.addEventListener("pointerdown", handlePointerDown, { passive: true });
+  window.addEventListener("resize", markRectDirty, { passive: true });
+  window.addEventListener("scroll", markRectDirty, { passive: true });
   window.addEventListener("orientationchange", handleOrientationChange);
   document.addEventListener("visibilitychange", handleVisibility);
   reducedMotion.addEventListener("change", handleReducedMotion);
@@ -310,35 +508,38 @@ export const createCardMotion = (surface, card) => {
     }
   }
 
-  writeVariables();
-  requestTick();
+  measureSurface();
+  writeLayers(true);
 
   return {
     setTiltFactor(value) {
       tiltFactor = clamp(Number(value) || 0, 0, 1.5);
-      writeVariables();
+      writeLayers(true);
     },
     setScaleFactor(value) {
       scaleFactor = clamp(Number(value) || 1, 1, 1.08);
-      writeVariables();
+      writeLayers(true);
     },
     destroy() {
       destroyed = true;
       clearExitTimer();
-      if (enterTimer !== null) clearTimeout(enterTimer);
-      pendingTarget = null;
       gyro.reset();
       if (frame !== null) cancelAnimationFrame(frame);
+      if (resizeObserver) resizeObserver.disconnect();
       surface.removeEventListener("pointerenter", handlePointerEnter);
       surface.removeEventListener("pointermove", handlePointerMove);
       surface.removeEventListener("pointerleave", handlePointerLeave);
       surface.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("resize", markRectDirty);
+      window.removeEventListener("scroll", markRectDirty);
       window.removeEventListener("orientationchange", handleOrientationChange);
       window.removeEventListener("pointerdown", requestGyroPermission, true);
       document.removeEventListener("visibilitychange", handleVisibility);
       reducedMotion.removeEventListener("change", handleReducedMotion);
-      window.removeEventListener("deviceorientation", gyro.orientationListener, true);
-      window.removeEventListener("deviceorientationabsolute", gyro.orientationListener, true);
+      if (gyro.orientationListener) {
+        window.removeEventListener("deviceorientation", gyro.orientationListener, true);
+        window.removeEventListener("deviceorientationabsolute", gyro.orientationListener, true);
+      }
     },
   };
 };
