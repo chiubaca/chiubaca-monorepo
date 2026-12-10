@@ -592,8 +592,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.4rem;
-        padding: 2rem 1rem;
+        gap: 1.5rem;
+        padding: 1.75rem 1.25rem;
       }
 
       .scene {
@@ -603,7 +603,7 @@
       .card-tilt {
         position: relative;
         display: block;
-        width: min(88vw, 1080px, calc(80dvh * 2));
+        width: min(80vw, 1000px, calc(76dvh * 2));
         aspect-ratio: 2 / 1;
         perspective: 750px;
         touch-action: none;
@@ -645,7 +645,7 @@
         opacity: 0.45;
       }
       body.is-portrait .card-tilt {
-        width: min(86vw, 410px, calc(76dvh * 0.667));
+        width: min(84vw, 400px, calc(74dvh * 0.667));
         aspect-ratio: 1024 / 1536;
       }
       .card-tilt > .card {
@@ -885,15 +885,6 @@
         /* Above the foil overlays so the headshot never picks up a holo wash. */
         z-index: 12;
       }
-      .card[data-layout="landscape"] .pass--landscape {
-        transform: translateY(-1.9cqw);
-      }
-      .card[data-layout="landscape"] .pass--landscape .metal-wedge {
-        transform: translateY(1.9cqw);
-      }
-      .card[data-layout="landscape"] .pass--landscape .wedge-slash {
-        transform: translateY(1.9cqw) skewX(-25deg);
-      }
       .card[data-layout="landscape"] .pass--landscape,
       .card[data-layout="portrait"] .pass--portrait {
         display: block;
@@ -1056,22 +1047,13 @@
 
       .rule {
         position: absolute;
-        height: 0.06cqw;
+        height: max(1px, 0.06cqw);
         background: rgba(255, 255, 255, 0.28);
       }
       .barcode {
         position: absolute;
-        background: repeating-linear-gradient(
-          90deg,
-          #d9d9d9 0 0.1cqw,
-          transparent 0.1cqw 0.25cqw,
-          #d9d9d9 0.25cqw 0.48cqw,
-          transparent 0.48cqw 0.6cqw,
-          #d9d9d9 0.6cqw 0.68cqw,
-          transparent 0.68cqw 0.92cqw,
-          #d9d9d9 0.92cqw 1.15cqw,
-          transparent 1.15cqw 1.3cqw
-        );
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32' preserveAspectRatio='none'%3E%3Cg fill='%23d9d9d9'%3E%3Crect x='0' y='0' width='2.5' height='32'/%3E%3Crect x='5' y='0' width='1.5' height='32'/%3E%3Crect x='9' y='0' width='4' height='32'/%3E%3Crect x='16' y='0' width='2' height='32'/%3E%3Crect x='21' y='0' width='1.5' height='32'/%3E%3Crect x='25' y='0' width='3.5' height='32'/%3E%3Crect x='31.5' y='0' width='1.5' height='32'/%3E%3Crect x='36' y='0' width='4.5' height='32'/%3E%3Crect x='43.5' y='0' width='2' height='32'/%3E%3Crect x='48' y='0' width='1.5' height='32'/%3E%3Crect x='52.5' y='0' width='3.5' height='32'/%3E%3Crect x='59' y='0' width='2' height='32'/%3E%3Crect x='64' y='0' width='4' height='32'/%3E%3Crect x='71' y='0' width='1.5' height='32'/%3E%3Crect x='75' y='0' width='3' height='32'/%3E%3Crect x='81' y='0' width='1.5' height='32'/%3E%3Crect x='85.5' y='0' width='4.5' height='32'/%3E%3Crect x='93' y='0' width='2' height='32'/%3E%3Crect x='98' y='0' width='3.5' height='32'/%3E%3Crect x='104.5' y='0' width='1.5' height='32'/%3E%3Crect x='109' y='0' width='4' height='32'/%3E%3Crect x='116' y='0' width='2.5' height='32'/%3E%3C/g%3E%3C/svg%3E")
+          0 0 / 100% 100% no-repeat;
         opacity: 0.85;
       }
 
@@ -1083,37 +1065,42 @@
         height: 10cqw;
         clip-path: polygon(0 0, 100% 0, 0 100%);
       }
+      /* Left rail: red chip, vertical JP name, and rule share one centered axis (4.5cqw). */
       .pass--landscape .red-chip {
         position: absolute;
-        left: 3.4cqw;
-        top: 8.2cqw;
-        width: 1.4cqw;
-        height: 1.4cqw;
+        left: 4.5cqw;
+        top: 6cqw;
+        width: 1.35cqw;
+        height: 1.35cqw;
+        transform: translateX(-50%);
         background: #f12431;
       }
       .pass--landscape .side-jp {
         position: absolute;
-        left: 3cqw;
-        top: 11.2cqw;
+        left: 4.5cqw;
+        top: 9.2cqw;
+        transform: translateX(-50%);
         writing-mode: vertical-rl;
         font-family: "Noto Sans TC", "Noto Sans JP", sans-serif;
-        font-size: 2.1cqw;
-        letter-spacing: 0.32em;
+        font-size: 2cqw;
+        line-height: 1;
+        letter-spacing: 0.3em;
         color: #e7e7e7;
       }
       .pass--landscape .side-line {
         position: absolute;
-        left: 3.9cqw;
-        top: 20.5cqw;
-        width: 0.07cqw;
-        height: 13cqw;
+        left: 4.5cqw;
+        top: 19.6cqw;
+        width: max(1px, 0.07cqw);
+        height: 21.2cqw;
+        transform: translateX(-50%);
         background: rgba(255, 255, 255, 0.28);
       }
       .pass--landscape .photo {
-        left: 8.3cqw;
-        top: 8.8cqw;
-        width: 26.2cqw;
-        height: 37.2cqw;
+        left: 8.6cqw;
+        top: 6cqw;
+        width: 25.6cqw;
+        height: 34.8cqw;
       }
       .pass--landscape .photo__accent {
         width: 3.2cqw;
@@ -1122,91 +1109,105 @@
         transform-origin: bottom right;
       }
       .pass--landscape .barcode {
-        left: 8.3cqw;
-        top: 47.9cqw;
-        width: 8cqw;
-        height: 2.3cqw;
+        left: 8.6cqw;
+        top: 42.6cqw;
+        width: 8.6cqw;
+        height: 2.2cqw;
       }
       .pass--landscape .photo-id {
         position: absolute;
-        left: 17.5cqw;
-        top: 48.1cqw;
-        font-size: 1.7cqw;
+        left: 18.6cqw;
+        top: 42.6cqw;
+        height: 2.2cqw;
+        display: flex;
+        align-items: center;
+        font-size: 1.55cqw;
         letter-spacing: 0.2em;
         color: #bcc3cf;
       }
 
+      /* Right column: unified 38.4cqw..94.8cqw (56.4cqw wide, 5.2cqw right safe margin). */
       .pass--landscape .logo-mark {
-        left: 38.1cqw;
-        top: 6.9cqw;
-        gap: 0.7cqw;
+        left: 38.8cqw;
+        top: 6.15cqw;
+        gap: 0.65cqw;
       }
       .pass--landscape .logo-mark i {
-        width: 2.2cqw;
-        height: 2.9cqw;
+        width: 2.1cqw;
+        height: 3.1cqw;
       }
       .pass--landscape .brand-words {
         position: absolute;
-        left: 44.4cqw;
-        top: 6.9cqw;
+        left: 44.8cqw;
+        top: 6cqw;
       }
       .pass--landscape .brand-name {
-        font-size: 4.2cqw;
+        font-size: 4.1cqw;
         font-weight: 600;
         letter-spacing: 0.04em;
         line-height: 1;
         color: #e9e9e9;
       }
       .pass--landscape .brand-sub {
-        margin-top: 0.5cqw;
-        font-size: 1.16cqw;
+        margin-top: 0.55cqw;
+        font-size: 1.12cqw;
         font-weight: 500;
-        letter-spacing: 0.6em;
+        letter-spacing: 0.58em;
+        line-height: 1;
         color: #bcc3cf;
       }
       .pass--landscape .vert-divider {
         position: absolute;
-        left: 72.5cqw;
-        top: 7.1cqw;
-        width: 0.07cqw;
-        height: 5.2cqw;
+        left: 73.2cqw;
+        top: 6.1cqw;
+        width: max(1px, 0.07cqw);
+        height: 5.7cqw;
         background: rgba(255, 255, 255, 0.3);
       }
       .pass--landscape .brand-jp {
         position: absolute;
-        left: 75.5cqw;
-        top: 7.5cqw;
+        left: 76.2cqw;
+        top: 6cqw;
+        height: 5.8cqw;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         font-family: "Noto Sans TC", "Noto Sans JP", sans-serif;
         font-size: 1.7cqw;
+        line-height: 1;
         color: #d5d6d9;
       }
       .pass--landscape .brand-city {
-        margin-top: 1.2cqw;
+        margin-top: 0;
         font-family: "Montserrat", sans-serif;
-        font-size: 1.16cqw;
+        font-size: 1.12cqw;
         letter-spacing: 0.24em;
+        line-height: 1;
         color: #bcc3cf;
       }
 
       .pass--landscape .rule--1 {
-        left: 38.2cqw;
-        top: 14.5cqw;
-        width: 56.8cqw;
+        left: 38.4cqw;
+        top: 13.8cqw;
+        width: 56.4cqw;
       }
       .pass--landscape .rule--2 {
-        left: 38.2cqw;
-        top: 19.2cqw;
-        width: 56.8cqw;
+        left: 38.4cqw;
+        top: 18.2cqw;
+        width: 56.4cqw;
       }
       .pass--landscape .rule--3 {
-        left: 38.2cqw;
-        top: 31.2cqw;
-        width: 56.8cqw;
+        left: 38.4cqw;
+        top: 33cqw;
+        width: 56.4cqw;
       }
       .pass--landscape .pass-label {
         position: absolute;
-        left: 38.2cqw;
-        top: 16.2cqw;
+        left: 38.4cqw;
+        top: 13.8cqw;
+        height: 4.4cqw;
+        display: flex;
+        align-items: center;
         font-size: 0.98cqw;
         letter-spacing: 0.24em;
         color: #bcc3cf;
@@ -1217,9 +1218,9 @@
       }
       .pass--landscape .person-name {
         position: absolute;
-        left: 39cqw;
-        top: 20.5cqw;
-        font-size: 6.7cqw;
+        left: 38.4cqw;
+        top: 20.4cqw;
+        font-size: 6.5cqw;
         font-weight: 600;
         letter-spacing: 0.01em;
         line-height: 1;
@@ -1227,11 +1228,12 @@
       }
       .pass--landscape .person-role {
         position: absolute;
-        left: 39cqw;
-        top: 27.5cqw;
-        font-size: 1.86cqw;
+        left: 38.4cqw;
+        top: 28.4cqw;
+        font-size: 1.8cqw;
         font-weight: 400;
         letter-spacing: 0.34em;
+        line-height: 1;
         color: #d7d9dd;
       }
       .pass--landscape .person-role .slash {
@@ -1244,21 +1246,21 @@
 
       .pass--landscape .social-row {
         position: absolute;
-        left: 34.7cqw;
-        top: 39.8cqw;
-        width: 56cqw;
-        height: 10cqw;
-        display: flex;
-        align-items: flex-start;
+        left: 38.4cqw;
+        top: 36.2cqw;
+        width: 56.4cqw;
+        height: 8.6cqw;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: start;
       }
       .pass--landscape .social {
-        position: absolute;
-        top: 0;
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1.1cqw;
-        width: 9cqw;
+        width: 100%;
         color: #cdd2dc;
         text-decoration: none;
         transition:
@@ -1280,8 +1282,8 @@
         color: #ffffff;
       }
       .pass--landscape .social svg {
-        width: 3.5cqw;
-        height: 3.5cqw;
+        width: 3.4cqw;
+        height: 3.4cqw;
         fill: currentColor;
       }
       .pass--landscape .social svg[fill="none"] {
@@ -1292,30 +1294,16 @@
       .pass--landscape .social span {
         font-size: 1.12cqw;
         letter-spacing: 0.04em;
+        line-height: 1;
         color: #d5d6d9;
-      }
-      .pass--landscape .social:nth-child(1) {
-        left: 4.2cqw;
-      }
-      .pass--landscape .social:nth-child(2) {
-        left: 14.6cqw;
-      }
-      .pass--landscape .social:nth-child(3) {
-        left: 26.4cqw;
-      }
-      .pass--landscape .social:nth-child(4) {
-        left: 38.8cqw;
-      }
-      .pass--landscape .social:nth-child(5) {
-        left: 50.8cqw;
       }
       .pass--landscape .social::before {
         content: "";
         position: absolute;
-        left: -0.7cqw;
-        top: -0.4cqw;
-        width: 0.06cqw;
-        height: 4.2cqw;
+        left: 0;
+        top: 0.2cqw;
+        width: max(1px, 0.06cqw);
+        height: 4.4cqw;
         background: rgba(255, 255, 255, 0.28);
       }
       .pass--landscape .social:nth-child(1)::before {
@@ -1341,6 +1329,7 @@
       }
 
       /* ---------- PORTRAIT ---------- */
+      /* Standardized 8.5cqw left/right content column (8.5cqw..91.5cqw = 83cqw wide). */
       .pass--portrait .metal-corner--tl {
         left: 0;
         top: 0;
@@ -1367,18 +1356,18 @@
         display: none;
       }
       .pass--portrait .logo-mark {
-        left: 11cqw;
-        top: 16cqw;
+        left: 10cqw;
+        top: 15cqw;
       }
       .pass--portrait .logo-mark i {
-        width: 3.6cqw;
-        height: 5cqw;
+        width: 3.4cqw;
+        height: 4.8cqw;
       }
       .pass--portrait .p-brand-name {
         position: absolute;
-        left: 22cqw;
-        top: 15.4cqw;
-        font-size: 6.9cqw;
+        left: 20.2cqw;
+        top: 14.5cqw;
+        font-size: 6.6cqw;
         font-weight: 700;
         letter-spacing: 0.04em;
         line-height: 1;
@@ -1390,27 +1379,28 @@
       }
       .pass--portrait .p-brand-sub {
         position: absolute;
-        left: 22.3cqw;
-        top: 22.5cqw;
-        font-size: 1.55cqw;
+        left: 20.5cqw;
+        top: 21.8cqw;
+        font-size: 1.5cqw;
         font-weight: 600;
-        letter-spacing: 0.55em;
+        letter-spacing: 0.56em;
+        line-height: 1;
         color: #bcc3cf;
       }
       .pass--portrait .p-brand-jp {
         position: absolute;
-        left: 22cqw;
-        top: 25cqw;
+        left: 19.6cqw;
+        top: 24.5cqw;
         font-family: "Noto Sans TC", "Noto Sans JP", sans-serif;
         font-size: 2.8cqw;
         letter-spacing: 0.1em;
         color: #d4d5d8;
       }
       .pass--portrait .photo--p {
-        left: 9cqw;
-        top: 30cqw;
-        width: 38cqw;
-        height: 46cqw;
+        left: 8.5cqw;
+        top: 28.5cqw;
+        width: 36cqw;
+        height: 45.5cqw;
       }
       .pass--portrait .photo--p img {
         object-position: center center;
@@ -1418,69 +1408,71 @@
 
       .pass--portrait .p-mid-line {
         position: absolute;
-        left: 50cqw;
-        top: 34cqw;
-        width: 0.08cqw;
-        height: 40cqw;
+        left: 48.2cqw;
+        top: 31.5cqw;
+        width: max(1px, 0.08cqw);
+        height: 39.5cqw;
         background: rgba(255, 255, 255, 0.24);
       }
       .pass--portrait .p-role-jp {
         position: absolute;
-        left: 54.5cqw;
-        top: 34.5cqw;
+        left: 52cqw;
+        top: 35.7cqw;
         font-family: "Noto Sans TC", "Noto Sans JP", sans-serif;
-        font-size: 3.1cqw;
+        font-size: 3cqw;
+        line-height: 1;
         color: #e2e3e5;
       }
       .pass--portrait .p-mini-rule {
         position: absolute;
-        left: 54.5cqw;
-        top: 40.5cqw;
-        width: 5cqw;
-        height: 0.08cqw;
+        left: 52cqw;
+        top: 41.7cqw;
+        width: 5.5cqw;
+        height: max(1px, 0.08cqw);
         background: rgba(255, 255, 255, 0.5);
       }
       .pass--portrait .p-name {
         position: absolute;
-        left: 54.3cqw;
-        top: 43cqw;
-        font-size: 7.1cqw;
+        left: 51.8cqw;
+        top: 44.4cqw;
+        font-size: 6.1cqw;
         font-weight: 700;
         letter-spacing: 0.02em;
         line-height: 1;
+        white-space: nowrap;
         color: #fff;
       }
       .pass--portrait .p-role {
         position: absolute;
-        left: 54.5cqw;
-        top: 51.5cqw;
-        font-size: 2.7cqw;
+        left: 52cqw;
+        top: 52.8cqw;
+        font-size: 2.45cqw;
         font-weight: 400;
-        line-height: 1.45;
+        line-height: 1.5;
         letter-spacing: 0.1em;
         color: #d2d4d8;
       }
 
       .pass--portrait .p-red-bar {
         position: absolute;
-        left: 9cqw;
-        top: 81.5cqw;
-        width: 0.32cqw;
+        left: 8.5cqw;
+        top: 81cqw;
+        width: max(2px, 0.45cqw);
         height: 42cqw;
         border-radius: 99px;
         background: linear-gradient(180deg, #f12431, rgba(142, 0, 9, 0.2));
       }
       .pass--portrait .social-list {
         position: absolute;
-        left: 15cqw;
-        right: 15cqw;
-        top: 80cqw;
+        left: 13.5cqw;
+        right: 8.5cqw;
+        top: 79.5cqw;
       }
       .pass--portrait .social--p {
         position: relative;
         display: flex;
         align-items: center;
-        gap: 5cqw;
+        gap: 4.5cqw;
         height: 9cqw;
         color: #e6eaf2;
         text-decoration: none;
@@ -1505,8 +1497,8 @@
         border-bottom: none;
       }
       .pass--portrait .social--p svg {
-        width: 5cqw;
-        height: 5cqw;
+        width: 4.8cqw;
+        height: 4.8cqw;
         fill: currentColor;
       }
       .pass--portrait .social--p svg[fill="none"] {
@@ -1533,24 +1525,27 @@
       }
       .pass--portrait .p-footer-rule {
         position: absolute;
-        left: 3cqw;
-        right: 3cqw;
-        top: 128.5cqw;
-        height: 0.08cqw;
+        left: 8.5cqw;
+        right: 8.5cqw;
+        top: 129cqw;
+        height: max(1px, 0.08cqw);
         background: rgba(255, 255, 255, 0.24);
       }
       .pass--portrait .barcode--p {
-        left: 45cqw;
-        top: 132cqw;
-        width: 23cqw;
-        height: 6cqw;
-        transform: translateX(-50%);
+        left: 33.5cqw;
+        top: 135.4cqw;
+        width: 22cqw;
+        height: 5.8cqw;
+        transform: none;
       }
       .pass--portrait .p-barcode-id {
         position: absolute;
         left: 58cqw;
-        top: 132.8cqw;
-        font-size: 1.7cqw;
+        top: 135.4cqw;
+        height: 5.8cqw;
+        display: flex;
+        align-items: center;
+        font-size: 1.8cqw;
         font-weight: 700;
         letter-spacing: 0.18em;
         color: #bcc3cf;
