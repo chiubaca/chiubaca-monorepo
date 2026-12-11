@@ -68,6 +68,8 @@ export const createCardMotion = (surface, card) => {
   let tiltFactor = 1.5;
   let scaleFactor = 1.02;
   let parallaxFactor = 1;
+  let flareWidth = 1;
+  let spotIntensity = 0.25;
   let softSprings = false;
   let frame = null;
   let lastTime = performance.now();
@@ -106,6 +108,8 @@ export const createCardMotion = (surface, card) => {
   let lastTilt = NaN;
   let lastScale = NaN;
   let lastParallax = NaN;
+  let lastFlareWidth = NaN;
+  let lastSpotIntensity = NaN;
   let lastReduced = null;
 
   const writeLayers = (force = false) => {
@@ -125,6 +129,8 @@ export const createCardMotion = (surface, card) => {
       rotation === lastTilt &&
       scale === lastScale &&
       depth === lastParallax &&
+      flareWidth === lastFlareWidth &&
+      spotIntensity === lastSpotIntensity &&
       isReduced === lastReduced
     ) {
       return;
@@ -136,6 +142,8 @@ export const createCardMotion = (surface, card) => {
     lastTilt = rotation;
     lastScale = scale;
     lastParallax = depth;
+    lastFlareWidth = flareWidth;
+    lastSpotIntensity = spotIntensity;
     lastReduced = isReduced;
 
     const dx = xVal - 0.5;
@@ -172,6 +180,10 @@ export const createCardMotion = (surface, card) => {
       layers.edgeRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
     }
 
+    // Smooth angle-based specular lobe (depends on viewing angle, never hand jitter)
+    const angleDist = dx * 1.15 + dy * 0.85;
+    const specLobe = Math.exp(-(angleDist * angleDist) * 9.5);
+
     // 5. Colored metallic foil rim sheet + thin-film phase cross-fade + speculars
     const rimPhase = 0.5 + 0.5 * Math.sin((dx * 1.65 + dy * 1.35) * Math.PI);
     if (layers.rimSheet) {
@@ -189,7 +201,7 @@ export const createCardMotion = (surface, card) => {
     }
     if (layers.rimPrimary) {
       layers.rimPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
-      layers.rimPrimary.style.opacity = (0.34 + op * 0.62).toFixed(3);
+      layers.rimPrimary.style.opacity = (0.34 + op * (0.48 + specLobe * 0.18)).toFixed(3);
     }
     if (layers.rimSecondary) {
       layers.rimSecondary.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
@@ -199,11 +211,11 @@ export const createCardMotion = (surface, card) => {
     // 6. Surface pointer spotlight + opposite-corner accent glow
     if (layers.spotPrimary) {
       layers.spotPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
-      layers.spotPrimary.style.opacity = (0.26 + op * 0.62).toFixed(3);
+      layers.spotPrimary.style.opacity = ((0.26 + op * 0.62) * spotIntensity).toFixed(3);
     }
     if (layers.spotRim) {
       layers.spotRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
-      layers.spotRim.style.opacity = (0.2 + op * 0.52).toFixed(3);
+      layers.spotRim.style.opacity = ((0.2 + op * 0.52) * spotIntensity).toFixed(3);
     }
 
     // 7. Micro-etched circuit traces (recessed deep plane: counter-parallax)
@@ -219,7 +231,7 @@ export const createCardMotion = (surface, card) => {
       const gxOff = (dx * cardW * 0.011 * depth).toFixed(2);
       const gyOff = (dy * cardH * 0.011 * depth).toFixed(2);
       layers.security.style.transform = `translate3d(${gxOff}px,${gyOff}px,0)`;
-      layers.security.style.opacity = (0.1 + op * 0.36).toFixed(3);
+      layers.security.style.opacity = (0.1 + op * (0.28 + specLobe * 0.2)).toFixed(3);
     }
     if (layers.securitySheen) {
       const sxOff = (-dx * cardW * 0.55).toFixed(2);
@@ -237,11 +249,13 @@ export const createCardMotion = (surface, card) => {
       ).toFixed(3);
     }
 
-    // 9. Diagonal specular flare sweep
+    // 9. Soft laminated-glass satin reflection pivoting smoothly with angle
     if (layers.flare) {
-      const fxOff = (-dx * cardW * 0.65).toFixed(2);
-      layers.flare.style.transform = `translate3d(${fxOff}px,0,0)`;
-      layers.flare.style.opacity = (0.05 + op * 0.26).toFixed(3);
+      const flareAngle = (dy * 20 - dx * 6).toFixed(2);
+      const fxOff = (-dx * cardW * 0.55).toFixed(2);
+      const fyOff = (-dy * cardH * 0.15).toFixed(2);
+      layers.flare.style.transform = `translate3d(${fxOff}px,${fyOff}px,0) rotate(${flareAngle}deg) scaleX(${flareWidth.toFixed(3)})`;
+      layers.flare.style.opacity = (0.03 + op * (0.09 + specLobe * 0.07)).toFixed(3);
     }
 
     // 10. Portrait sheen (behind cutout) + HUD brackets (front glass parallax)
@@ -561,6 +575,23 @@ export const createCardMotion = (surface, card) => {
     setParallaxFactor(value) {
       parallaxFactor = clamp(Number(value) || 0, 0, 3);
       writeLayers(true);
+    },
+    setFlareWidth(value) {
+      flareWidth = clamp(Number(value) || 1, 0.2, 2.2);
+      writeLayers(true);
+    },
+    setSpotIntensity(value) {
+      spotIntensity = clamp(Number(value) || 0, 0, 100) / 100;
+      writeLayers(true);
+    },
+    setFlareSoftness(value) {
+      if (!layers.flare) return;
+      const t = clamp(Number(value) || 0, 0, 100) / 100;
+      const outer = (2.5 + t * 24).toFixed(1);
+      const mid = (0.9 + t * 9.5).toFixed(1);
+      const peak = (0.38 - t * 0.28).toFixed(3);
+      const shoulder = (Number(peak) * (0.32 + t * 0.16)).toFixed(3);
+      layers.flare.style.background = `linear-gradient(110deg, transparent ${50 - Number(outer)}%, rgba(255,255,255,${shoulder}) ${50 - Number(mid)}%, rgba(255,255,255,${peak}) 50%, rgba(255,255,255,${shoulder}) ${50 + Number(mid)}%, transparent ${50 + Number(outer)}%)`;
     },
     destroy() {
       destroyed = true;
