@@ -89,7 +89,7 @@
   <body>
     <main class="stage">
       <div class="scene">
-        <div id="hoverTilt" class="card-tilt" data-variant="rose">
+        <div id="hoverTilt" class="card-tilt" data-variant="rose" data-hide-moire>
           <div class="card-aura" aria-hidden="true">
             <div class="card-aura__base"></div>
             <div class="card-aura__follow"></div>
@@ -118,6 +118,10 @@
                   <div class="face__body" aria-hidden="true">
                     <div class="card__spot card__spot--primary"></div>
                     <div class="card__spot card__spot--rim"></div>
+                    <div class="card__moire">
+                      <div class="card__moire-a"></div>
+                      <div class="card__moire-b"></div>
+                    </div>
                     <div class="card__circuits"></div>
                     <div class="card__security">
                       <div class="card__security-sheen"></div>
@@ -476,6 +480,14 @@
               aria-pressed="true"
             >
               GUILLOCHÉ
+            </button>
+            <button
+              class="swatch layer-toggle"
+              type="button"
+              data-layer="moire"
+              aria-pressed="false"
+            >
+              MOIRÉ
             </button>
           </div>
 
@@ -1774,6 +1786,39 @@
         opacity: 0.2;
       }
 
+      /* Dual-grating optical moire micro-diffraction: static base grating +
+         slightly angled companion grating translated via GPU translate3d(). */
+      .card__moire {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0.06;
+        -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 18%, transparent 94%);
+        mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 18%, transparent 94%);
+      }
+      .card__moire-a,
+      .card__moire-b {
+        position: absolute;
+        inset: -24px;
+        pointer-events: none;
+      }
+      .card__moire-a {
+        background: repeating-linear-gradient(
+          124deg,
+          rgba(164, 224, 255, 0.24) 0 1px,
+          transparent 1px 6px
+        );
+      }
+      .card__moire-b {
+        background: repeating-linear-gradient(
+          129deg,
+          rgba(255, 196, 224, 0.24) 0 1px,
+          transparent 1px 6.5px
+        );
+      }
+
       /* Delicate static micro-etched circuit traces recessed inside the card body
          (oversized so up to 3x 2.5D parallax never exposes an edge). */
       .card__circuits {
@@ -2254,7 +2299,8 @@
       .card-tilt[data-hide-edge] .card__edge-light,
       .card-tilt[data-hide-edge] .card-aura,
       .card-tilt[data-hide-circuits] .card__circuits,
-      .card-tilt[data-hide-security] .card__security {
+      .card-tilt[data-hide-security] .card__security,
+      .card-tilt[data-hide-moire] .card__moire {
         display: none;
       }
 

@@ -56,6 +56,8 @@ export const createCardMotion = (surface, card) => {
     rimSecondary: card.querySelector(".rim-foil__spot--rim"),
     spotPrimary: card.querySelector(".card__spot--primary"),
     spotRim: card.querySelector(".card__spot--rim"),
+    moire: card.querySelector(".card__moire"),
+    moireB: card.querySelector(".card__moire-b"),
     circuits: card.querySelector(".card__circuits"),
     security: card.querySelector(".card__security"),
     securitySheen: card.querySelector(".card__security-sheen"),
@@ -216,6 +218,17 @@ export const createCardMotion = (surface, card) => {
     if (layers.spotRim) {
       layers.spotRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
       layers.spotRim.style.opacity = ((0.2 + op * 0.52) * spotIntensity).toFixed(3);
+    }
+
+    // 6b. Optical moire micro-diffraction (dual-grating interference via pure GPU transform)
+    if (layers.moire) {
+      layers.moire.style.opacity = (0.06 + op * (0.14 + specLobe * 0.14)).toFixed(3);
+    }
+    if (layers.moireB) {
+      const mx = (dx * 24).toFixed(2);
+      const my = (dy * 16).toFixed(2);
+      const mRot = (dx * 4.5 - dy * 2.5).toFixed(2);
+      layers.moireB.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${mRot}deg)`;
     }
 
     // 7. Micro-etched circuit traces (recessed deep plane: counter-parallax)
