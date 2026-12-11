@@ -291,6 +291,80 @@
 }
 
 /*
+ * Callouts & featured asides: a slightly tilted taped index card in light mode,
+ * and a rough hand-drawn chalk box with a corner chalk star on the blackboard.
+ */
+:is(.amber-callout, .amber-small-hours) {
+  position: relative;
+  padding: var(--amber-space-6) var(--amber-space-7);
+  border: var(--amber-callout-border);
+  border-radius: var(--amber-radius);
+  background-color: var(--amber-callout-bg);
+  background-image: var(--amber-callout-bg-image);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: var(--amber-callout-bg-size);
+  box-shadow: var(--amber-callout-shadow);
+  rotate: var(--amber-callout-turn, -0.65deg);
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-out);
+}
+
+.amber-callout--tip {
+  background-color: var(--amber-callout-bg-tip);
+  --amber-callout-turn: 0.55deg;
+}
+
+:is(.amber-callout, .amber-small-hours):hover {
+  rotate: 0deg;
+}
+
+/* Masking tape strip across the top of the index card (light mode only). */
+:is(.amber-callout, .amber-small-hours)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.65rem;
+  inset-inline-start: 50%;
+  inline-size: 5.5rem;
+  block-size: 1.45rem;
+  translate: -50% 0;
+  rotate: -1.8deg;
+  border-inline: 1px dotted var(--amber-tape-edge);
+  background: var(--amber-tape);
+  opacity: var(--amber-callout-tape-opacity);
+  pointer-events: none;
+}
+
+/* Corner chalk star (dark mode only). */
+:is(.amber-callout, .amber-small-hours)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-end: -0.55rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  background: var(--amber-callout-star) no-repeat center / contain;
+  rotate: 12deg;
+  pointer-events: none;
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-spring);
+}
+
+:is(.amber-callout, .amber-small-hours):hover::after {
+  rotate: 24deg;
+}
+
+.amber-callout > * + * {
+  margin-block-start: var(--amber-space-3);
+}
+
+.amber-callout-label {
+  font-family: var(--amber-font-hand);
+  font-size: var(--amber-font-size-hand);
+  line-height: var(--amber-leading-hand);
+  color: var(--amber-color-accent);
+  text-shadow: var(--amber-hand-shadow);
+}
+
+/*
  * Code blocks are a dark paint swatch flicked with small coloured drops. The
  * drops stay faint, so syntax colours and comments keep at least 4.5:1
  * wherever they cross them.

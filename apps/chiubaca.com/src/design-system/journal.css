@@ -69,10 +69,8 @@
 }
 
 .amber-small-hours {
-  border-inline-start: var(--amber-aside-border-width) solid var(--amber-color-accent);
-  background: var(--amber-aside-rule-image) no-repeat 0 0 / 0.45rem 100%;
-  padding-inline-start: var(--amber-space-6);
   margin-block-start: var(--amber-space-10);
+  --amber-callout-turn: -0.6deg;
 }
 
 .amber-small-hours h2 {

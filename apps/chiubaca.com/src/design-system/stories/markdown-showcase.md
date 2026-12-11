@@ -60,6 +60,18 @@ These tasks are a record, not interactive form controls:
 >
 > > Sometimes a quoted thought contains another thought worth keeping.
 
+## Callouts
+
+<aside class="amber-callout">
+  <p class="amber-callout-label">Side note</p>
+  <p>In light mode this reads like an index card taped right onto the ruled page; in dark mode it becomes a rough chalk box with a corner star.</p>
+</aside>
+
+<aside class="amber-callout amber-callout--tip">
+  <p class="amber-callout-label">Quick tip</p>
+  <p>Keep callouts short — one or two sentences is the sweet spot before it turns into a separate section.</p>
+</aside>
+
 ## Code blocks
 
 A TypeScript example uses the same syntax highlighter as published notes:
