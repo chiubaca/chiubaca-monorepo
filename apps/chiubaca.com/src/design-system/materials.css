@@ -29,6 +29,10 @@
   --amber-notebook-rule-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23646b60' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-opacity='.38' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 5C20 4.55 40 5.45 62 4.9C84 4.45 104 5.4 126 5.1C148 4.75 168 4.4 190 5.25C212 5.6 234 4.55 258 4.95C282 5.45 304 4.5 328 5.15C352 5.55 374 4.6 400 5'/%3E%3Cpath stroke-opacity='.13' stroke-width='1' vector-effect='non-scaling-stroke' d='M0 5.1C30 5.45 56 4.6 88 5.15C122 5.55 154 4.65 194 4.95C234 5.35 272 4.55 314 5.25C350 5.5 376 4.8 400 5.1'/%3E%3C/g%3E%3C/svg%3E");
   /* Light rubber-stamp speckle texture so flecks of paper peek through the stamped ink. */
   --amber-notebook-stamp-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.97  0 0 0 0 0.96  0 0 0 0 0.93  0 0 0 0.24 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  /* Hand-drawn ballpoint control frames & chevron for selects and pagination buttons. */
+  --amber-notebook-control-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 44' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23646b60' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3C/svg%3E");
+  --amber-notebook-control-frame-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 44' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23856230' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3C/svg%3E");
+  --amber-notebook-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath fill='none' stroke='%23646b60' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2 2.5C4.5 5 6.5 7 8 8.2c1.8-1.5 3.8-3.5 6-5.8'/%3E%3C/svg%3E");
 
   --amber-notebook-marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cg fill='%2394703d'%3E%3Cpath fill-opacity='.45' d='M7 9 3 12l5 2-6 4 5 2-4 4 6 2-3 4 4 2c30 1 70-1 110-2s55-2 75-3l-4-3 5-3-5-3 6-3-5-3 4-3-6-2 3-3C150 3 110 4 70 5S20 7 7 9Z'/%3E%3Cpath fill-opacity='.12' d='M10 15c50-2 110-4 182-6l-1 3c-70 2-130 4-181 6ZM8 28c60-1 120-3 184-5v2c-64 2-124 4-184 5Z'/%3E%3C/g%3E%3C/svg%3E");
   --amber-notebook-pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%2394703d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' d='M3 1C2 20 4 35 3 50s-1 30 0 49'/%3E%3C/svg%3E");
@@ -62,6 +66,9 @@
   /* Rough hand-drawn chalk frame with overlapping sketchy corners and a corner chalk star. */
   --amber-chalk-box-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.16' stroke-width='4' vector-effect='non-scaling-stroke' d='M6 7C95 4 215 9 314 6M312 4C315 46 310 96 314 134M315 132C225 136 108 131 6 135M8 136C5 92 10 44 6 5'/%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.58' stroke-width='1.75' vector-effect='non-scaling-stroke' d='M6 7C95 4 215 9 314 6M312 4C315 46 310 96 314 134M315 132C225 136 108 131 6 135M8 136C5 92 10 44 6 5'/%3E%3Cpath stroke='%23f2d085' stroke-opacity='.28' stroke-width='1.1' vector-effect='non-scaling-stroke' d='M10 10C106 8 212 11 310 9M309 129C214 131 110 128 11 131'/%3E%3C/g%3E%3C/svg%3E");
   --amber-chalk-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f2d085' stroke-opacity='.28' stroke-width='3.8' d='M16 3l3.6 8.3 8.9.8-6.7 5.8 2 8.7L16 22l-7.8 4.6 2-8.7-6.7-5.8 8.9-.8Z'/%3E%3Cpath stroke='%23f2d085' stroke-opacity='.92' stroke-width='1.75' d='M16 3l3.6 8.3 8.9.8-6.7 5.8 2 8.7L16 22l-7.8 4.6 2-8.7-6.7-5.8 8.9-.8Z'/%3E%3C/g%3E%3C/svg%3E");
+  --amber-chalk-control-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 44' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.2' stroke-width='3.6' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.68' stroke-width='1.65' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3C/g%3E%3C/svg%3E");
+  --amber-chalk-control-frame-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 44' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f2d085' stroke-opacity='.26' stroke-width='4' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3Cpath stroke='%23f2d085' stroke-opacity='.92' stroke-width='1.8' vector-effect='non-scaling-stroke' d='M4 5C42 2.8 98 5.6 136 4.2M135 3C137 15 134 29 136 40M137 39C96 41.2 44 38.6 4 40.4M5 41C3 28 6 14 4 4'/%3E%3C/g%3E%3C/svg%3E");
+  --amber-chalk-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath fill='none' stroke='%23f3f1ea' stroke-opacity='.82' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M2 2.5C4.5 5 6.5 7 8 8.2c1.8-1.5 3.8-3.5 6-5.8'/%3E%3C/svg%3E");
   --amber-chalk-rule-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f3f1ea' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-opacity='.14' stroke-width='4' vector-effect='non-scaling-stroke' d='M0 6C20 5.5 40 6.5 62 5.9C84 5.4 104 6.45 126 6.1C148 5.7 168 5.35 190 6.3C212 6.7 234 5.5 258 5.95C282 6.5 304 5.45 328 6.2C352 6.65 374 5.55 400 6'/%3E%3Cpath stroke-opacity='.46' stroke-width='1.75' vector-effect='non-scaling-stroke' d='M0 6C20 5.5 40 6.5 62 5.9C84 5.4 104 6.45 126 6.1C148 5.7 168 5.35 190 6.3C212 6.7 234 5.5 258 5.95C282 6.5 304 5.45 328 6.2C352 6.65 374 5.55 400 6'/%3E%3Cpath stroke-opacity='.2' stroke-width='1.05' vector-effect='non-scaling-stroke' d='M0 6.15C30 6.55 56 5.55 88 6.2C122 6.65 154 5.6 194 5.95C234 6.4 272 5.5 314 6.3C350 6.6 376 5.8 400 6.15'/%3E%3C/g%3E%3C/svg%3E");
   /* A tiny resting stick of white and yellow chalk on the blackboard footer ledge. */
   --amber-chalk-footer-prop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 14'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23f3f1ea' fill-opacity='.78' stroke='%23f3f1ea' stroke-opacity='.45' stroke-width='1' d='M6 7.5 34 6c1.2 0 1.8.8 1.8 2s-.6 2.1-1.8 2.2L6.2 11.4C5 11.4 4.5 10.5 4.5 9.4S5 7.5 6 7.5Z'/%3E%3Cpath fill='%23f2d085' fill-opacity='.82' stroke='%23f2d085' stroke-opacity='.45' stroke-width='1' d='M43 8.2 63 7.2c1 0 1.5.7 1.5 1.8s-.5 1.9-1.5 2L43.2 11.8c-1 0-1.5-.8-1.5-1.8s.4-1.8 1.3-1.8Z'/%3E%3C/g%3E%3C/svg%3E");
@@ -142,6 +149,11 @@
   --amber-callout-shadow: 3px 4px 0 rgb(100 107 96 / 0.14);
   --amber-callout-tape-opacity: 1;
   --amber-callout-star: none;
+
+  /* Hand-drawn chrome for selects and pagination controls. */
+  --amber-control-frame: var(--amber-notebook-control-frame);
+  --amber-control-frame-accent: var(--amber-notebook-control-frame-accent);
+  --amber-control-chevron: var(--amber-notebook-chevron);
 }
 
 /* System dark mode: flip the active material contract to chalk on blackboard. */
@@ -217,6 +229,10 @@
     --amber-callout-shadow: none;
     --amber-callout-tape-opacity: 0;
     --amber-callout-star: var(--amber-chalk-star);
+
+    --amber-control-frame: var(--amber-chalk-control-frame);
+    --amber-control-frame-accent: var(--amber-chalk-control-frame-accent);
+    --amber-control-chevron: var(--amber-chalk-chevron);
   }
 }
 
@@ -292,4 +308,8 @@
   --amber-callout-shadow: none;
   --amber-callout-tape-opacity: 0;
   --amber-callout-star: var(--amber-chalk-star);
+
+  --amber-control-frame: var(--amber-chalk-control-frame);
+  --amber-control-frame-accent: var(--amber-chalk-control-frame-accent);
+  --amber-control-chevron: var(--amber-chalk-chevron);
 }

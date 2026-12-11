@@ -504,6 +504,31 @@ amber-code:hover .amber-code-copy,
   color: var(--amber-color-code-text);
 }
 
+.amber-code-copy-whisper {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.35rem);
+  inset-block-start: 50%;
+  font-family: var(--amber-font-hand);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--amber-chalk-yellow-300);
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0.25rem -36%;
+  rotate: -5deg;
+  pointer-events: none;
+  transition:
+    opacity var(--amber-duration) var(--amber-ease),
+    translate var(--amber-duration-draw) var(--amber-ease-spring),
+    rotate var(--amber-duration-draw) var(--amber-ease-spring);
+}
+
+.amber-code-copy[data-state="copied"] .amber-code-copy-whisper {
+  opacity: 1;
+  translate: 0 -52%;
+  rotate: -3deg;
+}
+
 /*
  * Tables are ruled by hand: rough-table.ts sketches the grid in pen behind the
  * table and hatches the header in. Until it has, the plain borders stay.

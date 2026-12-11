@@ -131,7 +131,13 @@
 }
 
 .amber-notes-pagination a {
+  padding-inline: var(--amber-space-4);
+  background: var(--amber-control-frame) no-repeat 0 0 / 100% 100%;
   color: var(--amber-color-text);
+}
+
+.amber-notes-pagination a:is(:hover, :focus-visible) {
+  background-image: var(--amber-control-frame-accent);
 }
 
 .amber-notes-empty {
