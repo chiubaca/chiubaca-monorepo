@@ -111,6 +111,7 @@
                 <section class="face face--front" aria-label="Card front">
                   <div class="rim-foil" aria-hidden="true">
                     <div class="rim-foil__sheet"></div>
+                    <div class="rim-foil__sheet rim-foil__sheet--phase"></div>
                     <div class="rim-foil__spot rim-foil__spot--primary"></div>
                     <div class="rim-foil__spot rim-foil__spot--rim"></div>
                   </div>
@@ -120,6 +121,7 @@
                     <div class="card__circuits"></div>
                     <div class="card__security">
                       <div class="card__security-sheen"></div>
+                      <div class="card__security-sheen card__security-sheen--phase"></div>
                     </div>
                     <div class="card__flare"></div>
                   </div>
@@ -692,6 +694,16 @@
           #f3c75e 84%,
           #7a5a12 100%
         );
+        --rim-gradient-b: linear-gradient(
+          64deg,
+          #9e5a1e 0%,
+          #ffe7a8 18%,
+          #f29b7e 36%,
+          #7ee8e2 54%,
+          #ffd266 74%,
+          #fff5cf 90%,
+          #9e5a1e 100%
+        );
         --spot-core: rgba(255, 255, 255, 0.44);
         --spot-mid: rgba(255, 217, 112, 0.38);
         --spot-outer: rgba(214, 155, 62, 0.16);
@@ -822,6 +834,10 @@
         inset: -80%;
         pointer-events: none;
         background: var(--rim-gradient);
+      }
+      .rim-foil__sheet--phase {
+        background: var(--rim-gradient-b);
+        opacity: 0;
       }
       .rim-foil__spot {
         position: absolute;
@@ -1673,6 +1689,26 @@
             rgba(92, 234, 212, 0.72) 100%
           );
       }
+      .card__security-sheen--phase {
+        opacity: 0;
+        background:
+          linear-gradient(
+            58deg,
+            transparent 32%,
+            rgba(255, 245, 200, 0.9) 47%,
+            rgba(130, 255, 226, 0.92) 50%,
+            rgba(220, 165, 255, 0.9) 53%,
+            transparent 68%
+          ),
+          linear-gradient(
+            45deg,
+            rgba(255, 214, 118, 0.76) 0%,
+            rgba(255, 118, 176, 0.74) 28%,
+            rgba(102, 240, 218, 0.76) 56%,
+            rgba(128, 172, 255, 0.74) 82%,
+            rgba(255, 214, 118, 0.76) 100%
+          );
+      }
 
       /* Subtle diagonal specular reflection sweeping across the card on tilt. */
       .card__flare {
@@ -1979,6 +2015,16 @@
           #e3ebf7 86%,
           #b88f9e 100%
         );
+        --rim-gradient-b: linear-gradient(
+          54deg,
+          #7ea6c8 0%,
+          #e6f8ff 18%,
+          #c9b8f2 38%,
+          #ffffff 54%,
+          #9be8df 74%,
+          #f7d6e6 90%,
+          #7ea6c8 100%
+        );
         --spot-core: rgba(255, 255, 255, 0.44);
         --spot-mid: rgba(220, 234, 255, 0.32);
         --spot-outer: rgba(140, 185, 235, 0.15);
@@ -2009,6 +2055,19 @@
           #2ec4b6 90%,
           #4361ee 100%
         );
+        --rim-gradient-b: repeating-linear-gradient(
+          52deg,
+          #2ec4b6 0%,
+          #4cc9f0 12%,
+          #7209b7 24%,
+          #f72585 36%,
+          #ffd166 48%,
+          #80ed99 60%,
+          #2ec4b6 72%,
+          #4cc9f0 84%,
+          #7209b7 96%,
+          #f72585 100%
+        );
         --spot-core: rgba(255, 255, 255, 0.42);
         --spot-mid: rgba(255, 168, 56, 0.36);
         --spot-outer: rgba(46, 196, 182, 0.16);
@@ -2034,6 +2093,16 @@
           #ffe0d6 66%,
           #d43d48 82%,
           #5264b0 100%
+        );
+        --rim-gradient-b: linear-gradient(
+          58deg,
+          #8a2a54 0%,
+          #ff9eb5 18%,
+          #86e3ff 36%,
+          #ffd28a 54%,
+          #e85a7a 72%,
+          #b49bff 88%,
+          #8a2a54 100%
         );
         --spot-core: rgba(255, 255, 255, 0.44);
         --spot-mid: rgba(255, 179, 167, 0.34);

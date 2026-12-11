@@ -51,6 +51,7 @@ export const createCardMotion = (surface, card) => {
     edgePrimary: card.querySelector(".card__edge-spot--primary"),
     edgeRim: card.querySelector(".card__edge-spot--rim"),
     rimSheet: card.querySelector(".rim-foil__sheet"),
+    rimSheetPhase: card.querySelector(".rim-foil__sheet--phase"),
     rimPrimary: card.querySelector(".rim-foil__spot--primary"),
     rimSecondary: card.querySelector(".rim-foil__spot--rim"),
     spotPrimary: card.querySelector(".card__spot--primary"),
@@ -58,6 +59,7 @@ export const createCardMotion = (surface, card) => {
     circuits: card.querySelector(".card__circuits"),
     security: card.querySelector(".card__security"),
     securitySheen: card.querySelector(".card__security-sheen"),
+    securitySheenPhase: card.querySelector(".card__security-sheen--phase"),
     flare: card.querySelector(".card__flare"),
     photoSheens: [...card.querySelectorAll(".photo__sheen")],
     photoMotifs: [...card.querySelectorAll(".photo__motif")],
@@ -170,11 +172,20 @@ export const createCardMotion = (surface, card) => {
       layers.edgeRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
     }
 
-    // 5. Colored metallic foil rim sheet + rim specular highlights
+    // 5. Colored metallic foil rim sheet + thin-film phase cross-fade + speculars
+    const rimPhase = 0.5 + 0.5 * Math.sin((dx * 1.65 + dy * 1.35) * Math.PI);
     if (layers.rimSheet) {
       const rxOff = (-dx * cardW * 0.46).toFixed(2);
       const ryOff = (-dy * cardH * 0.46).toFixed(2);
       layers.rimSheet.style.transform = `translate3d(${rxOff}px,${ryOff}px,0)`;
+    }
+    if (layers.rimSheetPhase) {
+      const rxOffB = (dx * cardW * 0.42).toFixed(2);
+      const ryOffB = (-dy * cardH * 0.36).toFixed(2);
+      layers.rimSheetPhase.style.transform = `translate3d(${rxOffB}px,${ryOffB}px,0)`;
+      layers.rimSheetPhase.style.opacity = ((0.12 + 0.78 * rimPhase) * (0.28 + op * 0.72)).toFixed(
+        3,
+      );
     }
     if (layers.rimPrimary) {
       layers.rimPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
@@ -214,6 +225,16 @@ export const createCardMotion = (surface, card) => {
       const sxOff = (-dx * cardW * 0.55).toFixed(2);
       const syOff = (-dy * cardH * 0.55).toFixed(2);
       layers.securitySheen.style.transform = `translate3d(${sxOff}px,${syOff}px,0)`;
+    }
+    if (layers.securitySheenPhase) {
+      const secPhase = 0.5 + 0.5 * Math.cos((dx * 1.9 - dy * 1.45) * Math.PI);
+      const sxOffB = (dx * cardW * 0.48).toFixed(2);
+      const syOffB = (-dy * cardH * 0.42).toFixed(2);
+      layers.securitySheenPhase.style.transform = `translate3d(${sxOffB}px,${syOffB}px,0)`;
+      layers.securitySheenPhase.style.opacity = (
+        0.08 +
+        0.86 * secPhase * (0.35 + op * 0.65)
+      ).toFixed(3);
     }
 
     // 9. Diagonal specular flare sweep
