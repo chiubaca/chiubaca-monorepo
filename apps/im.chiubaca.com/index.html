@@ -145,7 +145,6 @@
                       <div class="logo-mark"><i></i><i></i></div>
                       <div class="brand-words">
                         <div class="brand-name">CHIUBACA</div>
-                        <div class="brand-sub">TECHNOLOGIES</div>
                       </div>
                       <div class="vert-divider"></div>
                       <div class="brand-jp">
@@ -231,7 +230,6 @@
 
                     <div class="logo-mark"><i></i><i></i></div>
                     <div class="p-brand-name">CHIUBACA<sup>®</sup></div>
-                    <div class="p-brand-sub">TECHNOLOGIES</div>
 
                     <div class="photo photo--p">
                       <span class="photo__film"></span>
@@ -1129,7 +1127,9 @@
       /* Right column: unified 38.4cqw..94.8cqw (56.4cqw wide, 5.2cqw right safe margin). */
       .pass--landscape .logo-mark {
         left: 38.8cqw;
-        top: 6.15cqw;
+        top: 6cqw;
+        height: 5.8cqw;
+        align-items: center;
         gap: 0.65cqw;
       }
       .pass--landscape .logo-mark i {
@@ -1140,21 +1140,16 @@
         position: absolute;
         left: 44.8cqw;
         top: 6cqw;
+        height: 5.8cqw;
+        display: flex;
+        align-items: center;
       }
       .pass--landscape .brand-name {
-        font-size: 4.1cqw;
+        font-size: 4.2cqw;
         font-weight: 600;
         letter-spacing: 0.04em;
         line-height: 1;
         color: #e9e9e9;
-      }
-      .pass--landscape .brand-sub {
-        margin-top: 0.55cqw;
-        font-size: 1.12cqw;
-        font-weight: 500;
-        letter-spacing: 0.58em;
-        line-height: 1;
-        color: #bcc3cf;
       }
       .pass--landscape .vert-divider {
         position: absolute;
@@ -1357,7 +1352,9 @@
       }
       .pass--portrait .logo-mark {
         left: 10cqw;
-        top: 15cqw;
+        top: 14cqw;
+        height: 6.6cqw;
+        align-items: center;
       }
       .pass--portrait .logo-mark i {
         width: 3.4cqw;
@@ -1366,7 +1363,10 @@
       .pass--portrait .p-brand-name {
         position: absolute;
         left: 20.2cqw;
-        top: 14.5cqw;
+        top: 14cqw;
+        height: 6.6cqw;
+        display: flex;
+        align-items: center;
         font-size: 6.6cqw;
         font-weight: 700;
         letter-spacing: 0.04em;
@@ -1375,17 +1375,8 @@
       }
       .pass--portrait .p-brand-name sup {
         font-size: 1.2cqw;
-        vertical-align: super;
-      }
-      .pass--portrait .p-brand-sub {
-        position: absolute;
-        left: 20.5cqw;
-        top: 21.8cqw;
-        font-size: 1.5cqw;
-        font-weight: 600;
-        letter-spacing: 0.56em;
-        line-height: 1;
-        color: #bcc3cf;
+        align-self: flex-start;
+        margin-top: 1cqw;
       }
       .pass--portrait .p-brand-jp {
         position: absolute;
