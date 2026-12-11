@@ -65,6 +65,7 @@ export const createCardMotion = (surface, card) => {
 
   let tiltFactor = 1.5;
   let scaleFactor = 1.02;
+  let parallaxFactor = 1;
   let softSprings = false;
   let frame = null;
   let lastTime = performance.now();
@@ -102,6 +103,7 @@ export const createCardMotion = (surface, card) => {
   let lastOp = NaN;
   let lastTilt = NaN;
   let lastScale = NaN;
+  let lastParallax = NaN;
   let lastReduced = null;
 
   const writeLayers = (force = false) => {
@@ -111,6 +113,7 @@ export const createCardMotion = (surface, card) => {
     const op = isReduced ? 0 : activation.value;
     const rotation = isReduced ? 0 : tiltFactor * 10;
     const scale = isReduced ? 1 : 1 + (scaleFactor - 1) * op;
+    const depth = isReduced ? 0 : parallaxFactor;
 
     if (
       !force &&
@@ -119,6 +122,7 @@ export const createCardMotion = (surface, card) => {
       Math.abs(op - lastOp) < 0.0005 &&
       rotation === lastTilt &&
       scale === lastScale &&
+      depth === lastParallax &&
       isReduced === lastReduced
     ) {
       return;
@@ -129,6 +133,7 @@ export const createCardMotion = (surface, card) => {
     lastOp = op;
     lastTilt = rotation;
     lastScale = scale;
+    lastParallax = depth;
     lastReduced = isReduced;
 
     const dx = xVal - 0.5;
@@ -192,16 +197,16 @@ export const createCardMotion = (surface, card) => {
 
     // 7. Micro-etched circuit traces (recessed deep plane: counter-parallax)
     if (layers.circuits) {
-      const cxOff = (-dx * cardW * 0.018).toFixed(2);
-      const cyOff = (-dy * cardH * 0.018).toFixed(2);
+      const cxOff = (-dx * cardW * 0.018 * depth).toFixed(2);
+      const cyOff = (-dy * cardH * 0.018 * depth).toFixed(2);
       layers.circuits.style.transform = `translate3d(${cxOff}px,${cyOff}px,0)`;
       layers.circuits.style.opacity = (0.03 + op * 0.085).toFixed(3);
     }
 
     // 8. Guilloche security rosette & geometric linework (mid-laminate plane: forward parallax)
     if (layers.security) {
-      const gxOff = (dx * cardW * 0.011).toFixed(2);
-      const gyOff = (dy * cardH * 0.011).toFixed(2);
+      const gxOff = (dx * cardW * 0.011 * depth).toFixed(2);
+      const gyOff = (dy * cardH * 0.011 * depth).toFixed(2);
       layers.security.style.transform = `translate3d(${gxOff}px,${gyOff}px,0)`;
       layers.security.style.opacity = (0.1 + op * 0.36).toFixed(3);
     }
@@ -224,8 +229,8 @@ export const createCardMotion = (surface, card) => {
     for (let i = 0; i < layers.photoSheens.length; i++) {
       layers.photoSheens[i].style.transform = `translate3d(${photoX}px,${photoY}px,0)`;
     }
-    const motifX = (dx * cardW * 0.008).toFixed(2);
-    const motifY = (dy * cardH * 0.008).toFixed(2);
+    const motifX = (dx * cardW * 0.008 * depth).toFixed(2);
+    const motifY = (dy * cardH * 0.008 * depth).toFixed(2);
     for (let i = 0; i < layers.photoMotifs.length; i++) {
       layers.photoMotifs[i].style.transform = `translate3d(${motifX}px,${motifY}px,0)`;
     }
@@ -530,6 +535,10 @@ export const createCardMotion = (surface, card) => {
     },
     setScaleFactor(value) {
       scaleFactor = clamp(Number(value) || 1, 1, 1.08);
+      writeLayers(true);
+    },
+    setParallaxFactor(value) {
+      parallaxFactor = clamp(Number(value) || 0, 0, 3);
       writeLayers(true);
     },
     destroy() {
