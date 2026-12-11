@@ -60,6 +60,7 @@ export const createCardMotion = (surface, card) => {
     securitySheen: card.querySelector(".card__security-sheen"),
     flare: card.querySelector(".card__flare"),
     photoSheens: [...card.querySelectorAll(".photo__sheen")],
+    photoMotifs: [...card.querySelectorAll(".photo__motif")],
   };
 
   let tiltFactor = 1.5;
@@ -189,13 +190,19 @@ export const createCardMotion = (surface, card) => {
       layers.spotRim.style.opacity = (0.2 + op * 0.52).toFixed(3);
     }
 
-    // 7. Micro-etched circuit traces (static SVG, opacity modulated smoothly)
+    // 7. Micro-etched circuit traces (recessed deep plane: counter-parallax)
     if (layers.circuits) {
-      layers.circuits.style.opacity = (0.025 + op * 0.065).toFixed(3);
+      const cxOff = (-dx * cardW * 0.018).toFixed(2);
+      const cyOff = (-dy * cardH * 0.018).toFixed(2);
+      layers.circuits.style.transform = `translate3d(${cxOff}px,${cyOff}px,0)`;
+      layers.circuits.style.opacity = (0.03 + op * 0.085).toFixed(3);
     }
 
-    // 8. Guilloche security rosette & geometric linework sheen
+    // 8. Guilloche security rosette & geometric linework (mid-laminate plane: forward parallax)
     if (layers.security) {
+      const gxOff = (dx * cardW * 0.011).toFixed(2);
+      const gyOff = (dy * cardH * 0.011).toFixed(2);
+      layers.security.style.transform = `translate3d(${gxOff}px,${gyOff}px,0)`;
       layers.security.style.opacity = (0.1 + op * 0.36).toFixed(3);
     }
     if (layers.securitySheen) {
@@ -211,11 +218,16 @@ export const createCardMotion = (surface, card) => {
       layers.flare.style.opacity = (0.05 + op * 0.26).toFixed(3);
     }
 
-    // 10. Subtle portrait sheen tracking
+    // 10. Portrait sheen (behind cutout) + HUD brackets (front glass parallax)
     const photoX = (dx * cardW * 0.24).toFixed(2);
     const photoY = (dy * cardH * 0.3).toFixed(2);
     for (let i = 0; i < layers.photoSheens.length; i++) {
       layers.photoSheens[i].style.transform = `translate3d(${photoX}px,${photoY}px,0)`;
+    }
+    const motifX = (dx * cardW * 0.008).toFixed(2);
+    const motifY = (dy * cardH * 0.008).toFixed(2);
+    for (let i = 0; i < layers.photoMotifs.length; i++) {
+      layers.photoMotifs[i].style.transform = `translate3d(${motifX}px,${motifY}px,0)`;
     }
   };
 
