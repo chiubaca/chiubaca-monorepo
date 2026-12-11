@@ -14,37 +14,37 @@
   --amber-ochre-700: #856230;
   --amber-ochre-800: #6d4e26;
 
-  /* After dark: moss-charcoal surfaces, warm ivory, and a softer amber. */
-  --amber-moss-950: #1c211e;
-  --amber-moss-900: #242b26;
-  --amber-moss-850: #2d352f;
-  --amber-moss-700: #424b42;
-  --amber-moss-500: #798572;
-  --amber-ivory-100: #ede8db;
-  --amber-ivory-400: #b3baac;
-  --amber-honey-300: #efd4a4;
-  --amber-honey-400: #d9b77d;
-  --amber-honey-900: #59472d;
+  /* Blackboard after dark: seasoned slate surfaces, dusty white chalk, and yellow chalk. */
+  --amber-slate-950: #17211d;
+  --amber-slate-900: #1f2c27;
+  --amber-slate-850: #283731;
+  --amber-slate-700: #3f524a;
+  --amber-slate-500: #81978c;
+  --amber-chalk-100: #f3f1ea;
+  --amber-chalk-400: #bdc7bf;
+  --amber-chalk-yellow-300: #fae3a7;
+  --amber-chalk-yellow-400: #f2d085;
+  --amber-chalk-yellow-900: #4d4325;
 
   /* One semantic contract. light-dark() follows the nearest colour scheme. */
-  --amber-color-page: light-dark(var(--amber-paper-100), var(--amber-moss-950));
-  --amber-color-surface: light-dark(var(--amber-paper-50), var(--amber-moss-900));
-  --amber-color-surface-muted: light-dark(var(--amber-paper-200), var(--amber-moss-850));
-  --amber-color-text: light-dark(var(--amber-ink-900), var(--amber-ivory-100));
-  --amber-color-text-muted: light-dark(var(--amber-ink-600), var(--amber-ivory-400));
-  --amber-color-accent: light-dark(var(--amber-ochre-700), var(--amber-honey-400));
-  --amber-color-accent-hover: light-dark(var(--amber-ochre-800), var(--amber-honey-300));
-  --amber-color-on-accent: light-dark(var(--amber-paper-50), var(--amber-moss-950));
-  --amber-color-border: light-dark(var(--amber-paper-300), var(--amber-moss-700));
-  --amber-color-control-border: light-dark(var(--amber-ink-600), var(--amber-moss-500));
+  --amber-color-page: light-dark(var(--amber-paper-100), var(--amber-slate-950));
+  --amber-color-surface: light-dark(var(--amber-paper-50), var(--amber-slate-900));
+  --amber-color-surface-muted: light-dark(var(--amber-paper-200), var(--amber-slate-850));
+  --amber-color-text: light-dark(var(--amber-ink-900), var(--amber-chalk-100));
+  --amber-color-text-muted: light-dark(var(--amber-ink-600), var(--amber-chalk-400));
+  --amber-color-accent: light-dark(var(--amber-ochre-700), var(--amber-chalk-yellow-400));
+  --amber-color-accent-hover: light-dark(var(--amber-ochre-800), var(--amber-chalk-yellow-300));
+  --amber-color-on-accent: light-dark(var(--amber-paper-50), var(--amber-slate-950));
+  --amber-color-border: light-dark(var(--amber-paper-300), var(--amber-slate-700));
+  --amber-color-control-border: light-dark(var(--amber-ink-600), var(--amber-slate-500));
   --amber-color-focus: var(--amber-color-accent);
-  --amber-color-selection: light-dark(var(--amber-ochre-100), var(--amber-honey-900));
-  --amber-color-selection-text: light-dark(var(--amber-ink-900), var(--amber-ivory-100));
+  --amber-color-selection: light-dark(var(--amber-ochre-100), var(--amber-chalk-yellow-900));
+  --amber-color-selection-text: light-dark(var(--amber-ink-900), var(--amber-chalk-100));
 
   /* Highlighted code keeps the existing Dracula surface in both page modes. */
   --amber-color-code-background: #282a36;
   --amber-color-code-text: #f8f8f2;
-  --amber-color-code-comment: var(--amber-ivory-400);
+  --amber-color-code-comment: var(--amber-chalk-400);
 
   /* Editorial serif, unobtrusive interface sans, ballpoint hand, native monospace. */
   --amber-font-editorial: "Newsreader", Georgia, serif;

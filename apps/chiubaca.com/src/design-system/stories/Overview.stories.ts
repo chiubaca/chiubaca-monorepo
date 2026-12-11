@@ -15,7 +15,7 @@ export const AmberJournal: Story = {
     const page = reviewPage(
       "01 · Overview",
       "Amber Journal",
-      "A reading-first design system for Alex Chiu’s blog. Warm paper by day, moss-charcoal after dark, and just enough amber. No homepage headline; a few scribbles, stars and abstract squiggles on the covers of longer writing.",
+      "A reading-first design system for Alex Chiu’s blog. A warm ruled notebook by day, chalk on a slate blackboard after dark, with the same playful scribbles and motions in both.",
     );
     const body = content(page);
     body.append(
@@ -41,8 +41,18 @@ export const AmberJournal: Story = {
         "A warm canvas, never stark white or black.",
         mode,
       ),
-      colourSwatch("Ink", "--amber-color-text", "Deep green by day; warm ivory after dark.", mode),
-      colourSwatch("Amber", "--amber-color-accent", "A restrained, readable accent.", mode),
+      colourSwatch(
+        "Ink / Chalk",
+        "--amber-color-text",
+        "Deep green ink on paper; dusty white chalk on slate.",
+        mode,
+      ),
+      colourSwatch(
+        "Amber / Yellow chalk",
+        "--amber-color-accent",
+        "Ochre highlighter by day; warm yellow chalk after dark.",
+        mode,
+      ),
       colourSwatch(
         "Quiet ink",
         "--amber-color-text-muted",

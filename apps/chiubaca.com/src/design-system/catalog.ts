@@ -1,40 +1,40 @@
 // Descriptions and references only. Values always come from tokens.css.
 export const colourTokens = [
   {
-    name: "Paper",
+    name: "Page / Slate",
     token: "--amber-color-page",
     group: "Surfaces",
-    use: "The quiet, warm background of every page.",
+    use: "Ruled warm paper in light mode; seasoned matte blackboard slate in dark mode.",
   },
   {
-    name: "Raised paper",
+    name: "Raised surface",
     token: "--amber-color-surface",
     group: "Surfaces",
-    use: "A subtly lighter surface when separation is needed.",
+    use: "A subtly lifted paper or dusted slate surface when separation is needed.",
   },
   {
-    name: "Soft paper",
+    name: "Soft surface",
     token: "--amber-color-surface-muted",
     group: "Surfaces",
     use: "Inline code backgrounds and occasional supporting surfaces.",
   },
   {
-    name: "Ink",
+    name: "Ink / Chalk",
     token: "--amber-color-text",
     group: "Text & accents",
-    use: "Headings, article titles, and primary reading text.",
+    use: "Headings, article titles, and primary reading text — deep ink on paper, white chalk on slate.",
   },
   {
-    name: "Quiet ink",
+    name: "Quiet ink / Chalk dust",
     token: "--amber-color-text-muted",
     group: "Text & accents",
     use: "Summaries, dates, navigation, and secondary copy.",
   },
   {
-    name: "Amber",
+    name: "Amber / Yellow chalk",
     token: "--amber-color-accent",
     group: "Text & accents",
-    use: "Links and small accents. A little goes a long way.",
+    use: "Links, doodles, and small accents — ochre ink by day, yellow chalk by night.",
   },
   {
     name: "Deep amber",

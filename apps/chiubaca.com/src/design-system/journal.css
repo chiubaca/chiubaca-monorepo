@@ -36,6 +36,7 @@
   font-size: var(--amber-font-size-brand);
   letter-spacing: var(--amber-tracking-tight);
   text-decoration: none;
+  text-shadow: var(--amber-heading-shadow);
 }
 
 .amber-wordmark-dot {
@@ -71,7 +72,8 @@
 }
 
 .amber-small-hours {
-  border-inline-start: var(--amber-border-width) solid var(--amber-color-accent);
+  border-inline-start: var(--amber-aside-border-width) solid var(--amber-color-accent);
+  background: var(--amber-aside-rule-image) no-repeat 0 0 / 0.45rem 100%;
   padding-inline-start: var(--amber-space-6);
   margin-block-start: var(--amber-space-10);
 }

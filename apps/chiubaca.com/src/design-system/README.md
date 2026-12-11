@@ -114,6 +114,7 @@ The shared journal footer has an **Appearance** select on the Amber homepage pre
 ## Sources of truth
 
 - `tokens.css` — palette, semantic colours, fonts, type sizes, line heights, spacing, measures, and focus/motion values.
+- `materials.css` — the two distinct physical surfaces (ruled notebook paper in light mode; dusted slate blackboard in dark mode) and mode-switched doodle/stroke/tape materials so every motion and shape stays consistent across both modes.
 - `fonts/fonts.css` — self-hosted Newsreader regular/italic, DM Sans, and Reenie Beanie (Latin subset, used by `.amber-eyebrow` through `--amber-font-hand`). SIL Open Font Licenses are alongside the files.
 - `typography.css` — shared type roles, accessible focus/selection styling, and article prose.
 - `journal.css` — the shared journal shell styles.
@@ -126,7 +127,7 @@ The shared journal footer has an **Appearance** select on the Amber homepage pre
 - `token-values.ts` — resolves CSS aliases and light/dark colour pairs for Storybook, including its manager theme, and calculates WCAG 2 contrast.
 - `color-mode.ts` — validates preferences and resolves System without browser dependencies.
 
-The light palette keeps warm paper, deep-green ink, and restrained ochre. The dark palette uses moss-charcoal surfaces, warm ivory, and honey accents rather than inverting the light colours. In both modes, all normal text roles meet 4.5:1 on every surface; selection text and text on the solid accent also meet AA. Focus rings and control boundaries meet 3:1 on every surface. The lighter original ochre is retained as a primitive for decorative use only. Hairline borders are decorative, not sufficient boundaries for form controls.
+The light palette keeps the warm ruled notebook: paper, deep-green ink, and restrained ochre. The dark palette is chalk on a blackboard: seasoned matte slate surfaces, dusty white chalk, and warm yellow chalk rather than inverted paper. In both modes, all normal text roles meet 4.5:1 on every surface; selection text and text on the solid accent also meet AA. Focus rings and control boundaries meet 3:1 on every surface. The lighter original ochre is retained as a primitive for decorative use only. Hairline borders are decorative, not sufficient boundaries for form controls.
 
 Type sizes and spacing use rem. Editorial titles and reading sizes use clamp. The journal date column stacks at 37.5rem; this breakpoint is a media query rather than a custom property, since CSS variables cannot be used in media-query conditions. Links respect reduced-motion preferences.
 

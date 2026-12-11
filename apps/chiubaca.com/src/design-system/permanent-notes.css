@@ -23,9 +23,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--amber-color-page);
-  box-shadow: 0 0 0 100vmax var(--amber-color-page);
+  background: var(--amber-header-backdrop);
+  box-shadow: 0 0 0 100vmax var(--amber-header-backdrop);
   clip-path: inset(0 -100vmax);
+  backdrop-filter: blur(2px);
   pointer-events: none;
 }
 
@@ -39,7 +40,7 @@
   display: grid;
   align-items: center;
   min-block-size: 100svh;
-  background: var(--amber-color-page);
+  background: transparent;
   border-block-end: var(--amber-border-width) solid var(--amber-color-border);
 }
 
@@ -55,9 +56,10 @@
 .amber-article-hero-content {
   inline-size: fit-content;
   max-inline-size: 100%;
-  background: var(--amber-color-page);
-  /* A soft paper halo keeps doodles out of the actual copy at any title length. */
-  box-shadow: 0 0 var(--amber-space-6) var(--amber-space-4) var(--amber-color-page);
+  border-radius: 1.5rem;
+  background: var(--amber-hero-halo);
+  /* A soft halo keeps doodles out of the copy while the notebook or slate breathes through. */
+  box-shadow: 0 0 var(--amber-space-12) var(--amber-space-8) var(--amber-hero-halo);
 }
 
 .amber-article-hero-content > .amber-eyebrow {
@@ -100,7 +102,7 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  opacity: 0.72;
+  opacity: var(--amber-hero-art-opacity);
   pointer-events: none;
 }
 
@@ -122,6 +124,11 @@
   color: var(--amber-color-accent);
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-hero-doodle path {
+  stroke-width: var(--amber-hero-doodle-width);
 }
 
 .amber-hero-doodle--ink {

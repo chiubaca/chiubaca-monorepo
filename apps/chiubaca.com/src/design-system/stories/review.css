@@ -7,6 +7,10 @@ body {
   margin: 0;
 }
 
+/*
+ * Story canvas inherits the active theme material from .amber-theme
+ * (ruled notebook paper in light mode, chalk-dusted slate in dark mode).
+ */
 .amber-review {
   min-block-size: 100vh;
 }

@@ -14,9 +14,10 @@
   overflow: visible;
   fill: none;
   stroke: var(--amber-color-accent);
-  stroke-width: 1.75px;
+  stroke-width: var(--amber-stroke-width);
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: var(--amber-stroke-filter);
   pointer-events: none;
 }
 
@@ -106,11 +107,17 @@ a:is(:hover, :focus-visible) .amber-route {
  */
 .rough-annotation.amber-notation-pen {
   color: var(--amber-color-accent);
+  filter: var(--amber-stroke-filter);
+}
+
+.rough-annotation.amber-notation-pen path {
+  stroke-width: var(--amber-stroke-width);
 }
 
 .rough-annotation.amber-notation-marker {
-  color: var(--amber-ochre-500);
-  opacity: 0.45;
+  color: var(--amber-marker-color);
+  opacity: var(--amber-marker-opacity);
+  filter: var(--amber-marker-filter);
 }
 
 [data-notation] :is(.amber-header nav, .amber-footer) .amber-scribble-underline {

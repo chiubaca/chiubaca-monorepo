@@ -78,8 +78,8 @@ describe("Mode-aware token resolution", () => {
     const light = readTokens(source, "light");
     const dark = readTokens(source, "dark");
     expect(light.value("--amber-color-page")).toBe(light.value("--amber-paper-100"));
-    expect(dark.value("--amber-color-page")).toBe(dark.value("--amber-moss-950"));
-    expect(dark.value("--amber-color-focus")).toBe(dark.value("--amber-honey-400"));
+    expect(dark.value("--amber-color-page")).toBe(dark.value("--amber-slate-950"));
+    expect(dark.value("--amber-color-focus")).toBe(dark.value("--amber-chalk-yellow-400"));
     for (const role of typographyRoles) {
       expect(dark.value(role.size)).toBe(light.value(role.size));
       expect(dark.value(role.font)).toBe(light.value(role.font));

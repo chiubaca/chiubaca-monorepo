@@ -1,6 +1,8 @@
 .amber-theme {
   color: var(--amber-color-text);
-  background: var(--amber-color-page);
+  background-color: var(--amber-color-page);
+  background-image: var(--amber-canvas-image);
+  background-size: var(--amber-canvas-size);
   font-family: var(--amber-font-interface);
   font-size: var(--amber-font-size-body);
   font-weight: var(--amber-weight-regular);
@@ -31,6 +33,7 @@
   line-height: var(--amber-leading-heading);
   letter-spacing: var(--amber-tracking-tight);
   text-transform: none;
+  text-shadow: var(--amber-heading-shadow);
 }
 
 .amber-theme a {
@@ -140,6 +143,7 @@
   line-height: var(--amber-leading-hand);
   letter-spacing: var(--amber-tracking-normal);
   color: var(--amber-color-accent);
+  text-shadow: var(--amber-hand-shadow);
 }
 
 /* Doodled arrows inside a handwritten eyebrow stay at text size. */
@@ -206,6 +210,7 @@
 
 .amber-prose :not(pre) > code {
   padding: var(--amber-space-1) var(--amber-space-2);
+  border: var(--amber-border-width) solid var(--amber-inline-code-border);
 }
 
 .amber-prose pre {

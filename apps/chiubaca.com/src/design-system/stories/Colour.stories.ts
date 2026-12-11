@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "../../../.storybook/types";
 import { colourTokens } from "../catalog";
+import { scribbleSvg } from "../scribbles";
 import { contrastRatio } from "../token-values";
 import { colourSwatch, content, markup, reviewPage, modeTokens, storyColorMode } from "./review";
 
@@ -31,7 +32,7 @@ export const SemanticTokens: Story = {
     }
     content(page).append(
       markup(
-        '<p class="ds-footnote">Use semantic tokens in components. Palette tokens are implementation details. Both modes keep normal text at AA on all three surfaces. The dark palette uses warm ivory and honey over moss-charcoal, not inverted light colours.</p>',
+        '<p class="ds-footnote">Use semantic tokens in components. Palette tokens are implementation details. Both modes keep normal text at AA on all three surfaces: ruled paper and deep-green ink by day; seasoned slate blackboard, white chalk, and yellow chalk after dark.</p>',
       ),
     );
     return page;
@@ -104,21 +105,37 @@ export const LightAndDark: Story = {
   render: () => {
     const page = reviewPage(
       "02 · Colour",
-      "One journal, two modes",
-      "The same type, spacing, and semantic tokens in both modes. System follows your operating system; an explicit Light or Dark choice takes precedence.",
+      "Notebook by day, blackboard by night",
+      "Two distinct tactile surfaces sharing one voice, one type scale, and the exact same motions and doodles. Hover the title, tags, or arrow on either side to compare ink on ruled paper against chalk on slate.",
     );
     const comparison = markup(
       '<section class="ds-section ds-mode-comparison" aria-label="Light and dark comparison"></section>',
     );
-    for (const mode of ["light", "dark"] as const) {
+    const modes = [
+      {
+        mode: "light",
+        label: "Light · ruled notebook",
+        summary: "Warm ruled paper, ballpoint ink, and ochre marker swipes.",
+      },
+      {
+        mode: "dark",
+        label: "Dark · chalk on blackboard",
+        summary: "Dusted slate, powdery white chalk, and yellow chalk highlights.",
+      },
+    ] as const;
+    for (const { mode, label, summary } of modes) {
       const specimen = markup(`
         <article class="amber-theme ds-mode" data-theme="amber" data-color-mode="${mode}">
-          <h2 class="amber-eyebrow">${mode} mode</h2>
+          <h2 class="amber-eyebrow">${label}</h2>
           <p class="ds-mode-meta amber-type-caption">Learning & making · 7 Jan 2026</p>
-          <h3 class="amber-type-title">Skill-stacking</h3>
-          <p class="ds-mode-summary amber-type-summary">Learning new things by building something that connects them.</p>
+          <h3 class="amber-type-title"><a href="#light-dark-${mode}" style="text-decoration:none"><span class="amber-route">Skill-stacking</span></a></h3>
+          <p class="ds-mode-summary amber-type-summary">${summary}</p>
+          <ul class="amber-note-tags" aria-label="${label} topics" style="margin-block-end:var(--amber-space-5)">
+            <li><a href="#light-dark-${mode}"><span class="amber-tag-ink">notebook</span>${scribbleSvg("sparkle")}</a></li>
+            <li><a href="#light-dark-${mode}"><span class="amber-tag-ink">playful</span>${scribbleSvg("sparkle")}</a></li>
+          </ul>
           <p class="amber-type-reading">A quieter space for ideas, whether you’re reading over morning coffee or in the small hours.</p>
-          <a href="https://chiubaca.com/skill-stacking/" target="_blank" rel="noreferrer">Read the note <span aria-hidden="true">↗</span></a>
+          <a href="#light-dark-${mode}" style="gap:var(--amber-space-2);text-decoration:none">Read the note <span class="amber-nudge" data-direction="north-east" aria-hidden="true">${scribbleSvg("arrow-north-east")}</span></a>
         </article>
       `);
       comparison.querySelector(".ds-mode-comparison")!.append(specimen);
