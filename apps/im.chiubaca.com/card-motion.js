@@ -47,15 +47,10 @@ export const createCardMotion = (surface, card) => {
   const layers = {
     auraFollow: surface.querySelector(".card-aura__follow"),
     shadow: card.querySelector(".card__shadow"),
-    edgeLight: card.querySelector(".card__edge-light"),
-    edgePrimary: card.querySelector(".card__edge-spot--primary"),
-    edgeRim: card.querySelector(".card__edge-spot--rim"),
     rimSheet: card.querySelector(".rim-foil__sheet"),
     rimSheetPhase: card.querySelector(".rim-foil__sheet--phase"),
     rimPrimary: card.querySelector(".rim-foil__spot--primary"),
     rimSecondary: card.querySelector(".rim-foil__spot--rim"),
-    rimKnifePrimary: card.querySelector(".rim-foil__knife--primary"),
-    rimKnifeOpp: card.querySelector(".rim-foil__knife--opp"),
     spotPrimary: card.querySelector(".card__spot--primary"),
     spotRim: card.querySelector(".card__spot--rim"),
     moire: card.querySelector(".card__moire"),
@@ -65,8 +60,33 @@ export const createCardMotion = (surface, card) => {
     securitySheen: card.querySelector(".card__security-sheen"),
     securitySheenPhase: card.querySelector(".card__security-sheen--phase"),
     flare: card.querySelector(".card__flare"),
-    photoSheens: [...card.querySelectorAll(".photo__sheen")],
-    photoMotifs: [...card.querySelectorAll(".photo__motif")],
+    landscapeSheen: card.querySelector(".pass--landscape .photo__sheen"),
+    landscapeMotif: card.querySelector(".pass--landscape .photo__motif"),
+    portraitSheen: card.querySelector(".pass--portrait .photo__sheen"),
+    portraitMotif: card.querySelector(".pass--portrait .photo__motif"),
+  };
+
+  // Track which layers are visible so rAF never touches hidden/inactive DOM nodes.
+  const visible = {
+    edge: true,
+    rim: true,
+    spot: true,
+    moire: false,
+    circuits: true,
+    security: true,
+    flare: true,
+    portrait: false,
+  };
+
+  const syncVisibility = () => {
+    visible.edge = !surface.hasAttribute("data-hide-edge");
+    visible.rim = !surface.hasAttribute("data-hide-rim");
+    visible.spot = !surface.hasAttribute("data-hide-spot");
+    visible.moire = !surface.hasAttribute("data-hide-moire");
+    visible.circuits = !surface.hasAttribute("data-hide-circuits");
+    visible.security = !surface.hasAttribute("data-hide-security");
+    visible.flare = !surface.hasAttribute("data-hide-flare");
+    visible.portrait = card.dataset.layout === "portrait";
   };
 
   let tiltFactor = 1.5;
@@ -160,9 +180,9 @@ export const createCardMotion = (surface, card) => {
     const ry = ((1 - xVal) * rotation * 2 - rotation).toFixed(3);
     card.style.transform = `scale3d(${scale.toFixed(5)},${scale.toFixed(5)},1) rotateX(${rx}deg) rotateY(${ry}deg)`;
 
-    // 2. Ambient background aura (pure translate3d + opacity, kept tightly behind card)
-    if (layers.auraFollow) {
-      layers.auraFollow.style.transform = `translate3d(${(px * 0.28).toFixed(2)}px,${(py * 0.28).toFixed(2)}px,0)`;
+    // 2. Ambient background aura (1/4-scale quad scaled 4x on GPU)
+    if (visible.edge && layers.auraFollow) {
+      layers.auraFollow.style.transform = `translate3d(${(px * 0.28).toFixed(2)}px,${(py * 0.28).toFixed(2)}px,0) scale3d(4,4,1)`;
       layers.auraFollow.style.opacity = (0.45 + op * 0.4).toFixed(3);
     }
 
@@ -173,128 +193,112 @@ export const createCardMotion = (surface, card) => {
       layers.shadow.style.transform = `translate3d(${shX}px,${shY}px,0)`;
     }
 
-    // 4. Outer edge glow behind card
-    if (layers.edgeLight) {
-      layers.edgeLight.style.opacity = (0.2 + op * 0.68).toFixed(3);
-    }
-    if (layers.edgePrimary) {
-      layers.edgePrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
-    }
-    if (layers.edgeRim) {
-      layers.edgeRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
-    }
-
     // Smooth angle-based specular lobe (depends on viewing angle, never hand jitter)
     const angleDist = dx * 1.15 + dy * 0.85;
     const specLobe = Math.exp(-(angleDist * angleDist) * 9.5);
 
-    // 5. Colored metallic foil rim sheet + thin-film phase cross-fade + speculars
-    const rimPhase = 0.5 + 0.5 * Math.sin((dx * 1.65 + dy * 1.35) * Math.PI);
-    if (layers.rimSheet) {
-      const rxOff = (-dx * cardW * 0.46).toFixed(2);
-      const ryOff = (-dy * cardH * 0.46).toFixed(2);
-      layers.rimSheet.style.transform = `translate3d(${rxOff}px,${ryOff}px,0)`;
-    }
-    if (layers.rimSheetPhase) {
-      const rxOffB = (dx * cardW * 0.42).toFixed(2);
-      const ryOffB = (-dy * cardH * 0.36).toFixed(2);
-      layers.rimSheetPhase.style.transform = `translate3d(${rxOffB}px,${ryOffB}px,0)`;
-      layers.rimSheetPhase.style.opacity = ((0.12 + 0.78 * rimPhase) * (0.28 + op * 0.72)).toFixed(
-        3,
-      );
-    }
-    if (layers.rimPrimary) {
-      layers.rimPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
-      layers.rimPrimary.style.opacity = (0.34 + op * (0.48 + specLobe * 0.18)).toFixed(3);
-    }
-    if (layers.rimSecondary) {
-      layers.rimSecondary.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
-      layers.rimSecondary.style.opacity = (0.24 + op * 0.5).toFixed(3);
-    }
-    if (layers.rimKnifePrimary) {
-      const kx = (px * 1.12).toFixed(2);
-      const ky = (py * 1.12).toFixed(2);
-      layers.rimKnifePrimary.style.transform = `translate3d(${kx}px,${ky}px,0)`;
-      layers.rimKnifePrimary.style.opacity = (0.28 + op * (0.56 + specLobe * 0.16)).toFixed(3);
-    }
-    if (layers.rimKnifeOpp) {
-      const ox = (-px * 1.08).toFixed(2);
-      const oy = (-py * 1.08).toFixed(2);
-      layers.rimKnifeOpp.style.transform = `translate3d(${ox}px,${oy}px,0)`;
-      layers.rimKnifeOpp.style.opacity = (0.14 + op * (0.42 + specLobe * 0.14)).toFixed(3);
+    // 5. Colored metallic foil rim sheet + thin-film phase cross-fade + chamfer speculars
+    if (visible.rim) {
+      const rimPhase = 0.5 + 0.5 * Math.sin((dx * 1.65 + dy * 1.35) * Math.PI);
+      if (layers.rimSheet) {
+        const rxOff = (-dx * cardW * 0.46).toFixed(2);
+        const ryOff = (-dy * cardH * 0.46).toFixed(2);
+        layers.rimSheet.style.transform = `translate3d(${rxOff}px,${ryOff}px,0) scale3d(8,8,1)`;
+      }
+      if (layers.rimSheetPhase) {
+        const rxOffB = (dx * cardW * 0.42).toFixed(2);
+        const ryOffB = (-dy * cardH * 0.36).toFixed(2);
+        layers.rimSheetPhase.style.transform = `translate3d(${rxOffB}px,${ryOffB}px,0) scale3d(8,8,1)`;
+        layers.rimSheetPhase.style.opacity = (
+          (0.12 + 0.78 * rimPhase) *
+          (0.28 + op * 0.72)
+        ).toFixed(3);
+      }
+      if (layers.rimPrimary) {
+        layers.rimPrimary.style.transform = `translate3d(${(px * 1.06).toFixed(2)}px,${(py * 1.06).toFixed(2)}px,0) scale3d(4,4,1)`;
+        layers.rimPrimary.style.opacity = (0.36 + op * (0.48 + specLobe * 0.16)).toFixed(3);
+      }
+      if (layers.rimSecondary) {
+        layers.rimSecondary.style.transform = `translate3d(${(-px * 1.04).toFixed(2)}px,${(-py * 1.04).toFixed(2)}px,0) scale3d(4,4,1)`;
+        layers.rimSecondary.style.opacity = (0.24 + op * (0.46 + specLobe * 0.12)).toFixed(3);
+      }
     }
 
-    // 6. Surface pointer spotlight + opposite-corner accent glow
-    if (layers.spotPrimary) {
-      layers.spotPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0)`;
-      layers.spotPrimary.style.opacity = ((0.26 + op * 0.62) * spotIntensity).toFixed(3);
-    }
-    if (layers.spotRim) {
-      layers.spotRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
-      layers.spotRim.style.opacity = ((0.2 + op * 0.52) * spotIntensity).toFixed(3);
+    // 6. Surface pointer spotlight + opposite-corner accent glow (1/4-scale GPU quads)
+    if (visible.spot && spotIntensity > 0) {
+      if (layers.spotPrimary) {
+        layers.spotPrimary.style.transform = `translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) scale3d(4,4,1)`;
+        layers.spotPrimary.style.opacity = ((0.26 + op * 0.62) * spotIntensity).toFixed(3);
+      }
+      if (layers.spotRim) {
+        layers.spotRim.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0) scale3d(4,4,1)`;
+        layers.spotRim.style.opacity = ((0.2 + op * 0.52) * spotIntensity).toFixed(3);
+      }
     }
 
-    // 6b. Optical moire micro-diffraction (dual-grating interference via pure GPU transform)
-    if (layers.moire) {
-      layers.moire.style.opacity = (0.06 + op * (0.14 + specLobe * 0.14)).toFixed(3);
-    }
-    if (layers.moireB) {
-      const mx = (dx * 24).toFixed(2);
-      const my = (dy * 16).toFixed(2);
-      const mRot = (dx * 4.5 - dy * 2.5).toFixed(2);
-      layers.moireB.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${mRot}deg)`;
+    // 6b. Optical moire micro-diffraction (only updated when toggled on)
+    if (visible.moire) {
+      if (layers.moire) {
+        layers.moire.style.opacity = (0.06 + op * (0.14 + specLobe * 0.14)).toFixed(3);
+      }
+      if (layers.moireB) {
+        const mx = (dx * 24).toFixed(2);
+        const my = (dy * 16).toFixed(2);
+        const mRot = (dx * 4.5 - dy * 2.5).toFixed(2);
+        layers.moireB.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${mRot}deg)`;
+      }
     }
 
     // 7. Micro-etched circuit traces (recessed deep plane: counter-parallax)
-    if (layers.circuits) {
+    if (visible.circuits && layers.circuits) {
       const cxOff = (-dx * cardW * 0.018 * depth).toFixed(2);
       const cyOff = (-dy * cardH * 0.018 * depth).toFixed(2);
       layers.circuits.style.transform = `translate3d(${cxOff}px,${cyOff}px,0)`;
       layers.circuits.style.opacity = (0.03 + op * 0.085).toFixed(3);
     }
 
-    // 8. Guilloche security rosette & geometric linework (mid-laminate plane: forward parallax)
-    if (layers.security) {
-      const gxOff = (dx * cardW * 0.011 * depth).toFixed(2);
-      const gyOff = (dy * cardH * 0.011 * depth).toFixed(2);
-      layers.security.style.transform = `translate3d(${gxOff}px,${gyOff}px,0)`;
-      layers.security.style.opacity = (0.1 + op * (0.28 + specLobe * 0.2)).toFixed(3);
-    }
-    if (layers.securitySheen) {
-      const sxOff = (-dx * cardW * 0.55).toFixed(2);
-      const syOff = (-dy * cardH * 0.55).toFixed(2);
-      layers.securitySheen.style.transform = `translate3d(${sxOff}px,${syOff}px,0)`;
-    }
-    if (layers.securitySheenPhase) {
+    // 8. Guilloche security rosette & geometric linework (1/4-scale GPU sheen quads;
+    //    opacity folded into children so the masked container avoids a nested opacity pass)
+    if (visible.security) {
+      const secOp = 0.1 + op * (0.28 + specLobe * 0.2);
       const secPhase = 0.5 + 0.5 * Math.cos((dx * 1.9 - dy * 1.45) * Math.PI);
-      const sxOffB = (dx * cardW * 0.48).toFixed(2);
-      const syOffB = (-dy * cardH * 0.42).toFixed(2);
-      layers.securitySheenPhase.style.transform = `translate3d(${sxOffB}px,${syOffB}px,0)`;
-      layers.securitySheenPhase.style.opacity = (
-        0.08 +
-        0.86 * secPhase * (0.35 + op * 0.65)
-      ).toFixed(3);
+      const phaseMix = 0.08 + 0.86 * secPhase * (0.35 + op * 0.65);
+      if (layers.security) {
+        const gxOff = Math.round(dx * cardW * 0.011 * depth);
+        const gyOff = Math.round(dy * cardH * 0.011 * depth);
+        layers.security.style.transform = `translate3d(${gxOff}px,${gyOff}px,0)`;
+      }
+      if (layers.securitySheen) {
+        const sxOff = (-dx * cardW * 0.55).toFixed(2);
+        const syOff = (-dy * cardH * 0.55).toFixed(2);
+        layers.securitySheen.style.transform = `translate3d(${sxOff}px,${syOff}px,0) scale3d(8,8,1)`;
+        layers.securitySheen.style.opacity = (secOp * (1 - phaseMix * 0.5)).toFixed(3);
+      }
+      if (layers.securitySheenPhase) {
+        const sxOffB = (dx * cardW * 0.48).toFixed(2);
+        const syOffB = (-dy * cardH * 0.42).toFixed(2);
+        layers.securitySheenPhase.style.transform = `translate3d(${sxOffB}px,${syOffB}px,0) scale3d(8,8,1)`;
+        layers.securitySheenPhase.style.opacity = (secOp * phaseMix).toFixed(3);
+      }
     }
 
-    // 9. Soft laminated-glass satin reflection pivoting smoothly with angle
-    if (layers.flare) {
+    // 9. Soft laminated-glass satin reflection (1/4-scale GPU quad)
+    if (visible.flare && layers.flare) {
       const flareAngle = (dy * 20 - dx * 6).toFixed(2);
       const fxOff = (-dx * cardW * 0.55).toFixed(2);
       const fyOff = (-dy * cardH * 0.15).toFixed(2);
-      layers.flare.style.transform = `translate3d(${fxOff}px,${fyOff}px,0) rotate(${flareAngle}deg) scaleX(${flareWidth.toFixed(3)})`;
+      layers.flare.style.transform = `translate3d(${fxOff}px,${fyOff}px,0) rotate(${flareAngle}deg) scale3d(${(8 * flareWidth).toFixed(3)},6.8,1)`;
       layers.flare.style.opacity = (0.03 + op * (0.09 + specLobe * 0.07)).toFixed(3);
     }
 
-    // 10. Portrait sheen (behind cutout) + HUD brackets (front glass parallax)
-    const photoX = (dx * cardW * 0.24).toFixed(2);
-    const photoY = (dy * cardH * 0.3).toFixed(2);
-    for (let i = 0; i < layers.photoSheens.length; i++) {
-      layers.photoSheens[i].style.transform = `translate3d(${photoX}px,${photoY}px,0)`;
+    // 10. Active layout portrait sheen + HUD brackets only (skip display:none layout)
+    const activeSheen = visible.portrait ? layers.portraitSheen : layers.landscapeSheen;
+    const activeMotif = visible.portrait ? layers.portraitMotif : layers.landscapeMotif;
+    if (activeSheen) {
+      activeSheen.style.transform = `translate3d(${(dx * cardW * 0.24).toFixed(2)}px,${(dy * cardH * 0.3).toFixed(2)}px,0)`;
     }
-    const motifX = (dx * cardW * 0.008 * depth).toFixed(2);
-    const motifY = (dy * cardH * 0.008 * depth).toFixed(2);
-    for (let i = 0; i < layers.photoMotifs.length; i++) {
-      layers.photoMotifs[i].style.transform = `translate3d(${motifX}px,${motifY}px,0)`;
+    if (activeMotif) {
+      activeMotif.style.transform = `translate3d(${(dx * cardW * 0.008 * depth).toFixed(2)}px,${(dy * cardH * 0.008 * depth).toFixed(2)}px,0)`;
     }
   };
 
@@ -587,10 +591,15 @@ export const createCardMotion = (surface, card) => {
     }
   }
 
+  syncVisibility();
   measureSurface();
   writeLayers(true);
 
   return {
+    syncVisibility() {
+      syncVisibility();
+      writeLayers(true);
+    },
     setTiltFactor(value) {
       tiltFactor = clamp(Number(value) || 0, 0, 1.5);
       writeLayers(true);
