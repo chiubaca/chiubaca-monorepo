@@ -112,8 +112,11 @@
                   <div class="rim-foil" aria-hidden="true">
                     <div class="rim-foil__sheet"></div>
                     <div class="rim-foil__sheet rim-foil__sheet--phase"></div>
+                    <div class="rim-foil__brush"></div>
                     <div class="rim-foil__spot rim-foil__spot--primary"></div>
                     <div class="rim-foil__spot rim-foil__spot--rim"></div>
+                    <div class="rim-foil__knife rim-foil__knife--primary"></div>
+                    <div class="rim-foil__knife rim-foil__knife--opp"></div>
                   </div>
                   <div class="face__body" aria-hidden="true">
                     <div class="card__spot card__spot--primary"></div>
@@ -456,6 +459,14 @@
               aria-pressed="true"
             >
               RIM FOIL
+            </button>
+            <button
+              class="swatch layer-toggle is-active"
+              type="button"
+              data-layer="chamfer"
+              aria-pressed="true"
+            >
+              CHAMFER
             </button>
             <button
               class="swatch layer-toggle is-active"
@@ -984,6 +995,17 @@
         background: var(--rim-gradient-b);
         opacity: 0;
       }
+      /* Static brushed-metal micro-grain across the machined rim (painted once). */
+      .rim-foil__brush {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.09) 0 1px,
+          transparent 1px 3px
+        );
+      }
       .rim-foil__spot {
         position: absolute;
         inset: 0;
@@ -1007,6 +1029,31 @@
           transparent 62%
         );
         opacity: 0.24;
+      }
+      /* Tight diamond-cut chamfer hot-spots racing along the curved bezel edges. */
+      .rim-foil__knife {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .rim-foil__knife--primary {
+        background: radial-gradient(
+          16% 24% at 50% 50%,
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 255, 255, 0.88) 18%,
+          var(--f4) 38%,
+          transparent 72%
+        );
+        opacity: 0.28;
+      }
+      .rim-foil__knife--opp {
+        background: radial-gradient(
+          14% 20% at 50% 50%,
+          rgba(220, 244, 255, 0.86) 0%,
+          rgba(180, 165, 255, 0.44) 34%,
+          transparent 70%
+        );
+        opacity: 0.16;
       }
 
       /* Opaque inner card body inset from .face edges to reveal the foil rim. */
@@ -1040,8 +1087,8 @@
         pointer-events: none;
         border: 0.42cqw solid rgba(155, 166, 184, 0.32);
         box-shadow:
-          inset 0 0 0 0.07cqw rgba(255, 255, 255, 0.24),
-          inset 0 0 0.25cqw rgba(0, 0, 0, 0.58);
+          inset 0 0 0 0.08cqw rgba(255, 255, 255, 0.34),
+          inset 0 0 0.22cqw rgba(0, 0, 0, 0.68);
       }
       .card[data-layout="portrait"] .face__bezel {
         border-width: 0.65cqw;
@@ -2296,6 +2343,8 @@
       .card-tilt[data-hide-spot] .card__spot,
       .card-tilt[data-hide-flare] .card__flare,
       .card-tilt[data-hide-rim] .rim-foil,
+      .card-tilt[data-hide-chamfer] .rim-foil__knife,
+      .card-tilt[data-hide-chamfer] .rim-foil__brush,
       .card-tilt[data-hide-edge] .card__edge-light,
       .card-tilt[data-hide-edge] .card-aura,
       .card-tilt[data-hide-circuits] .card__circuits,

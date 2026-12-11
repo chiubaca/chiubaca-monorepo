@@ -54,6 +54,8 @@ export const createCardMotion = (surface, card) => {
     rimSheetPhase: card.querySelector(".rim-foil__sheet--phase"),
     rimPrimary: card.querySelector(".rim-foil__spot--primary"),
     rimSecondary: card.querySelector(".rim-foil__spot--rim"),
+    rimKnifePrimary: card.querySelector(".rim-foil__knife--primary"),
+    rimKnifeOpp: card.querySelector(".rim-foil__knife--opp"),
     spotPrimary: card.querySelector(".card__spot--primary"),
     spotRim: card.querySelector(".card__spot--rim"),
     moire: card.querySelector(".card__moire"),
@@ -208,6 +210,18 @@ export const createCardMotion = (surface, card) => {
     if (layers.rimSecondary) {
       layers.rimSecondary.style.transform = `translate3d(${(-px).toFixed(2)}px,${(-py).toFixed(2)}px,0)`;
       layers.rimSecondary.style.opacity = (0.24 + op * 0.5).toFixed(3);
+    }
+    if (layers.rimKnifePrimary) {
+      const kx = (px * 1.12).toFixed(2);
+      const ky = (py * 1.12).toFixed(2);
+      layers.rimKnifePrimary.style.transform = `translate3d(${kx}px,${ky}px,0)`;
+      layers.rimKnifePrimary.style.opacity = (0.28 + op * (0.56 + specLobe * 0.16)).toFixed(3);
+    }
+    if (layers.rimKnifeOpp) {
+      const ox = (-px * 1.08).toFixed(2);
+      const oy = (-py * 1.08).toFixed(2);
+      layers.rimKnifeOpp.style.transform = `translate3d(${ox}px,${oy}px,0)`;
+      layers.rimKnifeOpp.style.opacity = (0.14 + op * (0.42 + specLobe * 0.14)).toFixed(3);
     }
 
     // 6. Surface pointer spotlight + opposite-corner accent glow
