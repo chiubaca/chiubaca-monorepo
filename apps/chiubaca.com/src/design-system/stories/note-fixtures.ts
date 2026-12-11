@@ -51,6 +51,7 @@ export const richNoteBody = `<h1>Keeping a useful notebook</h1>
 <p>Sometimes the most useful thing to write down is the thing you haven’t quite figured out yet.</p>
 <h2>A small experiment</h2>
 <p>Start with a question, keep a record of what you tried, and leave a link for your future self.</p>
+<aside class="amber-margin-note"><p>Jot the side thought in the margin instead of interrupting the paragraph.</p></aside>
 <ul><li>A <a href="https://example.com/">reference worth keeping</a>.</li><li>A short example:<pre><code>const notebook = notes.filter(note =&gt; note.worthKeeping);
 console.log(notebook.map(note =&gt; note.title).join("\\n"));</code></pre></li></ul>
 <blockquote><p>Understanding comes a little at a time. Leave room for the next thought.</p></blockquote>

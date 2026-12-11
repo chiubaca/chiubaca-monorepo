@@ -1,6 +1,6 @@
 # A notebook for all the little things
 
-Some days it’s a link. Other days it’s a code snippet, a list, or something I’m still trying to understand. This specimen checks the Markdown those notes need—not just paragraphs and titles.
+Some days it’s a link. Other days it’s a code snippet, a list, or something I’m still trying to understand.[^margin] This specimen checks the Markdown those notes need—not just paragraphs and titles.
 
 ## Text, emphasis, and links
 
@@ -152,6 +152,8 @@ Literal characters should remain text: `"<article>"`, an ampersand (&), and an e
 ## Footnotes
 
 Sometimes a small qualification belongs at the bottom rather than in the middle of a sentence.[^notebook] A second reference to the same note should work, too.[^notebook]
+
+[^margin]: On wide screens, footnotes like this float into the right margin as handwritten notes.
 
 [^notebook]: These are deliberately unfinished notes. A footnote needs a working return link as well as readable text.
 

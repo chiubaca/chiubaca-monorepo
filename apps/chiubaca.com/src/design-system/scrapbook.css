@@ -23,21 +23,26 @@
   color: var(--amber-color-text);
 }
 
-/* Footnote references are jotted by hand, and underlined with a dash on hover. */
+/* Footnote references are jotted discreetly by hand, and underlined with a dash on hover. */
 .amber-prose [data-footnote-ref] {
-  margin-inline: -0.1em;
-  padding: 0 0.15em 0.2em;
+  margin-inline: 0.05em;
+  padding: 0 0.12em 0.15em;
   font-family: var(--amber-font-hand);
-  font-size: 2.25em;
+  font-size: 1.25em;
   line-height: 1;
   text-decoration: none;
   text-shadow: var(--amber-hand-shadow);
-  background: var(--amber-doodle-dash) no-repeat 0 100% / 0% 0.35em;
-  transition: background-size var(--amber-duration-draw) var(--amber-ease-out);
+  opacity: 0.78;
+  background: var(--amber-doodle-dash) no-repeat 0 100% / 0% 0.3em;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    opacity var(--amber-duration) var(--amber-ease),
+    color var(--amber-duration) var(--amber-ease);
 }
 
-.amber-prose [data-footnote-ref]:is(:hover, :focus-visible) {
-  background-size: 100% 0.35em;
+.amber-prose [data-footnote-ref]:is(:hover, :focus-visible, .is-sidenote-active) {
+  background-size: 100% 0.3em;
+  opacity: 1;
 }
 
 /* With rough-notation running (motion.css), links and footnotes leave the marks to it. */
@@ -432,4 +437,120 @@ amber-table[data-sketched] > table :is(th, td) {
 
 amber-table[data-sketched] > table th {
   background: transparent;
+}
+
+/*
+ * Margin sidenotes & asides: on wide desktop viewports (>= 68rem), sidenotes.ts
+ * places Markdown footnotes and .amber-margin-note asides in the right margin as
+ * handwritten notes with a tiny curved doodle arrow pointing back to the line.
+ * Mobile and no-JS keep .footnotes at the bottom and .amber-margin-note inline.
+ */
+amber-sidenotes {
+  display: block;
+}
+
+.amber-sidenotes-layer {
+  display: none;
+}
+
+.amber-prose .amber-margin-note {
+  padding-inline-start: var(--amber-space-4);
+  background: var(--amber-doodle-pen-line) no-repeat 0 0 / 0.375rem 100%;
+  font-family: var(--amber-font-hand);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--amber-color-text-muted);
+  text-shadow: var(--amber-hand-shadow);
+}
+
+.amber-prose .amber-margin-note .amber-sidenote-arrow {
+  display: none;
+}
+
+@media (min-width: 68rem) {
+  .amber-prose[data-sidenotes] {
+    position: relative;
+  }
+
+  .amber-sidenotes-layer {
+    display: block;
+  }
+
+  .amber-sidenote,
+  .amber-prose[data-sidenotes] .amber-margin-note {
+    position: absolute;
+    inset-inline-start: calc(100% + 1.85rem);
+    inline-size: clamp(10rem, 14.5vw, 13.5rem);
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-family: var(--amber-font-hand);
+    font-size: 1.325rem;
+    line-height: 1.18;
+    color: var(--amber-color-text-muted);
+    text-shadow: var(--amber-hand-shadow);
+    rotate: var(--amber-sidenote-turn, -0.6deg);
+    transition:
+      color var(--amber-duration) var(--amber-ease),
+      rotate var(--amber-duration-draw) var(--amber-ease-out);
+  }
+
+  .amber-sidenote {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.15rem 0.35rem;
+  }
+
+  .amber-sidenote.is-active,
+  .amber-prose[data-sidenotes] .amber-margin-note:hover {
+    color: var(--amber-color-text);
+    rotate: 0deg;
+  }
+
+  .amber-sidenote-arrow,
+  .amber-prose[data-sidenotes] .amber-margin-note .amber-sidenote-arrow {
+    display: block;
+    position: absolute;
+    inset-inline-start: -1.75rem;
+    inset-block-start: 0.35rem;
+    inline-size: 1.5rem;
+    block-size: 0.8rem;
+    fill: none;
+    stroke: var(--amber-color-accent);
+    stroke-width: var(--amber-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: var(--amber-stroke-filter);
+    pointer-events: none;
+    transition: translate var(--amber-duration-draw) var(--amber-ease-spring);
+  }
+
+  .amber-sidenote.is-active .amber-sidenote-arrow,
+  .amber-prose[data-sidenotes] .amber-margin-note:hover .amber-sidenote-arrow {
+    translate: calc(var(--amber-nudge) * -1) 0;
+  }
+
+  .amber-sidenote-num {
+    color: var(--amber-color-accent);
+  }
+
+  .amber-sidenote-body > p,
+  .amber-margin-note > p {
+    margin: 0;
+  }
+
+  .amber-sidenote-body > p + p,
+  .amber-margin-note > p + p {
+    margin-block-start: 0.4em;
+  }
+
+  .amber-sidenote-body a,
+  .amber-margin-note a {
+    color: var(--amber-color-accent);
+  }
+
+  .amber-prose [data-footnote-ref].is-sidenote-active {
+    color: var(--amber-color-accent-hover);
+  }
 }

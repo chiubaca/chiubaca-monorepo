@@ -56,3 +56,7 @@ This is a pnpm workspace monorepo for all `*.chiubaca.com` sites.
 2. `pnpm run notes:migrate` — copy notes + attachments into `apps/chiubaca.com`
 3. `pnpm run chiubaca.com:build` — build the site
 4. `pnpm run chiubaca.com:deploy` — deploy to Cloudflare
+
+## Testing preferences
+
+- Do not add unit tests unless explicitly requested.
