@@ -10,13 +10,18 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-// Reenie Beanie is the chosen face and is self-hosted in fonts.css. The other
+// Nanum Pen Script is the chosen face and is self-hosted in fonts.css. The other
 // candidates load from Google Fonts in this story only, for the record.
 const candidates = [
   {
+    family: "Nanum Pen Script",
+    size: "1.55rem",
+    note: "Chosen. Juicy felt-tip and chalk-stick hand: warm, expressive, and legible beside Fraunces. Self-hosted as --amber-font-hand.",
+  },
+  {
     family: "Reenie Beanie",
     size: "1.625rem",
-    note: "Chosen. Scratchy ballpoint scrawl: loose, quick, and honest. Self-hosted as --amber-font-hand.",
+    note: "Previous choice. Scratchy ballpoint scrawl: loose, quick, and honest.",
   },
   {
     family: "Waiting for the Sunrise",
@@ -36,7 +41,7 @@ const candidates = [
 ];
 
 const fontsHref = `https://fonts.googleapis.com/css2?${candidates
-  .filter(({ family }) => family !== "Reenie Beanie")
+  .filter(({ family }) => family !== "Nanum Pen Script")
   .map(({ family }) => `family=${family.replaceAll(" ", "+")}`)
   .join("&")}&display=swap`;
 
@@ -55,7 +60,7 @@ export const EyebrowCandidates: Story = {
     const page = reviewPage(
       "06 · Handwriting",
       "Notes in the margin",
-      "Reenie Beanie is the eyebrow and margin-note hand. The three scratchy ballpoint faces it was chosen over are kept here for comparison, each sized to a similar x-height. They are for a few words at a time, in sentence case, never body text. Each sits beside the real Newsreader titles and the doodled scribbles.",
+      "Nanum Pen Script is the eyebrow and margin-note hand. The earlier candidates are kept here for comparison, each sized to a similar x-height. They are for a few words at a time, in sentence case, never body text. Each sits beside the real Fraunces titles and the doodled scribbles.",
     );
     const cards = candidates
       .map(

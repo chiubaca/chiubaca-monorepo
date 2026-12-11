@@ -150,7 +150,7 @@ export const typographyRoles = [
     font: "--amber-font-editorial",
     size: "--amber-font-size-quote",
     leading: "--amber-leading-reading",
-    use: "Short quotations and personal asides, in true Newsreader italic.",
+    use: "Short quotations and personal asides, in true Fraunces italic.",
     sample: "We hush and we kiss you. Embrace the 4 am hugs.",
   },
   {

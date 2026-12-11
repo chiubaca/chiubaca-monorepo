@@ -34,6 +34,7 @@
   min-block-size: var(--amber-tap-target);
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-brand);
+  font-variation-settings: var(--amber-editorial-display-settings);
   letter-spacing: var(--amber-tracking-tight);
   text-decoration: none;
   text-shadow: var(--amber-heading-shadow);
@@ -99,6 +100,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-quote);
   font-style: italic;
+  font-variation-settings: var(--amber-editorial-reading-settings);
   line-height: var(--amber-leading-reading);
 }
 

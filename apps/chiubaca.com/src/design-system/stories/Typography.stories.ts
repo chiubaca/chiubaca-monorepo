@@ -35,7 +35,7 @@ export const TypeScale: Story = {
     const page = reviewPage(
       "03 · Typography",
       "A scale for reading",
-      "Newsreader carries the writing; DM Sans carries the interface. Resize the canvas to review the fluid title and reading sizes. All measurements below come from the CSS tokens, not a separate scale.",
+      "Fraunces carries the writing; Bricolage Grotesque carries the interface; Nanum Pen Script jots margin notes. Resize the canvas to review the fluid title and reading sizes. All measurements below come from the CSS tokens, not a separate scale.",
     );
     for (const role of typographyRoles) {
       const row = markup(`

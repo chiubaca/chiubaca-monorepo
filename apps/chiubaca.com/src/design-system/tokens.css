@@ -46,18 +46,20 @@
   --amber-color-code-text: #f8f8f2;
   --amber-color-code-comment: var(--amber-chalk-400);
 
-  /* Editorial serif, unobtrusive interface sans, ballpoint hand, native monospace. */
-  --amber-font-editorial: "Newsreader", Georgia, serif;
-  --amber-font-interface: "DM Sans", system-ui, sans-serif;
+  /* Soft letterpress serif, warm grotesque sans, expressive pen hand, native monospace. */
+  --amber-font-editorial: "Fraunces", Georgia, serif;
+  --amber-font-interface: "Bricolage Grotesque", system-ui, sans-serif;
   --amber-font-code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  /* A ballpoint scrawl for eyebrows and margin notes. A few words at a time. */
-  --amber-font-hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+  /* A juicy pen scrawl for eyebrows and margin notes. A few words at a time. */
+  --amber-font-hand: "Nanum Pen Script", "Bradley Hand", "Segoe Print", cursive;
+  --amber-editorial-display-settings: "SOFT" 70, "WONK" 1;
+  --amber-editorial-reading-settings: "SOFT" 22, "WONK" 1;
   --amber-weight-regular: 400;
   --amber-weight-medium: 500;
   --amber-weight-semibold: 600;
 
   /* Role-based type sizes. Fluid roles respect the reader's root font size. */
-  --amber-font-size-hand: 1.625rem;
+  --amber-font-size-hand: 1.55rem;
   --amber-font-size-caption: 0.75rem;
   --amber-font-size-navigation: 0.8125rem;
   --amber-font-size-summary: 0.875rem;

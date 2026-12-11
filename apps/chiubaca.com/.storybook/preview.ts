@@ -40,7 +40,7 @@ const preview: Preview = {
       storySort: {
         order: [
           "Foundations",
-          ["Overview", "Colour", "Typography", "Rhythm", "Motion", "Handwriting"],
+          ["Overview", "Colour", "Typography", "Font Pairings", "Rhythm", "Motion", "Handwriting"],
           "Components",
           "Patterns",
         ],

@@ -29,6 +29,7 @@
 .amber-theme :where(h1, h2, h3) {
   font-family: var(--amber-font-editorial);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-display-settings);
   color: var(--amber-color-text);
   line-height: var(--amber-leading-heading);
   letter-spacing: var(--amber-tracking-tight);
@@ -62,6 +63,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-display);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-display-settings);
   line-height: var(--amber-leading-display);
   letter-spacing: var(--amber-tracking-tight);
 }
@@ -70,6 +72,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-heading);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-display-settings);
   line-height: var(--amber-leading-heading);
   letter-spacing: var(--amber-tracking-tight);
 }
@@ -78,6 +81,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-title);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-display-settings);
   line-height: var(--amber-leading-title);
   letter-spacing: var(--amber-tracking-tight);
 }
@@ -86,6 +90,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-section);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-display-settings);
   line-height: var(--amber-leading-title);
   letter-spacing: var(--amber-tracking-tight);
 }
@@ -94,6 +99,7 @@
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-reading);
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-reading-settings);
   line-height: var(--amber-leading-reading);
   letter-spacing: var(--amber-tracking-normal);
 }
@@ -103,6 +109,7 @@
   font-size: var(--amber-font-size-quote);
   font-style: italic;
   font-weight: var(--amber-weight-regular);
+  font-variation-settings: var(--amber-editorial-reading-settings);
   line-height: var(--amber-leading-reading);
 }
 
@@ -161,6 +168,7 @@
   max-inline-size: var(--amber-measure-reading);
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-reading);
+  font-variation-settings: var(--amber-editorial-reading-settings);
   line-height: var(--amber-leading-reading);
 }
 

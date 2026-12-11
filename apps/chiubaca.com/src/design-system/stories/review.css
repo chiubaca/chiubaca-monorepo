@@ -386,6 +386,268 @@ body {
   color: var(--amber-color-text);
 }
 
+/* Font pairing comparison story */
+.ds-pairing-toolbar {
+  margin-block-start: var(--amber-space-6);
+}
+
+.ds-pairing-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-3);
+  padding: var(--amber-space-2) var(--amber-space-4);
+  border: var(--amber-border-width) solid var(--amber-color-control-border);
+  border-radius: var(--amber-radius);
+  background: var(--amber-color-surface);
+  font-size: var(--amber-font-size-summary);
+  cursor: pointer;
+}
+
+.ds-pairing-toggle input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--amber-color-accent);
+}
+
+.ds-pairing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--amber-space-6);
+}
+
+.ds-pairing-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amber-space-4);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: var(--amber-border-width) solid var(--amber-color-border);
+  border-radius: var(--amber-radius);
+  background: color-mix(in oklab, var(--amber-color-surface) 55%, transparent);
+}
+
+.ds-pairing-card.is-active {
+  border-color: var(--amber-color-accent);
+  box-shadow: inset 0 0 0 1px var(--amber-color-accent);
+}
+
+.ds-pairing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--amber-space-3);
+}
+
+.ds-pairing-tag {
+  display: inline-block;
+  margin-block-end: var(--amber-space-1);
+  color: var(--amber-color-accent);
+  font-size: var(--amber-font-size-caption);
+  font-weight: var(--amber-weight-medium);
+}
+
+.ds-pairing-head h3 {
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-body);
+  font-weight: var(--amber-weight-semibold);
+  letter-spacing: var(--amber-tracking-normal);
+  text-shadow: none;
+}
+
+.ds-pairing-select,
+.ds-pairing-tab {
+  min-block-size: 2.25rem;
+  padding: var(--amber-space-1) var(--amber-space-3);
+  border: var(--amber-border-width) solid var(--amber-color-control-border);
+  border-radius: var(--amber-radius);
+  background: var(--amber-color-surface);
+  color: var(--amber-color-text);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  cursor: pointer;
+}
+
+.ds-pairing-card.is-active .ds-pairing-select,
+.ds-pairing-tab.is-active {
+  border-color: var(--amber-color-accent);
+  background: var(--amber-color-accent);
+  color: var(--amber-color-on-accent);
+}
+
+.ds-pairing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amber-space-1) var(--amber-space-4);
+  font-size: var(--amber-font-size-caption);
+  color: var(--amber-color-text-muted);
+}
+
+.ds-pairing-meta strong {
+  color: var(--amber-color-text);
+  font-weight: var(--amber-weight-medium);
+}
+
+.ds-pairing-why {
+  font-size: var(--amber-font-size-caption);
+  line-height: var(--amber-leading-compact);
+  color: var(--amber-color-text-muted);
+}
+
+.ds-pairing-preview {
+  display: grid;
+  gap: var(--amber-space-3);
+  margin-block-start: var(--amber-space-2);
+  padding-block-start: var(--amber-space-4);
+  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  font-family: var(--amber-font-interface);
+  font-variation-settings: var(--ds-interface-settings, normal);
+}
+
+.ds-pairing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amber-space-4);
+  padding-block-end: var(--amber-space-2);
+  border-block-end: var(--amber-border-width) solid var(--amber-color-border);
+}
+
+.ds-pairing-bar .amber-wordmark {
+  font-size: 1.375rem;
+  min-block-size: 2rem;
+  font-variation-settings: var(--ds-editorial-settings, normal);
+}
+
+.ds-pairing-bar nav {
+  display: flex;
+  gap: var(--amber-space-5);
+  font-size: var(--amber-font-size-navigation);
+}
+
+.ds-pairing-bar nav a {
+  position: relative;
+  text-decoration: none;
+  color: var(--amber-color-text-muted);
+}
+
+.ds-pairing-bar nav a[aria-current] {
+  color: var(--amber-color-text);
+}
+
+.ds-pairing-bar nav a[aria-current] .amber-scribble path {
+  stroke-dashoffset: 0;
+}
+
+.ds-pairing-title {
+  margin: 0;
+  font-family: var(--amber-font-editorial);
+  font-size: var(--amber-font-size-title);
+  font-weight: var(--amber-weight-regular);
+  line-height: var(--amber-leading-title);
+  letter-spacing: var(--amber-tracking-tight);
+  font-variation-settings: var(--ds-editorial-settings, normal);
+  text-shadow: var(--amber-heading-shadow);
+}
+
+.ds-pairing-title a {
+  text-decoration: none;
+}
+
+.ds-pairing-summary {
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-summary);
+  line-height: var(--amber-leading-body);
+  color: var(--amber-color-text-muted);
+  font-variation-settings: var(--ds-interface-settings, normal);
+}
+
+.ds-pairing-caption {
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  color: var(--amber-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: var(--ds-interface-settings, normal);
+}
+
+.ds-pairing-prose,
+.ds-pairing-prose p,
+.ds-pairing-prose li,
+.ds-pairing-prose blockquote {
+  font-family: var(--amber-font-editorial);
+  font-variation-settings: var(--ds-reading-settings, normal);
+}
+
+.ds-pairing-prose :where(h2, h3),
+.ds-pairing-display {
+  font-family: var(--amber-font-editorial);
+  font-variation-settings: var(--ds-editorial-settings, normal);
+}
+
+.ds-pairing-footer-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amber-space-4);
+  margin-block-start: var(--amber-space-2);
+  font-size: var(--amber-font-size-navigation);
+}
+
+.ds-pairing-footer-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-2);
+  color: var(--amber-color-accent);
+  text-decoration: none;
+}
+
+.ds-pairing-margin-note {
+  font-family: var(--amber-font-hand);
+  font-size: var(--amber-font-size-hand);
+  line-height: var(--amber-leading-hand);
+  color: var(--amber-color-text-muted);
+  text-shadow: var(--amber-hand-shadow);
+}
+
+.ds-pairing-margin-note .amber-nudge {
+  font-size: 0.72em;
+}
+
+.ds-pairing-specimen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amber-space-4);
+  margin-block-end: var(--amber-space-4);
+}
+
+.ds-pairing-specimen-head h2 {
+  margin: 0;
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-navigation);
+  font-weight: var(--amber-weight-medium);
+  letter-spacing: var(--amber-tracking-normal);
+}
+
+.ds-pairing-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amber-space-2);
+}
+
+.ds-pairing-specimen {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--amber-border-width) solid var(--amber-color-border);
+  border-radius: var(--amber-radius);
+}
+
+@media (max-width: 56rem) {
+  .ds-pairing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 45rem) {
   .ds-type-row,
   .ds-font-pair,

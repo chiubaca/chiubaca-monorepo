@@ -21,7 +21,7 @@ Open <http://localhost:6006>. The sidebar contains:
 - **Journal** — the actual `AmberJournal.astro` composition with representative content, not copied HTML.
 - **Permanent note** — the shared article template: a full-bleed, full-viewport hero with left-aligned, vertically centred title/blurb among rough.js stars, random scribbles and abstract squiggles, tags and reading time, and the scrapbook reading styles. Includes long-title, no-blurb/no-tags, and draft states.
 - **Fleeting notes / Fleeting note** — the real archive and individual-note compositions, including pagination, empty/untitled states, and a rich reading specimen.
-- **Handwriting** — Reenie Beanie, the eyebrow and margin-note hand, beside the three ballpoint faces it was chosen over.
+- **Handwriting** — Nanum Pen Script, the eyebrow and margin-note hand, beside the earlier ballpoint faces kept for comparison.
 - **Fleeting note / Markdown / All formatting** — shows the scrapbook prose layer, and a real Markdown specimen covering headings H1–H6, emphasis/strikethrough, inline and fenced/indented code, nested/ordered/task lists, blockquotes, tables, images, separators, links, and footnotes.
 
 Foundations remain HTML reference stories and explicitly select `parameters.renderer: "html"` so DOM decorators use normal Storybook composition rather than Astro's server-render placeholder composition. Components and the Journal pattern render the same `.astro` files used by the development homepage, through `@storybook-astro/framework@1.12.0`. Use the viewport toolbar to review 320px, 390px, 768px, and 1440px canvases. The Accessibility panel checks the rendered stories.
@@ -115,7 +115,7 @@ The shared journal footer has an **Appearance** select on the Amber homepage pre
 
 - `tokens.css` — palette, semantic colours, fonts, type sizes, line heights, spacing, measures, and focus/motion values.
 - `materials.css` — the two distinct physical surfaces (ruled notebook paper in light mode; dusted slate blackboard in dark mode) and mode-switched doodle/stroke/tape materials so every motion and shape stays consistent across both modes.
-- `fonts/fonts.css` — self-hosted Newsreader regular/italic, DM Sans, and Reenie Beanie (Latin subset, used by `.amber-eyebrow` through `--amber-font-hand`). SIL Open Font Licenses are alongside the files.
+- `fonts/fonts.css` — self-hosted Fraunces regular/italic (`SOFT`/`WONK` variable optical serif), Bricolage Grotesque, and Nanum Pen Script (Latin subset, used by `.amber-eyebrow` through `--amber-font-hand`). SIL Open Font Licenses are alongside the files.
 - `typography.css` — shared type roles, accessible focus/selection styling, and article prose.
 - `journal.css` — the shared journal shell styles.
 - `notes.css` — archive summaries, pagination, note reading styles, and adjacent-note navigation.
