@@ -12,19 +12,15 @@
   justify-content: space-between;
   gap: var(--amber-space-2) var(--amber-space-7);
   padding-block: var(--amber-space-8) var(--amber-space-7);
-  border-block-end: var(--amber-border-width) solid var(--amber-color-border);
 }
 
 .amber-header::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: calc(-1 * var(--amber-border-width));
-  block-size: var(--amber-border-width);
-  background: var(--amber-color-border);
-  /* Ink can bleed beyond the content measure without widening the page. */
-  box-shadow: 0 0 0 100vmax var(--amber-color-border);
-  clip-path: inset(0 -100vmax);
+  inset-inline: -50vw;
+  inset-block-end: -0.3rem;
+  block-size: 0.65rem;
+  background: var(--amber-rule-horizontal) repeat-x 0 50% / 28rem 100%;
   pointer-events: none;
 }
 
@@ -138,15 +134,28 @@
 }
 
 .amber-footer {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--amber-space-3) var(--amber-space-6);
   padding-block: var(--amber-space-5) var(--amber-space-10);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   color: var(--amber-color-text-muted);
   font-size: var(--amber-font-size-caption);
+}
+
+/* On the blackboard, a pair of chalk sticks rests quietly on the footer ledge. */
+.amber-footer::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.58rem;
+  inset-inline-end: var(--amber-space-2);
+  inline-size: 4rem;
+  block-size: 0.75rem;
+  background: var(--amber-footer-prop) no-repeat center / contain;
+  pointer-events: none;
 }
 
 .amber-footer > div {

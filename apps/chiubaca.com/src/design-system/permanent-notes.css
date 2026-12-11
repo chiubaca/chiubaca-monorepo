@@ -40,8 +40,7 @@
   display: grid;
   align-items: center;
   min-block-size: 100svh;
-  background: transparent;
-  border-block-end: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 100% / 28rem 0.65rem;
 }
 
 .amber-article-hero-copy {
@@ -177,7 +176,7 @@
   gap: var(--amber-space-4) var(--amber-space-6);
   margin-block-start: var(--amber-space-12);
   padding-block: var(--amber-space-6) var(--amber-space-4);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   font-family: var(--amber-font-interface);
   font-size: var(--amber-font-size-caption);
   color: var(--amber-color-text-muted);

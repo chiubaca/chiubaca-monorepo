@@ -28,7 +28,7 @@ body {
 
 .ds-header {
   padding-block-end: var(--amber-space-10);
-  border-block-end: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 100% / 28rem 0.65rem;
 }
 
 .ds-header h1 {
@@ -304,7 +304,7 @@ body {
   gap: var(--amber-space-3) var(--amber-space-6);
   margin-block-start: var(--amber-space-12);
   padding-block-start: var(--amber-space-5);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   font-size: var(--amber-font-size-caption);
   color: var(--amber-color-text-muted);
 }
@@ -316,9 +316,21 @@ body {
 }
 
 .ds-mode {
+  position: relative;
   padding: clamp(1.5rem, 3vw, 2.5rem);
   border: var(--amber-border-width) solid var(--amber-color-border);
   border-radius: var(--amber-radius);
+}
+
+.ds-mode::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.65rem;
+  inline-size: 0.5rem;
+  background: var(--amber-notebook-margin-v) repeat-y 50% 0 / 100% 20rem;
+  opacity: var(--amber-margin-rule-opacity);
+  pointer-events: none;
 }
 
 .ds-mode-meta {

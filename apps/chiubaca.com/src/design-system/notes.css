@@ -35,7 +35,8 @@
 .amber-notes-month > h2::after {
   content: "";
   flex: 1;
-  border-block-end: var(--amber-border-width) solid var(--amber-color-border);
+  block-size: 0.65rem;
+  background: var(--amber-rule-horizontal) repeat-x 0 50% / 28rem 100%;
 }
 
 .amber-note-list {
@@ -52,7 +53,7 @@
 }
 
 .amber-note-list > li + li {
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
 }
 
 .amber-note-summary > time {
@@ -107,7 +108,7 @@
   justify-content: space-between;
   gap: var(--amber-space-3) var(--amber-space-6);
   padding-block: var(--amber-space-6) var(--amber-space-12);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   color: var(--amber-color-text-muted);
   font-size: var(--amber-font-size-caption);
 }
@@ -272,7 +273,7 @@
 .amber-note-prose .footnotes {
   margin-block-start: var(--amber-space-12);
   padding-block-start: var(--amber-space-6);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   font-family: var(--amber-font-interface);
   font-size: var(--amber-font-size-summary);
 }
@@ -310,7 +311,7 @@
   gap: var(--amber-space-3) var(--amber-space-6);
   margin-block-start: var(--amber-space-12);
   padding-block: var(--amber-space-6);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   color: var(--amber-color-text-muted);
   font-size: var(--amber-font-size-caption);
 }
@@ -323,7 +324,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--amber-space-8);
-  border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
 }
 
 .amber-note-neighbours a {

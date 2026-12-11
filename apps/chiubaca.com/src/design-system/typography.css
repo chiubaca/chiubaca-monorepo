@@ -1,4 +1,6 @@
 .amber-theme {
+  position: relative;
+  overflow-x: clip;
   color: var(--amber-color-text);
   background-color: var(--amber-color-page);
   background-image: var(--amber-canvas-image);
@@ -9,6 +11,20 @@
   line-height: var(--amber-leading-body);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Notebook margin rule: quiet vertical terracotta line on wide screens in light mode only. */
+@media (min-width: 68rem) {
+  :is(body.amber-theme, .amber-review)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--amber-notebook-margin-offset);
+    inline-size: 0.5rem;
+    background: var(--amber-notebook-margin-v) repeat-y 50% 0 / 100% 25rem;
+    opacity: var(--amber-margin-rule-opacity);
+    pointer-events: none;
+  }
 }
 
 .amber-theme *,
