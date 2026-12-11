@@ -130,10 +130,14 @@ export const LightAndDark: Story = {
           <p class="ds-mode-meta amber-type-caption">Learning & making · 7 Jan 2026</p>
           <h3 class="amber-type-title"><a href="#light-dark-${mode}" style="text-decoration:none"><span class="amber-route">Skill-stacking</span></a></h3>
           <p class="ds-mode-summary amber-type-summary">${summary}</p>
-          <ul class="amber-note-tags" aria-label="${label} topics" style="margin-block-end:var(--amber-space-5)">
+          <ul class="amber-note-tags" aria-label="${label} topics" style="margin-block-end:var(--amber-space-4)">
             <li><a href="#light-dark-${mode}"><span class="amber-tag-ink">notebook</span>${scribbleSvg("sparkle")}</a></li>
             <li><a href="#light-dark-${mode}"><span class="amber-tag-ink">playful</span>${scribbleSvg("sparkle")}</a></li>
           </ul>
+          <p style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--amber-space-4);margin-block-end:var(--amber-space-5)">
+            <span class="amber-badge amber-badge--draft">Draft</span>
+            <span class="amber-badge amber-badge--meta">Updated</span>
+          </p>
           <p class="amber-type-reading">A quieter space for ideas, whether you’re reading over morning coffee or in the small hours.</p>
           <a href="#light-dark-${mode}" style="gap:var(--amber-space-2);text-decoration:none">Read the note <span class="amber-nudge" data-direction="north-east" aria-hidden="true">${scribbleSvg("arrow-north-east")}</span></a>
         </article>

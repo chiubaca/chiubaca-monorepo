@@ -58,6 +58,11 @@ export const PlayfulMotion: Story = {
           <li><a href="#motion"><span class="amber-tag-ink">personal-finance</span>${scribbleSvg("sparkle")}</a></li>
           <li><a href="#motion"><span class="amber-tag-ink">data-visualisation</span>${scribbleSvg("sparkle")}</a></li>
         </ul>
+        <p style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--amber-space-5);margin-block-end:var(--amber-space-5)">
+          <span class="amber-badge amber-badge--draft">Draft</span>
+          <span class="amber-badge amber-badge--meta">Last updated</span>
+          <span class="amber-badge">From the archive</span>
+        </p>
         <article class="amber-post amber-post-uncategorised" style="display:block;border:0;padding:0">
           <h3 style="font-size:var(--amber-font-size-title)"><a href="#motion" style="text-decoration:none"><span class="amber-route">Building a planning poker app on a chonk scale</span></a></h3>
         </article>

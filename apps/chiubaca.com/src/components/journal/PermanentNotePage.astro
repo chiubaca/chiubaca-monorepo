@@ -18,7 +18,11 @@ const changed = updatedDate.getTime() !== publishedDate.getTime();
     <header class="amber-article-hero">
       <div class="amber-article-hero-copy">
         <div class="amber-article-hero-content">
-          <p class="amber-eyebrow">{draft ? "Draft · permanent note" : "A permanent note"}</p>
+          {draft ? (
+            <p class="amber-eyebrow"><span class="amber-badge amber-badge--draft">Draft · permanent note</span></p>
+          ) : (
+            <p class="amber-eyebrow">A permanent note</p>
+          )}
           <h1 id="permanent-note-title">{title}</h1>
           {description && <p class="amber-article-blurb">{description}</p>}
           <div class="amber-article-meta">
@@ -38,7 +42,7 @@ const changed = updatedDate.getTime() !== publishedDate.getTime();
         <div>
           <p class="amber-eyebrow">Thanks for reading</p>
           <p>Written by Alex Chiu.</p>
-          {changed && <p>Last updated <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time>.</p>}
+          {changed && <p class="amber-colophon-updated"><span class="amber-badge amber-badge--meta">Last updated</span> <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></p>}
         </div>
         <a href="/blogs/"><DoodleArrow direction="west" /> All writing</a>
       </footer>

@@ -27,6 +27,8 @@
     var(--amber-notebook-grain);
   --amber-notebook-canvas-size: 100% var(--amber-paper-rule-gap), 220px 220px;
   --amber-notebook-rule-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23646b60' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-opacity='.38' stroke-width='1.25' vector-effect='non-scaling-stroke' d='M0 5C20 4.55 40 5.45 62 4.9C84 4.45 104 5.4 126 5.1C148 4.75 168 4.4 190 5.25C212 5.6 234 4.55 258 4.95C282 5.45 304 4.5 328 5.15C352 5.55 374 4.6 400 5'/%3E%3Cpath stroke-opacity='.13' stroke-width='1' vector-effect='non-scaling-stroke' d='M0 5.1C30 5.45 56 4.6 88 5.15C122 5.55 154 4.65 194 4.95C234 5.35 272 4.55 314 5.25C350 5.5 376 4.8 400 5.1'/%3E%3C/g%3E%3C/svg%3E");
+  /* Light rubber-stamp speckle texture so flecks of paper peek through the stamped ink. */
+  --amber-notebook-stamp-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.97  0 0 0 0 0.96  0 0 0 0 0.93  0 0 0 0.24 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
 
   --amber-notebook-marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cg fill='%2394703d'%3E%3Cpath fill-opacity='.45' d='M7 9 3 12l5 2-6 4 5 2-4 4 6 2-3 4 4 2c30 1 70-1 110-2s55-2 75-3l-4-3 5-3-5-3 6-3-5-3 4-3-6-2 3-3C150 3 110 4 70 5S20 7 7 9Z'/%3E%3Cpath fill-opacity='.12' d='M10 15c50-2 110-4 182-6l-1 3c-70 2-130 4-181 6ZM8 28c60-1 120-3 184-5v2c-64 2-124 4-184 5Z'/%3E%3C/g%3E%3C/svg%3E");
   --amber-notebook-pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 100' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%2394703d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' d='M3 1C2 20 4 35 3 50s-1 30 0 49'/%3E%3C/svg%3E");
@@ -55,6 +57,8 @@
   --amber-chalk-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.22' stroke-width='3.4' vector-effect='non-scaling-stroke' d='M4 3c4 0 9-1 13 1 1 4 0 9 0 13-4 1-9 0-13 0-1-4-1-9 0-14 2 0 4 0 5 0'/%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.85' stroke-width='2' vector-effect='non-scaling-stroke' d='M4 3c4 0 9-1 13 1 1 4 0 9 0 13-4 1-9 0-13 0-1-4-1-9 0-14 2 0 4 0 5 0'/%3E%3C/g%3E%3C/svg%3E");
   --amber-chalk-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.2' stroke-width='3.2' vector-effect='non-scaling-stroke' d='M4 3c4 0 9-1 13 1 1 4 0 9 0 13-4 1-9 0-13 0-1-4-1-9 0-14 2 0 4 0 5 0'/%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.82' stroke-width='1.9' vector-effect='non-scaling-stroke' d='M4 3c4 0 9-1 13 1 1 4 0 9 0 13-4 1-9 0-13 0-1-4-1-9 0-14 2 0 4 0 5 0'/%3E%3Cpath stroke='%23f2d085' stroke-opacity='.32' stroke-width='3.8' vector-effect='non-scaling-stroke' d='M5 10c2 1 3 3 4 5 2-5 5-9 11-14'/%3E%3Cpath stroke='%23f2d085' stroke-width='2.2' vector-effect='non-scaling-stroke' d='M5 10c2 1 3 3 4 5 2-5 5-9 11-14'/%3E%3C/g%3E%3C/svg%3E");
   --amber-chalk-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke='%23f3f1ea' stroke-opacity='.22' stroke-width='3.8' vector-effect='non-scaling-stroke' d='M58 5C34 1 8 8 4 24s20 23 48 22 46-8 45-22S70 2 38 6'/%3E%3Cpath stroke='%23f2d085' stroke-opacity='.9' stroke-width='2.2' vector-effect='non-scaling-stroke' d='M58 5C34 1 8 8 4 24s20 23 48 22 46-8 45-22S70 2 38 6'/%3E%3C/g%3E%3C/svg%3E");
+  --amber-chalk-splat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 56' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='sp' x='-10%25' y='-20%25' width='120%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='3.2'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23sp)' fill='%23f2d085'%3E%3Cpath fill-opacity='.26' d='M18 15c12-7 34-6 54-7 22-1 40-3 51 5 8 6 10 17 4 25-7 9-26 10-48 11-24 1-46 3-59-4-11-6-13-22-2-30Z'/%3E%3Cpath fill-opacity='.16' d='M8 26c6-12 24-15 58-15 36 0 60 3 66 15 4 9-5 19-20 21-24 4-62 3-86 0-14-2-23-11-18-21Z'/%3E%3Ccircle fill-opacity='.5' cx='7' cy='14' r='2.2'/%3E%3Ccircle fill-opacity='.38' cx='13' cy='8' r='1.3'/%3E%3Ccircle fill-opacity='.45' cx='132' cy='13' r='2.4'/%3E%3Ccircle fill-opacity='.35' cx='126' cy='47' r='1.8'/%3E%3Ccircle fill-opacity='.42' cx='135' cy='38' r='1.4'/%3E%3Ccircle fill-opacity='.38' cx='11' cy='44' r='1.7'/%3E%3Ccircle fill-opacity='.32' cx='64' cy='5' r='1.4'/%3E%3Ccircle fill-opacity='.32' cx='86' cy='51' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --amber-chalk-splat-coral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 56' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='sp' x='-10%25' y='-20%25' width='120%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='3.2'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23sp)' fill='%23f4a896'%3E%3Cpath fill-opacity='.28' d='M16 16c13-8 36-7 56-8 21-1 41-2 52 6 8 6 9 18 3 25-8 9-27 10-50 11-23 1-45 2-58-5-11-6-13-21-3-29Z'/%3E%3Cpath fill-opacity='.17' d='M9 27c7-12 25-16 58-15 35 1 59 4 65 15 4 9-6 18-21 21-24 4-62 3-85 0-14-2-22-11-17-21Z'/%3E%3Ccircle fill-opacity='.55' cx='8' cy='12' r='2.3'/%3E%3Ccircle fill-opacity='.4' cx='15' cy='46' r='1.6'/%3E%3Ccircle fill-opacity='.48' cx='131' cy='11' r='2.4'/%3E%3Ccircle fill-opacity='.38' cx='135' cy='26' r='1.5'/%3E%3Ccircle fill-opacity='.42' cx='124' cy='48' r='1.9'/%3E%3Ccircle fill-opacity='.35' cx='52' cy='4' r='1.4'/%3E%3Ccircle fill-opacity='.35' cx='92' cy='52' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
   --amber-chalk-rule-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 12' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f3f1ea' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-opacity='.14' stroke-width='4' vector-effect='non-scaling-stroke' d='M0 6C20 5.5 40 6.5 62 5.9C84 5.4 104 6.45 126 6.1C148 5.7 168 5.35 190 6.3C212 6.7 234 5.5 258 5.95C282 6.5 304 5.45 328 6.2C352 6.65 374 5.55 400 6'/%3E%3Cpath stroke-opacity='.46' stroke-width='1.75' vector-effect='non-scaling-stroke' d='M0 6C20 5.5 40 6.5 62 5.9C84 5.4 104 6.45 126 6.1C148 5.7 168 5.35 190 6.3C212 6.7 234 5.5 258 5.95C282 6.5 304 5.45 328 6.2C352 6.65 374 5.55 400 6'/%3E%3Cpath stroke-opacity='.2' stroke-width='1.05' vector-effect='non-scaling-stroke' d='M0 6.15C30 6.55 56 5.55 88 6.2C122 6.65 154 5.6 194 5.95C234 6.4 272 5.5 314 6.3C350 6.6 376 5.8 400 6.15'/%3E%3C/g%3E%3C/svg%3E");
   /* A tiny resting stick of white and yellow chalk on the blackboard footer ledge. */
   --amber-chalk-footer-prop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 14'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23f3f1ea' fill-opacity='.78' stroke='%23f3f1ea' stroke-opacity='.45' stroke-width='1' d='M6 7.5 34 6c1.2 0 1.8.8 1.8 2s-.6 2.1-1.8 2.2L6.2 11.4C5 11.4 4.5 10.5 4.5 9.4S5 7.5 6 7.5Z'/%3E%3Cpath fill='%23f2d085' fill-opacity='.82' stroke='%23f2d085' stroke-opacity='.45' stroke-width='1' d='M43 8.2 63 7.2c1 0 1.5.7 1.5 1.8s-.5 1.9-1.5 2L43.2 11.8c-1 0-1.5-.8-1.5-1.8s.4-1.8 1.3-1.8Z'/%3E%3C/g%3E%3C/svg%3E");
@@ -105,6 +109,22 @@
   --amber-splat-purple: rgb(189 147 249 / 0.22);
   --amber-splat-pink: rgb(255 121 198 / 0.18);
   --amber-splat-honey: rgb(217 183 125 / 0.18);
+
+  /* Badges: rubber-ink stamp on ruled paper (light) vs chalk-circled note on slate (dark). */
+  --amber-badge-font: var(--amber-font-interface);
+  --amber-badge-size: 0.72rem;
+  --amber-badge-weight: var(--amber-weight-semibold);
+  --amber-badge-tracking: 0.11em;
+  --amber-badge-transform: uppercase;
+  --amber-badge-padding: 0.22rem 0.55rem 0.2rem;
+  --amber-badge-color: var(--amber-ochre-700);
+  --amber-badge-draft-color: #9e4234;
+  --amber-badge-border: 1.5px solid currentcolor;
+  --amber-badge-outline: 1px solid color-mix(in oklab, currentcolor 42%, transparent);
+  --amber-badge-bg: var(--amber-notebook-stamp-speckle);
+  --amber-badge-draft-bg: var(--amber-notebook-stamp-speckle);
+  --amber-badge-bg-size: 120px 60px;
+  --amber-badge-shadow: none;
 }
 
 /* System dark mode: flip the active material contract to chalk on blackboard. */
@@ -156,6 +176,21 @@
     --amber-splat-purple: rgb(198 176 245 / 0.18);
     --amber-splat-pink: rgb(244 176 196 / 0.16);
     --amber-splat-honey: rgb(242 208 133 / 0.18);
+
+    --amber-badge-font: var(--amber-font-hand);
+    --amber-badge-size: 1.38rem;
+    --amber-badge-weight: var(--amber-weight-regular);
+    --amber-badge-tracking: 0.02em;
+    --amber-badge-transform: none;
+    --amber-badge-padding: 0.36rem 1.05rem 0.4rem;
+    --amber-badge-color: var(--amber-chalk-yellow-300);
+    --amber-badge-draft-color: #fbd0c5;
+    --amber-badge-border: 0;
+    --amber-badge-outline: 0;
+    --amber-badge-bg: var(--amber-chalk-splat);
+    --amber-badge-draft-bg: var(--amber-chalk-splat-coral);
+    --amber-badge-bg-size: 100% 100%;
+    --amber-badge-shadow: var(--amber-hand-shadow);
   }
 }
 
@@ -207,4 +242,19 @@
   --amber-splat-purple: rgb(198 176 245 / 0.18);
   --amber-splat-pink: rgb(244 176 196 / 0.16);
   --amber-splat-honey: rgb(242 208 133 / 0.18);
+
+  --amber-badge-font: var(--amber-font-hand);
+  --amber-badge-size: 1.38rem;
+  --amber-badge-weight: var(--amber-weight-regular);
+  --amber-badge-tracking: 0.02em;
+  --amber-badge-transform: none;
+  --amber-badge-padding: 0.36rem 1.05rem 0.4rem;
+  --amber-badge-color: var(--amber-chalk-yellow-300);
+  --amber-badge-draft-color: #fbd0c5;
+  --amber-badge-border: 0;
+  --amber-badge-outline: 0;
+  --amber-badge-bg: var(--amber-chalk-splat);
+  --amber-badge-draft-bg: var(--amber-chalk-splat-coral);
+  --amber-badge-bg-size: 100% 100%;
+  --amber-badge-shadow: var(--amber-hand-shadow);
 }

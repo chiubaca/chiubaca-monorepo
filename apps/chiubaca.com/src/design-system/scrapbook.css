@@ -242,6 +242,55 @@
 }
 
 /*
+ * Status badges: a crooked rubber-ink stamp on notebook paper in light mode,
+ * and a hand-circled chalk label on slate in dark mode.
+ */
+.amber-badge {
+  display: inline-block;
+  padding: var(--amber-badge-padding);
+  border: var(--amber-badge-border);
+  outline: var(--amber-badge-outline);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+  background-image: var(--amber-badge-bg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: var(--amber-badge-bg-size);
+  color: var(--amber-badge-color);
+  font-family: var(--amber-badge-font);
+  font-size: var(--amber-badge-size);
+  font-weight: var(--amber-badge-weight);
+  line-height: 1.1;
+  letter-spacing: var(--amber-badge-tracking);
+  text-transform: var(--amber-badge-transform);
+  text-shadow: var(--amber-badge-shadow);
+  rotate: var(--amber-badge-turn, -2deg);
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-out);
+}
+
+.amber-badge:hover {
+  rotate: -0.5deg;
+}
+
+.amber-badge--draft {
+  color: var(--amber-badge-draft-color);
+  background-image: var(--amber-badge-draft-bg);
+  --amber-badge-turn: -2.4deg;
+}
+
+.amber-badge--meta {
+  --amber-badge-turn: 1.4deg;
+}
+
+.amber-colophon-updated {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--amber-space-3);
+  margin-block-start: var(--amber-space-2);
+}
+
+/*
  * Code blocks are a dark paint swatch flicked with small coloured drops. The
  * drops stay faint, so syntax colours and comments keep at least 4.5:1
  * wherever they cross them.
