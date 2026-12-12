@@ -15,11 +15,12 @@ if [ ! -d "tmp-notes/attachments/" ]; then
     exit 1
 fi
 
-cp -r tmp-notes/permanent-notes/ apps/chiubaca.com/content/permanent-notes/
+mkdir -p apps/chiubaca.com/content/permanent-notes apps/chiubaca.com/content/fleeting-notes apps/chiubaca.com/public/attachments
+cp -r tmp-notes/permanent-notes/. apps/chiubaca.com/content/permanent-notes/
 echo "✅ permanent notes moved"
-cp -r tmp-notes/fleeting-notes/ apps/chiubaca.com/content/fleeting-notes/
-echo "✅ fleeting notes moved"  
-cp -r tmp-notes/attachments/* apps/chiubaca.com/public/attachments
+cp -r tmp-notes/fleeting-notes/. apps/chiubaca.com/content/fleeting-notes/
+echo "✅ fleeting notes moved"
+cp -r tmp-notes/attachments/. apps/chiubaca.com/public/attachments/
 echo "✅ attachments moved to /public/attachments"
 
 if [ -d "tmp-notes/photos" ]; then
