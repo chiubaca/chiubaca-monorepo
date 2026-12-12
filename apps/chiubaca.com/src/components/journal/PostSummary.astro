@@ -1,8 +1,11 @@
 ---
+import NoteTags from "./NoteTags.astro";
 import type { PostSummaryProps } from "./types";
 type Props = PostSummaryProps;
 
-const { title, href, published, summary, category, headingLevel: Heading = "h3" } = Astro.props as Props;
+const { title, href, published, summary, tags, category, headingLevel: Heading = "h3" } = Astro.props as Props;
+const hasTags = Boolean(tags && tags.length > 0);
+const hasEyebrow = hasTags || Boolean(category);
 const publishedDate = new Date(published);
 const date = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -12,9 +15,13 @@ const date = new Intl.DateTimeFormat("en-GB", {
 }).format(publishedDate);
 ---
 
-<article class:list={["amber-post", { "amber-post-uncategorised": !category }]}>
+<article class:list={["amber-post", { "amber-post-uncategorised": !hasEyebrow }]}>
   <div>
-    {category && <p class="amber-post-category amber-eyebrow">{category}</p>}
+    {hasTags ? (
+      <NoteTags tags={tags!} />
+    ) : (
+      category && <p class="amber-post-category amber-eyebrow">{category}</p>
+    )}
     <Heading><a href={href}><span><span class="amber-route">{title}</span></span></a></Heading>
     {summary && <p class="amber-post-description">{summary}</p>}
   </div>
@@ -32,6 +39,9 @@ const date = new Intl.DateTimeFormat("en-GB", {
   }
   .amber-post-category {
     margin-block-end: calc(var(--amber-space-1) * -1);
+  }
+  .amber-post :global(.amber-note-tags) {
+    margin-block: calc(var(--amber-space-2) * -1) calc(var(--amber-space-2) * -1);
   }
   .amber-post :is(h2, h3) {
     font-size: var(--amber-font-size-title);
@@ -55,7 +65,7 @@ const date = new Intl.DateTimeFormat("en-GB", {
     color: var(--amber-color-text-muted);
   }
   .amber-post time {
-    margin-block-start: var(--amber-space-7);
+    margin-block-start: var(--amber-space-8);
     font-size: var(--amber-font-size-caption);
     color: var(--amber-color-text-muted);
     white-space: nowrap;

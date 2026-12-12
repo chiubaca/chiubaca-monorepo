@@ -17,11 +17,17 @@
 .amber-header::after {
   content: "";
   position: absolute;
-  inset-inline: -50vw;
+  inset-inline: calc(-1 * var(--amber-gutter));
   inset-block-end: -0.3rem;
   block-size: 0.65rem;
   background: var(--amber-rule-horizontal) repeat-x 0 50% / 28rem 100%;
   pointer-events: none;
+}
+
+@media (min-width: 52.5rem) {
+  .amber-header::after {
+    inset-inline: -50vw;
+  }
 }
 
 .amber-wordmark {
@@ -68,6 +74,10 @@
   color: var(--amber-color-text-muted);
 }
 
+.amber-latest-note {
+  padding-block-end: var(--amber-space-10);
+}
+
 .amber-small-hours {
   margin-block-start: var(--amber-space-10);
   --amber-callout-turn: -0.6deg;
@@ -82,6 +92,12 @@
   text-decoration: none;
 }
 
+.amber-small-hours h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
 .amber-small-hours h2 .amber-nudge {
   margin-inline-start: var(--amber-space-2);
   font-family: var(--amber-font-interface);
@@ -89,13 +105,31 @@
   color: var(--amber-color-accent);
 }
 
-.amber-small-hours > div > p:last-child {
+.amber-small-hours > div > p:not(.amber-eyebrow) {
   color: var(--amber-color-text-muted);
   font-family: var(--amber-font-editorial);
   font-size: var(--amber-font-size-quote);
   font-style: italic;
   font-variation-settings: var(--amber-editorial-reading-settings);
   line-height: var(--amber-leading-reading);
+}
+
+.amber-latest-note-cta {
+  margin-block-start: var(--amber-space-4);
+}
+
+.amber-latest-note-cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-2);
+  min-block-size: var(--amber-tap-target);
+  font-size: var(--amber-font-size-navigation);
+  color: var(--amber-color-text-muted);
+  text-decoration: none;
+}
+
+.amber-latest-note-cta a:is(:hover, :focus-visible) {
+  color: var(--amber-color-text);
 }
 
 .amber-notes {

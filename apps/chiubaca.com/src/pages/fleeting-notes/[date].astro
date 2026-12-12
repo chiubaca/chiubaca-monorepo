@@ -2,7 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import JournalLayout from "../../layouts/JournalLayout.astro";
 import FleetingNotePage from "../../components/journal/FleetingNotePage.astro";
-import { NOTES_PER_PAGE, notesPageHref, sortFleetingNotes, summariseFleetingNote, noteSourceHref } from "../../lib/fleeting-notes";
+import { sortFleetingNotes, summariseFleetingNote, noteSourceHref } from "../../lib/fleeting-notes";
 import type { FleetingNoteSummary } from "../../components/journal/types";
 
 export async function getStaticPaths() {
@@ -14,7 +14,6 @@ export async function getStaticPaths() {
       entry, note: summaries[index],
       newer: summaries[index - 1] ?? null,
       older: summaries[index + 1] ?? null,
-      archiveHref: notesPageHref(Math.floor(index / NOTES_PER_PAGE) + 1),
     },
   }));
 }
@@ -23,14 +22,13 @@ interface Props {
   note: FleetingNoteSummary;
   newer: FleetingNoteSummary | null;
   older: FleetingNoteSummary | null;
-  archiveHref: string;
 }
-const { entry, note, newer, older, archiveHref } = Astro.props;
+const { entry, note, newer, older } = Astro.props;
 const { Content } = await render(entry);
 ---
 
 <JournalLayout title={`${note.title} — fleeting note`} description={note.excerpt || `A page from Alex Chiu’s notebook, ${entry.id}.`} noindex newerHref={newer?.href} olderHref={older?.href}>
-  <FleetingNotePage note={note} sourceHref={noteSourceHref(entry.id)} newer={newer} older={older} archiveHref={archiveHref}>
+  <FleetingNotePage note={note} sourceHref={noteSourceHref(entry.id)} newer={newer} older={older}>
     <Content />
   </FleetingNotePage>
 </JournalLayout>

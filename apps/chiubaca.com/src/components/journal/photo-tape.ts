@@ -20,7 +20,9 @@ export function registerPhotoTape() {
   // JavaScript, the CSS strip of tape and cross fold stay.
   class AmberPhotoTape extends HTMLElement {
     connectedCallback() {
-      for (const photo of this.querySelectorAll<HTMLElement>("p:has(> img:only-child)")) {
+      for (const photo of this.querySelectorAll<HTMLElement>(
+        "p:has(> img:only-child), p:has(> img:first-child + em:last-child), p:has(> img:first-child + br + em:last-child)",
+      )) {
         if (photo.hasAttribute("data-taped")) continue;
 
         for (const at of pick(LAYOUTS)) {

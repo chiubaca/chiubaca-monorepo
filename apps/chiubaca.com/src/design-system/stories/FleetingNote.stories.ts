@@ -19,7 +19,7 @@ type Story = StoryObj;
 
 export const Latest: Story = {};
 export const Earlier: Story = {
-  args: { newer: noteFixtures[0], older: noteFixtures[2], archiveHref: "/fleeting-notes/page/2/" },
+  args: { newer: noteFixtures[0], older: noteFixtures[2] },
 };
 export const UntitledDay: Story = {
   args: {

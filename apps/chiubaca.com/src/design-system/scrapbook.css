@@ -128,7 +128,13 @@
  * cross fold. photo-tape.ts tapes each photo in its own way instead, and picks
  * which folds it has.
  */
-.amber-prose :is(p:has(> img:only-child), p[data-taped]) {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  ) {
   --amber-fold: rgb(0 0 0 / 0.4);
   position: relative;
   inline-size: fit-content;
@@ -142,7 +148,13 @@
 }
 
 /* The folds: each half darkens towards the crease, which then lets go at once. */
-.amber-prose :is(p:has(> img:only-child), p[data-taped])::after {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::after {
   --amber-fold-across: linear-gradient(transparent, 50%, var(--amber-fold), 52%, transparent);
   --amber-fold-down: linear-gradient(
     to right,
@@ -161,16 +173,56 @@
   pointer-events: none;
 }
 
-.amber-prose :is(p:has(> img:only-child), p[data-taped])[data-fold="across"]::after {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-fold="across"]::after {
   background: var(--amber-fold-across);
 }
 
-.amber-prose :is(p:has(> img:only-child), p[data-taped])[data-fold="down"]::after {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-fold="down"]::after {
   background: var(--amber-fold-down);
 }
 
+/* Captioned Markdown photos get a handwritten note along the bottom print margin. */
+.amber-prose
+  :is(
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]:has(> em)
+  )
+  > em {
+  display: block;
+  padding: var(--amber-space-3) var(--amber-space-2) var(--amber-space-1);
+  font-family: var(--amber-font-handwriting);
+  font-size: var(--amber-font-size-eyebrow);
+  font-style: normal;
+  line-height: var(--amber-leading-compact);
+  color: var(--amber-color-text-muted);
+  text-align: center;
+}
+
+.amber-prose :is(p:has(> img:first-child + br + em:last-child), p[data-taped]:has(> br + em)) > br {
+  display: none;
+}
+
 /* Tape is translucent and torn at both ends. */
-.amber-prose :is(p:has(> img:only-child), p[data-taped])::before,
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::before,
 .amber-tape {
   position: absolute;
   z-index: 1;
@@ -180,14 +232,26 @@
   pointer-events: none;
 }
 
-.amber-prose :is(p:has(> img:only-child), p[data-taped])::before {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::before {
   content: "";
   inset-block-start: -0.4rem;
   inset-inline-start: -5%;
   inline-size: 110%;
 }
 
-.amber-prose :is(p:has(> img:only-child), p[data-taped])[data-taped]::before {
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-taped]::before {
   content: none;
 }
 
@@ -229,6 +293,34 @@
   inset-block-end: 0.5rem;
   inset-inline-end: -2.25rem;
   rotate: -45deg;
+}
+
+@media (max-width: 37.5rem) {
+  .amber-prose
+    :is(
+      p:has(> img:only-child),
+      p:has(> img:first-child + em:last-child),
+      p:has(> img:first-child + br + em:last-child),
+      p[data-taped]
+    )::before,
+  .amber-tape[data-at="strip"] {
+    inset-inline-start: -2%;
+    inline-size: 104%;
+  }
+
+  .amber-tape {
+    inline-size: 4.25rem;
+  }
+
+  .amber-tape[data-at="top-left"],
+  .amber-tape[data-at="bottom-left"] {
+    inset-inline-start: -0.9rem;
+  }
+
+  .amber-tape[data-at="top-right"],
+  .amber-tape[data-at="bottom-right"] {
+    inset-inline-end: -0.9rem;
+  }
 }
 
 /*

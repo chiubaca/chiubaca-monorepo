@@ -14,11 +14,11 @@ At phone widths (up to 37.5rem), the header becomes a compact top bar: a 20px wo
 
 ## Fleeting notes
 
-`FleetingNotesIndex.astro` accepts plain `notes` and `pagination` props and groups summaries by publication month. It renders real links rather than client-only filtering: 24 notes per archive page, with `/fleeting-notes/` as page 1 and `/fleeting-notes/page/2/` onward. An empty archive has its own state.
+`FleetingNotesIndex.astro` accepts plain `notes` and groups all summaries by publication month on one continuous `/fleeting-notes/` page. An empty archive has its own state.
 
 `FleetingNotePage.astro` accepts one summary, optional `newer`/`older` summaries, its source-edit URL, and a default slot for the full rendered content. The existing `Content` module from `astro:content` fills the slot on real pages; Storybook supplies representative HTML. Markdown titles remain in the content, not copied into a second heading. Untitled historical notes get a date heading. An `archiveHref` links back to the appropriate archive page. Original note IDs/URLs and the individual pages' `noindex` policy are retained.
 
-Pages own collection loading and `getStaticPaths`. `src/lib/fleeting-notes.ts` owns deterministic sorting, summary extraction, URL construction, and pagination. The summary parser uses pure-JavaScript `mdast-util-from-markdown` to keep extraction compatible with Cloudflare's page-render environment without bundling the native Sätteri compiler. It does not replace Sätteri's content renderer. Summary text is passed as escaped text, never inserted as HTML; the full rendered Markdown, images, code, and links remain unchanged.
+Pages own collection loading and `getStaticPaths`. `src/lib/fleeting-notes.ts` owns deterministic sorting, summary extraction, and URL construction. The summary parser uses pure-JavaScript `mdast-util-from-markdown` to keep extraction compatible with Cloudflare's page-render environment without bundling the native Sätteri compiler. It does not replace Sätteri's content renderer. Summary text is passed as escaped text, never inserted as HTML; the full rendered Markdown, images, code, and links remain unchanged.
 
 The note styles live in `design-system/notes.css`: the archive date rail collapses on small screens; long links wrap; images scale; wide tables/code scroll locally. Tags link to the existing taxonomy page. Collection-only `fleeting`/`uncategorised` markers are not displayed as topics.
 

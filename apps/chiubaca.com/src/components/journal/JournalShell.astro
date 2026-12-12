@@ -13,7 +13,7 @@ const links = [
 
 <div class:list={["amber-page", { "amber-page--wide": wide }]}>
   <header class="amber-header">
-    <a class="amber-wordmark" href={homeHref} aria-label="chiubaca home">chiubaca<span class="amber-wordmark-dot">.</span><Scribble kind="swash" /></a>
+    <a class="amber-wordmark" href={homeHref} aria-label="chiubaca home" aria-current={active === "home" ? "page" : undefined}>chiubaca<span class="amber-wordmark-dot">.</span><Scribble kind="swash" /></a>
     <nav aria-label="Main navigation">
       {links.map(({ href, label, key }) => (
         <a href={href} aria-current={active === key ? "page" : undefined}>

@@ -7,11 +7,14 @@ export interface PrototypePost {
   description: string;
   date: string;
   datetime: string;
+  tags?: string[];
   category: string;
   readingTime: number;
 }
 
 export interface PrototypeNote {
+  title?: string;
+  excerpt?: string;
   href: string;
   date: string;
   tags: string[];

@@ -101,26 +101,10 @@
   overflow-wrap: anywhere;
 }
 
-.amber-notes-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--amber-space-3) var(--amber-space-6);
-  padding-block: var(--amber-space-6) var(--amber-space-12);
-  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
-  color: var(--amber-color-text-muted);
-  font-size: var(--amber-font-size-caption);
+.amber-notes-month:last-of-type {
+  padding-block-end: var(--amber-space-8);
 }
 
-.amber-notes-pagination > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--amber-space-2) var(--amber-space-5);
-}
-
-.amber-notes-pagination a,
 .amber-back-to-notes,
 .amber-note-colophon a {
   display: inline-flex;
@@ -128,16 +112,6 @@
   gap: var(--amber-space-2);
   min-block-size: var(--amber-tap-target);
   text-decoration: none;
-}
-
-.amber-notes-pagination a {
-  padding-inline: var(--amber-space-4);
-  background: var(--amber-control-frame) no-repeat 0 0 / 100% 100%;
-  color: var(--amber-color-text);
-}
-
-.amber-notes-pagination a:is(:hover, :focus-visible) {
-  background-image: var(--amber-control-frame-accent);
 }
 
 .amber-notes-empty {

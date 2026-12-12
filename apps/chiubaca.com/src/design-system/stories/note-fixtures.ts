@@ -1,4 +1,4 @@
-import type { FleetingNoteSummary, NotesPagination } from "../../components/journal/types";
+import type { FleetingNoteSummary } from "../../components/journal/types";
 
 export const noteFixtures: FleetingNoteSummary[] = [
   {
@@ -32,16 +32,6 @@ export const noteFixtures: FleetingNoteSummary[] = [
     tags: ["learning"],
   },
 ];
-
-export const notesPagination: NotesPagination = {
-  page: 1,
-  pageCount: 41,
-  total: 961,
-  start: 1,
-  end: 3,
-  newerHref: null,
-  olderHref: "/fleeting-notes/page/2/",
-};
 
 export const noteBody = `<h1>The Boring Truth About Passive Income</h1>
 <h2>06:42 UTC</h2>

@@ -1,7 +1,5 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type { FleetingNoteSummary, NotesPagination } from "../components/journal/types";
-
-export const NOTES_PER_PAGE = 24;
+import type { FleetingNoteSummary } from "../components/journal/types";
 
 interface NoteEntry {
   id: string;
@@ -87,32 +85,6 @@ export function summariseFleetingNote(note: NoteEntry): FleetingNoteSummary {
     tags: [...new Set(note.data.tags ?? [])].filter(
       (tag) => tag !== "fleeting" && tag !== "uncategorised",
     ),
-  };
-}
-
-export function notesPageHref(page: number): string {
-  return page === 1 ? "/fleeting-notes/" : `/fleeting-notes/page/${page}/`;
-}
-
-export function paginateFleetingNotes<T>(
-  notes: readonly T[],
-  page = 1,
-): { notes: T[]; pagination: NotesPagination } {
-  const pageCount = Math.max(1, Math.ceil(notes.length / NOTES_PER_PAGE));
-  if (!Number.isInteger(page) || page < 1 || page > pageCount)
-    throw new RangeError("Unknown notes page");
-  const offset = (page - 1) * NOTES_PER_PAGE;
-  return {
-    notes: notes.slice(offset, offset + NOTES_PER_PAGE),
-    pagination: {
-      page,
-      pageCount,
-      total: notes.length,
-      start: notes.length ? offset + 1 : 0,
-      end: Math.min(offset + NOTES_PER_PAGE, notes.length),
-      newerHref: page > 1 ? notesPageHref(page - 1) : null,
-      olderHref: page < pageCount ? notesPageHref(page + 1) : null,
-    },
   };
 }
 

@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  NOTES_PER_PAGE,
-  noteSourceHref,
-  notesPageHref,
-  paginateFleetingNotes,
-  sortFleetingNotes,
-  summariseFleetingNote,
-} from "./fleeting-notes";
+import { noteSourceHref, sortFleetingNotes, summariseFleetingNote } from "./fleeting-notes";
 
 function note(id: string, body = "", tags?: string[]) {
   return { id, body, data: { publish_date: new Date(`${id}T00:00:00.000Z`), tags } };
@@ -70,52 +63,6 @@ describe("archive navigation", () => {
       "2020-09-10",
     ]);
     expect(entries[0].id).toBe("2020-09-10");
-  });
-
-  it("covers first, middle, and last pages with stable, crawlable links", () => {
-    const entries = Array.from({ length: NOTES_PER_PAGE * 2 + 1 }, (_, index) => index);
-    const first = paginateFleetingNotes(entries);
-    const middle = paginateFleetingNotes(entries, 2);
-    const last = paginateFleetingNotes(entries, 3);
-    expect(first.pagination).toMatchObject({
-      page: 1,
-      start: 1,
-      end: 24,
-      pageCount: 3,
-      newerHref: null,
-      olderHref: "/fleeting-notes/page/2/",
-    });
-    expect(middle.pagination).toMatchObject({
-      start: 25,
-      end: 48,
-      newerHref: "/fleeting-notes/",
-      olderHref: "/fleeting-notes/page/3/",
-    });
-    expect(last.pagination).toMatchObject({
-      start: 49,
-      end: 49,
-      newerHref: "/fleeting-notes/page/2/",
-      olderHref: null,
-    });
-    expect([...first.notes, ...middle.notes, ...last.notes]).toEqual(entries);
-  });
-
-  it("supports an empty archive and rejects out-of-range pages", () => {
-    expect(paginateFleetingNotes([])).toMatchObject({
-      notes: [],
-      pagination: {
-        page: 1,
-        pageCount: 1,
-        total: 0,
-        start: 0,
-        end: 0,
-        newerHref: null,
-        olderHref: null,
-      },
-    });
-    for (const page of [0, -1, 1.5, 2, NaN])
-      expect(() => paginateFleetingNotes([], page)).toThrow(RangeError);
-    expect(notesPageHref(1)).toBe("/fleeting-notes/");
   });
 
   it("points editing links at the current source repository", () => {

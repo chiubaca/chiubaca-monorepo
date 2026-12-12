@@ -72,7 +72,7 @@ a:is(:hover, :focus-visible) .amber-scribble path {
  * You are here: the current page is underlined twice; hovering any other nav
  * or footer link draws only the first stroke.
  */
-.amber-header nav a[aria-current] .amber-scribble path {
+.amber-header a[aria-current] .amber-scribble path {
   stroke-dashoffset: 0;
 }
 
@@ -175,13 +175,13 @@ a:is(:hover, :focus-visible) .amber-nudge[data-direction="north-east"] {
 }
 
 /* A chonky press: controls give a little when they are pushed. */
-.amber-theme :is(.amber-wordmark, .amber-header nav a, .amber-notes-pagination a, select) {
+.amber-theme :is(.amber-wordmark, .amber-header nav a, select) {
   transition:
     color var(--amber-duration) var(--amber-ease),
     scale var(--amber-duration-quick) var(--amber-ease-out);
 }
 
-.amber-theme :is(.amber-wordmark, .amber-header nav a, .amber-notes-pagination a, select):active {
+.amber-theme :is(.amber-wordmark, .amber-header nav a, select):active {
   scale: var(--amber-press-scale);
 }
 
@@ -196,14 +196,59 @@ a:is(:hover, :focus-visible) .amber-nudge[data-direction="north-east"] {
   }
 }
 
-/* Sunset and sunrise: colour mode changes spread from the Appearance control. */
-::view-transition-old(root),
+/* Cross-document page turns: header stays steady while the page gently turns. */
+@view-transition {
+  navigation: auto;
+}
+
+:root:not([data-transition="sunset"]) .amber-header {
+  view-transition-name: amber-header;
+}
+
+::view-transition-old(amber-header),
+::view-transition-new(amber-header) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--amber-ease-out);
+}
+
+::view-transition-old(root) {
+  animation: amber-page-out 180ms var(--amber-ease-out) both;
+}
+
 ::view-transition-new(root) {
+  animation: amber-page-in 260ms var(--amber-ease-out) both;
+}
+
+@keyframes amber-page-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes amber-page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Sunset and sunrise: colour mode changes spread from the Appearance control. */
+:root[data-transition="sunset"]::view-transition-old(root),
+:root[data-transition="sunset"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
+:root[data-transition="sunset"]::view-transition-new(root) {
   animation: amber-sunset var(--amber-duration-sunset) var(--amber-ease-out);
 }
 
@@ -219,12 +264,15 @@ a:is(:hover, :focus-visible) .amber-nudge[data-direction="north-east"] {
 @media (prefers-reduced-motion: reduce) {
   .amber-theme *,
   .amber-theme *::after,
-  ::view-transition-new(root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(amber-header),
+  ::view-transition-new(amber-header) {
     animation: none !important;
     transition: none !important;
   }
 
-  .amber-theme :is(.amber-wordmark, .amber-header nav a, .amber-notes-pagination a, select):active {
+  .amber-theme :is(.amber-wordmark, .amber-header nav a, select):active {
     scale: none;
   }
 }

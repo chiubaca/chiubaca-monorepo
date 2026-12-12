@@ -1,14 +1,12 @@
 ---
-import DoodleArrow from "./DoodleArrow.astro";
 import JournalShell from "./JournalShell.astro";
 import NoteTags from "./NoteTags.astro";
-import type { FleetingNoteSummary, NotesPagination } from "./types";
+import type { FleetingNoteSummary } from "./types";
 
 interface Props {
   notes: FleetingNoteSummary[];
-  pagination: NotesPagination;
 }
-const { notes, pagination } = Astro.props;
+const { notes } = Astro.props;
 const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
 const groups = notes.reduce<{ month: string; notes: FleetingNoteSummary[] }[]>((groups, note) => {
@@ -26,7 +24,7 @@ const groups = notes.reduce<{ month: string; notes: FleetingNoteSummary[] }[]>((
     <h1 class="amber-type-heading">Fleeting notes</h1>
     <p class="amber-notes-description">Small discoveries, half-formed thoughts, and things worth keeping. A record of learning as it happens.</p>
     <div class="amber-notes-index-meta">
-      <span>{pagination.total.toLocaleString("en-GB")} {pagination.total === 1 ? "note" : "notes"}</span>
+      <span>{notes.length.toLocaleString("en-GB")} {notes.length === 1 ? "note" : "notes"}</span>
       <span>Latest first <span aria-hidden="true">↓</span></span>
     </div>
   </header>
@@ -52,13 +50,4 @@ const groups = notes.reduce<{ month: string; notes: FleetingNoteSummary[] }[]>((
   ))}
 
   {notes.length === 0 && <p class="amber-notes-empty">The notebook is quiet for now. There will be more to keep soon.</p>}
-
-  <nav class="amber-notes-pagination" aria-label="Notes pages">
-    <p>{pagination.total > 0 ? `${pagination.start}–${pagination.end} of ${pagination.total.toLocaleString("en-GB")} notes` : "No notes yet"}</p>
-    <div>
-      {pagination.newerHref && <a href={pagination.newerHref} rel="prev"><DoodleArrow direction="west" /> Newer notes</a>}
-      <span class="amber-page-number">Page {pagination.page} of {pagination.pageCount}</span>
-      {pagination.olderHref && <a href={pagination.olderHref} rel="next">Older notes <DoodleArrow direction="east" /></a>}
-    </div>
-  </nav>
 </JournalShell>

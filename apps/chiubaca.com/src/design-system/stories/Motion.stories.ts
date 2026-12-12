@@ -66,14 +66,13 @@ export const PlayfulMotion: Story = {
         <article class="amber-post amber-post-uncategorised" style="display:block;border:0;padding:0">
           <h3 style="font-size:var(--amber-font-size-title)"><a href="#motion" style="text-decoration:none"><span class="amber-route">Building a planning poker app on a chonk scale</span></a></h3>
         </article>
-        <nav class="amber-notes-pagination" aria-label="Motion specimen pagination" style="margin-block-start:var(--amber-space-6)">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--amber-space-3) var(--amber-space-6);margin-block-start:var(--amber-space-6);padding-block-start:var(--amber-space-5);background:var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;color:var(--amber-color-text-muted);font-size:var(--amber-font-size-caption)">
           <p>Tags come highlighted and sparkle on hover. A scrapbook marker swipes behind titles. Doodled arrows redraw themselves and lean the way they point.</p>
-          <div>
-            <a href="#motion" rel="prev"><span class="amber-nudge" data-direction="west" aria-hidden="true">${scribbleSvg("arrow-west")}</span> Newer notes</a>
-            <a href="#motion" rel="next">Older notes <span class="amber-nudge" data-direction="east" aria-hidden="true">${scribbleSvg("arrow-east")}</span></a>
-            <a href="#motion">The archive <span class="amber-nudge" data-direction="north-east" aria-hidden="true">${scribbleSvg("arrow-north-east")}</span></a>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--amber-space-5)">
+            <a class="amber-back-to-notes" href="#motion" style="margin:0"><span class="amber-nudge" data-direction="west" aria-hidden="true">${scribbleSvg("arrow-west")}</span> All fleeting notes</a>
+            <a href="#motion" style="display:inline-flex;align-items:center;gap:var(--amber-space-2);min-block-size:var(--amber-tap-target);text-decoration:none">The archive <span class="amber-nudge" data-direction="north-east" aria-hidden="true">${scribbleSvg("arrow-north-east")}</span></a>
           </div>
-        </nav>
+        </div>
       </section>
 
       <section class="ds-section"><h2>Sunrise and sunset</h2>

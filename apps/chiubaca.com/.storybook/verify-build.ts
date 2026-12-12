@@ -33,9 +33,7 @@ for (const id of [
   "components-postsummary--default",
   "components-writingsection--with-posts",
   "patterns-journal--journal-index",
-  "patterns-fleeting-notes--latest",
-  "patterns-fleeting-notes--earlier",
-  "patterns-fleeting-notes--last-page",
+  "patterns-fleeting-notes--all-notes",
   "patterns-fleeting-notes--empty",
   "patterns-fleeting-note--latest",
   "patterns-fleeting-note--earlier",
@@ -71,7 +69,7 @@ assert.ok(!stories["components-postsummary--without-summary"].includes("amber-po
 assert.ok(!stories["components-writingsection--without-archive-link"].includes('href="/blogs/"'));
 assert.ok(stories["components-writingsection--empty"].includes("No writing published yet"));
 assert.equal(
-  (stories["patterns-fleeting-notes--latest"].match(/class="amber-note-summary"/g) ?? []).length,
+  (stories["patterns-fleeting-notes--all-notes"].match(/class="amber-note-summary"/g) ?? []).length,
   3,
 );
 assert.ok(stories["patterns-fleeting-note--latest"].includes('aria-label="Adjacent notes"'));

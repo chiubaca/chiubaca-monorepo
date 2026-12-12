@@ -1,83 +1,32 @@
 ---
 import { getCollection } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import JournalShell from "../../components/journal/JournalShell.astro";
+import PostSummary from "../../components/journal/PostSummary.astro";
+import WritingSection from "../../components/journal/WritingSection.astro";
+import JournalLayout from "../../layouts/JournalLayout.astro";
+import { toPostSummary } from "../../lib/journal-posts";
 
 const blogs = await getCollection("permanent-notes");
-const draftBlogs = blogs
+const draftPosts = blogs
   .filter((blog) => blog.data.status === "draft")
-  .sort(
-    (a, b) => b.data.publish_date.valueOf() - a.data.publish_date.valueOf()
-  );
+  .sort((a, b) => b.data.publish_date.valueOf() - a.data.publish_date.valueOf())
+  .map(toPostSummary);
 ---
 
-<BaseLayout
-  title="drafts | chiubaca.com"
-  description="Unfinished writings, works in progress."
-  breadcrumbs={[
-    {
-      href: "/blogs",
-      label: "blogs",
-    },
-    {
-      href: "/blogs/drafts",
-      label: "drafts",
-    },
-  ]}
->
-  <section class="py-12 max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
-    <h1
-      class="text-3xl sm:text-4xl tracking-tight"
-      style="font-family: var(--font-display); line-height: 1;"
-    >
-      <span class="comment-prefix">//</span> Drafts
-    </h1>
-    <p class="pb-8 opacity-60" style="color: var(--text-muted);">
-      Unfinished writings. Don't judge.
-    </p>
+<JournalLayout title="Drafts" description="Unfinished writings and works in progress." noindex>
+  <JournalShell active="writing">
+    <header class="amber-notes-intro">
+      <p class="amber-eyebrow"><span class="amber-badge amber-badge--draft">Drafts</span></p>
+      <h1 class="amber-type-heading">Works in progress</h1>
+      <p class="amber-notes-description">Unfinished writings, rough edges still showing.</p>
+    </header>
 
-    <div>
-      {
-        draftBlogs.map((blog) => {
-          return (
-            <a
-              href={`/${blog.id}/`}
-              class="group blog-row block mb-6 py-3 px-3 -mx-3"
-            >
-              <p class="text-xs font-mono opacity-50 uppercase tracking-wider mb-1">
-                {blog.data.publish_date
-                  .toLocaleDateString("en-GB", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                  .toString()
-                  .toUpperCase()}
-              </p>
-              <h3
-                class="font-bold uppercase tracking-tight transition-all group-hover:translate-x-1"
-                style="font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; color: var(--text-primary);"
-              >
-                {blog.data.title}
-              </h3>
-            </a>
-          );
-        })
-      }
-    </div>
-
-    {draftBlogs.length === 0 && <p style="color: var(--text-muted);">No drafts here. Keep writing!</p>}
-  </section>
-</BaseLayout>
-
-<style>
-  .blog-row {
-    border-left: 2px solid transparent;
-    transition: background-color 0.15s ease, border-color 0.15s ease, padding-left 0.15s ease;
-  }
-
-  .blog-row:hover {
-    background-color: rgba(121, 192, 255, 0.03);
-    border-left-color: var(--accent-blue);
-    padding-left: 1rem;
-  }
-</style>
+    <WritingSection id="drafts" title={`${draftPosts.length} in progress`}>
+      {draftPosts.length > 0 ? (
+        draftPosts.map((post) => <PostSummary {...post} />)
+      ) : (
+        <p class="amber-notes-empty">No drafts here right now.</p>
+      )}
+    </WritingSection>
+  </JournalShell>
+</JournalLayout>

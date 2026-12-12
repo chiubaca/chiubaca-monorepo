@@ -1,140 +1,153 @@
 ---
 import { getCollection } from "astro:content";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import JournalShell from "../components/journal/JournalShell.astro";
+import Scribble from "../components/journal/Scribble.astro";
+import JournalLayout from "../layouts/JournalLayout.astro";
 
 const collections = ["fleeting-notes", "permanent-notes"] as const;
 
-const mapCollectionsToPath: Record<(typeof collections)[number], string> = {
-  "fleeting-notes": "notes",
-  "permanent-notes": "blogs",
-} as const;
-
-type Note = {
+type TaggedEntry = {
   collection: (typeof collections)[number];
-  path: string;
   slug: string;
+  label: string;
+  href: string;
   tags: string[];
 };
 
-const collectionPromise = collections.map(async (collectionName) => {
-  const collection = await getCollection(collectionName);
-
-  return collection.map((note) => ({
-    collection: note.collection,
-    path: mapCollectionsToPath[note.collection],
-    slug: note.id,
-    tags: note.data.tags ? note.data.tags : ["uncategorised"],
-  }));
-});
-
-const notesByCollection = await Promise.all(collectionPromise);
-
-const flattenedNotes = notesByCollection.flat();
-
-type NotesGroupedByTag = {
-  tag: string;
-  notes: Note[];
-};
-
-function groupNotesByTag(notes: Note[]): NotesGroupedByTag[] {
-  const taggedNotes: { [key: string]: Note[] } = {};
-
-  for (const note of notes) {
-    for (const tag of note.tags) {
-      if (!taggedNotes[tag]) {
-        taggedNotes[tag] = [];
-      }
-      taggedNotes[tag].push(note);
-    }
-  }
-
-  return Object.keys(taggedNotes).map((tag) => {
-    return {
-      tag,
-      notes: taggedNotes[tag],
-    };
-  });
-}
-
-const indexedNotes = groupNotesByTag(flattenedNotes).sort((a, b) =>
-  a.tag.localeCompare(b.tag)
+const notesByCollection = await Promise.all(
+  collections.map(async (collectionName) => {
+    const collection = await getCollection(collectionName);
+    return collection.map((note) => {
+      const label =
+        note.collection === "permanent-notes" ? note.data.title : note.id;
+      const href =
+        note.collection === "permanent-notes"
+          ? `/${note.id}/`
+          : `/${note.collection}/${note.id}/`;
+      return {
+        collection: note.collection,
+        slug: note.id,
+        label,
+        href,
+        tags: note.data.tags?.length ? note.data.tags : ["uncategorised"],
+      };
+    });
+  }),
 );
 
-const tagNameAndCount = indexedNotes.map((note) => {
-  return {
-    tagName: note.tag,
-    count: note.notes.length,
-  };
-});
+const grouped = new Map<string, TaggedEntry[]>();
+for (const note of notesByCollection.flat()) {
+  for (const tag of note.tags) {
+    const bucket = grouped.get(tag) ?? [];
+    bucket.push(note);
+    grouped.set(tag, bucket);
+  }
+}
+
+const indexedNotes = [...grouped.entries()]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([tag, notes]) => ({ tag, notes }));
 ---
 
-<BaseLayout
-  title="tags | chiubaca.com"
-  description="search my notes by tags"
-  breadcrumbs={[
-    {
-      href: "/tags",
-      label: "tags",
-    },
-  ]}
->
-  <main class="relative">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <h1 class="text-2xl font-semibold">🔖 Tags</h1>
-      <p class="italic text-secondary">tags taxonomy</p>
-    </div>
-    <details class="my-5 max-w-2xl mx-auto px-4 sm:px-6">
-      <summary class="pb-5 cursor-pointer"> show all tags </summary>
-      <div class="z-10 flex flex-wrap gap-5">
-        {
-          tagNameAndCount.map((tag) => {
-            return (
-              <div class="flex items-baseline">
-                <a
-                  href={`#${tag.tagName}`}
-                  class="flex justify-evenly gap-2 lowercase hover:link tag-link"
-                >
-                  {tag.tagName}
-                </a>
-                <sup class="pl-1">{tag.count}</sup>
-              </div>
-            );
-          })
-        }
-      </div>
-    </details>
+<JournalLayout title="Tags" description="Browse permanent and fleeting notes by topic.">
+  <JournalShell active="notes">
+    <header class="amber-notes-intro">
+      <p class="amber-eyebrow">Index</p>
+      <h1 class="amber-type-heading">Tags</h1>
+      <p class="amber-notes-description">
+        Every topic across permanent essays and fleeting notebook entries.
+      </p>
+    </header>
 
-    <div class="max-w-2xl mx-auto px-4 sm:px-6">
-      {
-        indexedNotes.map((tag) => {
-          return (
-            <div>
-              <h2
-                id={tag.tag}
-                class="sticky top-8 inline rounded-lg p-1 py-2 pt-0 font-mono text-2xl backdrop-blur-sm "
-              >
-                # {tag.tag}
+    {indexedNotes.length > 0 ? (
+      <>
+        <section class="amber-tags-cloud" aria-label="All topics">
+          <ul class="amber-note-tags">
+            {indexedNotes.map(({ tag, notes }) => (
+              <li>
+                <a href={`#${encodeURIComponent(tag)}`}>
+                  <span class="amber-tag-ink">{tag}</span>
+                  <sup class="amber-tag-count">{notes.length}</sup>
+                  <Scribble kind="sparkle" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="amber-tags-groups">
+          {indexedNotes.map(({ tag, notes }) => (
+            <section class="amber-notes-month amber-tag-group" aria-labelledby={`tag-${tag}`}>
+              <h2 id={tag}>
+                <span class="amber-tag-ink">#{tag}</span>
               </h2>
-              <ul class="m-5">
-                {tag.notes.map((note) => {
-                  return (
-                    <a
-                      class="hover:link-underline hover:link"
-                      href={
-                        note.collection === "permanent-notes"
-                          ? `/${note.slug}`
-                          : `/${note.collection}/${note.slug}`
-                      }
-                    >
-                      <li> {note.slug} </li>
+              <ul class="amber-tag-entries">
+                {notes.map((note) => (
+                  <li>
+                    <a href={note.href}>
+                      <span class="amber-route">{note.label}</span>
                     </a>
-                  );
-                })}
+                    {note.collection === "permanent-notes" && (
+                      <span class="amber-badge amber-badge--meta">Essay</span>
+                    )}
+                  </li>
+                ))}
               </ul>
-            </div>
-          );
-        })
-      }
-    </div>
-  </main>
-</BaseLayout>
+            </section>
+          ))}
+        </div>
+      </>
+    ) : (
+      <p class="amber-notes-empty">No tagged notes yet.</p>
+    )}
+  </JournalShell>
+</JournalLayout>
+
+<style>
+  .amber-tags-cloud {
+    padding-block-end: var(--amber-space-8);
+    background: var(--amber-rule-horizontal) repeat-x 0 100% / 28rem 0.65rem;
+  }
+
+  .amber-tag-count {
+    margin-inline-start: 0.25em;
+    font-family: var(--amber-font-hand);
+    font-size: 1.2em;
+    color: var(--amber-color-text-muted);
+  }
+
+  .amber-tags-groups {
+    padding-block: var(--amber-space-6) var(--amber-space-12);
+    display: grid;
+    gap: var(--amber-space-8);
+  }
+
+  .amber-tag-group > h2 {
+    scroll-margin-block-start: var(--amber-space-8);
+  }
+
+  .amber-tag-entries {
+    margin: var(--amber-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--amber-space-2);
+  }
+
+  .amber-tag-entries li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--amber-space-3);
+  }
+
+  .amber-tag-entries a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--amber-tap-target);
+    font-family: var(--amber-font-editorial);
+    font-size: var(--amber-font-size-reading);
+    font-variation-settings: var(--amber-editorial-reading-settings);
+    text-decoration: none;
+  }
+</style>

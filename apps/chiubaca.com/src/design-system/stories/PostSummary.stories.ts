@@ -36,5 +36,5 @@ export const WithoutSummary: Story = {
 };
 
 export const TitleAndDate: Story = {
-  args: { ...posts[2], category: undefined, summary: undefined },
+  args: { ...posts[2], tags: undefined, category: undefined, summary: undefined },
 };

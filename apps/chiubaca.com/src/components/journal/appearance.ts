@@ -17,7 +17,11 @@ function setColorMode(target: HTMLElement, mode: string, origin: HTMLElement) {
   const { left, top, width, height } = origin.getBoundingClientRect();
   root.style.setProperty("--amber-sunset-x", `${left + width / 2}px`);
   root.style.setProperty("--amber-sunset-y", `${top + height / 2}px`);
-  document.startViewTransition(apply);
+  root.dataset.transition = "sunset";
+  const transition = document.startViewTransition(apply);
+  void transition.finished.finally(() => {
+    delete root.dataset.transition;
+  });
 }
 
 export function registerAppearanceControls() {

@@ -4,6 +4,7 @@ export interface PostSummaryProps {
   /** ISO 8601 publication date; stays portable across story render transports. */
   published: string;
   summary?: string;
+  tags?: string[];
   category?: string;
   headingLevel?: "h2" | "h3";
 }
@@ -22,7 +23,7 @@ export interface AppearanceSelectProps {
 }
 
 export interface JournalShellProps {
-  active?: "writing" | "notes" | "memories";
+  active?: "home" | "writing" | "notes" | "memories";
   homeHref?: string;
   writingHref?: string;
   wide?: boolean;
@@ -47,14 +48,4 @@ export interface FleetingNoteSummary {
   hasTitle: boolean;
   published: string;
   tags: string[];
-}
-
-export interface NotesPagination {
-  page: number;
-  pageCount: number;
-  total: number;
-  start: number;
-  end: number;
-  newerHref: string | null;
-  olderHref: string | null;
 }

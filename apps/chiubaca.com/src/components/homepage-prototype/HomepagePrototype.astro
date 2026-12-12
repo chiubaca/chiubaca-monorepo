@@ -7,6 +7,7 @@ import MidnightStudy from "./MidnightStudy.astro";
 import DaybreakNotebook from "./DaybreakNotebook.astro";
 import PrototypeSwitcher from "./PrototypeSwitcher.astro";
 import AppearanceHead from "../journal/AppearanceHead.astro";
+import { summariseFleetingNote } from "../../lib/fleeting-notes";
 import type { HomepageVariant, PrototypePost } from "./types";
 import "../../styles/homepage-prototype.css";
 
@@ -38,14 +39,11 @@ const descriptions: Record<string, string> = {
 };
 
 function toPost(entry: CollectionEntry<"permanent-notes">): PrototypePost {
-  const tags = entry.data.tags;
-  const category = tags.includes("parenting") || tags.includes("life")
-    ? "Life & the little things"
-    : tags.includes("ai") || tags.includes("agentic-coding")
-      ? "Making with technology"
-      : tags.includes("wellbeing") || entry.id === "betacap-taper-journal"
-        ? "Wellbeing"
-        : "Learning & making";
+  const cleanedTags = [...new Set(entry.data.tags)].filter(
+    (tag) => tag !== "uncategorised" && tag !== "permanent",
+  );
+  const tags = cleanedTags.length > 0 ? cleanedTags : ["uncategorised"];
+  const category = tags.join(" · ");
 
   return {
     title: entry.data.title,
@@ -53,6 +51,7 @@ function toPost(entry: CollectionEntry<"permanent-notes">): PrototypePost {
     description: descriptions[entry.id.toLowerCase()] || entry.data.description || "Notes from a curious life.",
     date: dateFormat.format(entry.data.publish_date),
     datetime: entry.data.publish_date.toISOString(),
+    tags,
     category,
     readingTime: Math.max(1, Math.ceil((entry.body || "").split(/\s+/).length / 220)),
   };
@@ -60,12 +59,15 @@ function toPost(entry: CollectionEntry<"permanent-notes">): PrototypePost {
 
 const prototypePosts = posts.map(toPost);
 const personalEntry = entries.find((entry) => entry.id === "4am-hugs");
+const latestNoteSummary = summariseFleetingNote(note);
 const props = {
   posts: prototypePosts,
   featured: prototypePosts[0],
   personal: personalEntry ? toPost(personalEntry) : prototypePosts[0],
   note: {
-    href: `/fleeting-notes/${note.id}/`,
+    title: latestNoteSummary.title,
+    excerpt: latestNoteSummary.excerpt,
+    href: latestNoteSummary.href,
     date: dateFormat.format(note.data.publish_date),
     tags: note.data.tags.slice(0, 3),
   },

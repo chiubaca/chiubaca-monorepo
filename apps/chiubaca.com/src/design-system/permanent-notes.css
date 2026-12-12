@@ -4,30 +4,23 @@
   padding-inline: 0;
 }
 
+/* Keep the header and footer identical in measure, padding, and surface to every other route. */
 .amber-page--wide > .amber-header,
 .amber-page--wide > .amber-footer {
-  inline-size: calc(100% - 2 * var(--amber-gutter));
-  max-inline-size: calc(var(--amber-measure-feature) - 2 * var(--amber-gutter));
+  inline-size: 100%;
+  max-inline-size: var(--amber-measure-page);
+  padding-inline: var(--amber-gutter);
   margin-inline: auto;
 }
 
-.amber-page--wide > .amber-header {
-  position: absolute;
-  inset-block-start: 0;
+.amber-page--wide > .amber-header::after {
   inset-inline: 0;
-  z-index: 2;
 }
 
-.amber-page--wide > .amber-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--amber-header-backdrop);
-  box-shadow: 0 0 0 100vmax var(--amber-header-backdrop);
-  clip-path: inset(0 -100vmax);
-  backdrop-filter: blur(2px);
-  pointer-events: none;
+@media (min-width: 52.5rem) {
+  .amber-page--wide > .amber-header::after {
+    inset-inline: -50vw;
+  }
 }
 
 .amber-permanent-note {
@@ -39,7 +32,7 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  min-block-size: 100svh;
+  min-block-size: calc(100svh - 6.5rem);
   background: var(--amber-rule-horizontal) repeat-x 0 100% / 28rem 0.65rem;
 }
 
@@ -49,7 +42,7 @@
   inline-size: 100%;
   max-inline-size: var(--amber-measure-feature);
   margin-inline: auto;
-  padding: 10rem var(--amber-gutter);
+  padding: 6rem var(--amber-gutter);
 }
 
 .amber-article-hero-content {
@@ -140,7 +133,8 @@
     stroke-dasharray: 1 1;
     animation: amber-doodle-draw var(--doodle-stroke-duration) linear both;
     animation-delay: calc(
-      var(--doodle-draw-delay, 0s) + var(--doodle-stroke-order, 0) * var(--doodle-stroke-duration)
+      var(--amber-duration-quick) + var(--doodle-draw-delay, 0s) + var(--doodle-stroke-order, 0) *
+        var(--doodle-stroke-duration)
     );
   }
 }

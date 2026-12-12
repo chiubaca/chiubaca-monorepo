@@ -1,6 +1,7 @@
 .amber-theme {
   position: relative;
   overflow-x: clip;
+  max-inline-size: 100%;
   color: var(--amber-color-text);
   background-color: var(--amber-color-page);
   background-image: var(--amber-canvas-image);
