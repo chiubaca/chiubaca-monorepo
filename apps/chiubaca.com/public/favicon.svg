@@ -1,4 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#0d1117" rx="12"/>
-  <text x="50" y="62" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="48" font-weight="bold" fill="#79c0ff" text-anchor="middle" dominant-baseline="central">~/</text>
+  <style>
+    .bg { fill: #f7f4ed; stroke: #dfdfd4; }
+    .rule { stroke: #e3ded0; }
+    .margin { stroke: #d4b98a; }
+    .ink { fill: #303d36; }
+    .accent { fill: #856230; }
+    .swash { stroke: #856230; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #17211d; stroke: #3f524a; }
+      .rule { stroke: #24332d; }
+      .margin { stroke: #35473f; }
+      .ink { fill: #f3f1ea; }
+      .accent { fill: #f2d085; }
+      .swash { stroke: #f2d085; }
+    }
+  </style>
+  <rect class="bg" x="3" y="3" width="94" height="94" rx="22" stroke-width="3"/>
+  <g class="rule" stroke-width="1.5" opacity="0.85">
+    <line x1="10" y1="28" x2="90" y2="28"/>
+    <line x1="10" y1="50" x2="90" y2="50"/>
+    <line x1="10" y1="72" x2="90" y2="72"/>
+  </g>
+  <line class="margin" x1="20" y1="8" x2="20" y2="92" stroke-width="1.5" opacity="0.7"/>
+  <!-- Editorial serif "c" -->
+  <path class="ink" d="M58.8 55.6c-1.8 7.5-7.4 13.8-16.8 13.8-11.5 0-19.5-8.4-19.5-20.2 0-12.5 8.7-21.1 20.5-21.1 6.7 0 12.1 2.7 14.3 6.2 1 1.6 1.2 3.3.5 4.8-.9 1.9-2.8 2.9-5 2.7-2.4-.2-4.1-1.9-4.5-4.3-.4-2.3-1.4-4.7-5.3-4.7-5.6 0-9.6 5.4-9.6 14.9 0 9.8 4.4 15.1 10.6 15.1 4.7 0 8.1-2.5 10.2-7.8.5-1.2 1.8-1.8 3-1.3 1.2.4 1.9 1.7 1.6 1.9Z"/>
+  <!-- Ochre / yellow chalk period -->
+  <circle class="accent" cx="69.5" cy="61.5" r="6.8"/>
+  <!-- Signature hand-drawn swash -->
+  <path class="swash" d="M25 79.5c15-3.2 31-4.5 48-2.6 4.5.5 7.5 1.5 9 2.4" fill="none" stroke-width="3.6" stroke-linecap="round"/>
 </svg>

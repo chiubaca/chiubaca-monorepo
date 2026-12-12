@@ -15,7 +15,7 @@
       "purpose": "any maskable"
     }
   ],
-  "theme_color": "#34250d",
-  "background_color": "#34250d",
+  "theme_color": "#f7f4ed",
+  "background_color": "#f7f4ed",
   "display": "standalone"
 }

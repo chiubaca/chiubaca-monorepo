@@ -27,6 +27,10 @@ const image = `https://og.chiubaca.com/?title=${encodeURIComponent(title)}&descr
     <meta name="theme-color" content="#f7f4ed" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="chiubaca.com RSS" href="/rss.xml" />
     {newerHref && <link rel="prev" href={newerHref} />}
     {olderHref && <link rel="next" href={olderHref} />}
