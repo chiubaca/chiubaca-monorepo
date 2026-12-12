@@ -173,21 +173,24 @@
   justify-content: space-between;
   gap: var(--amber-space-3) var(--amber-space-6);
   padding-block: var(--amber-space-5) var(--amber-space-10);
-  background: var(--amber-rule-horizontal) repeat-x 0 0 / 28rem 0.65rem;
   color: var(--amber-color-text-muted);
   font-size: var(--amber-font-size-caption);
 }
 
-/* On the blackboard, a pair of chalk sticks rests quietly on the footer ledge. */
-.amber-footer::after {
+.amber-footer::before {
   content: "";
   position: absolute;
-  inset-block-start: -0.58rem;
-  inset-inline-end: var(--amber-space-2);
-  inline-size: 4rem;
-  block-size: 0.75rem;
-  background: var(--amber-footer-prop) no-repeat center / contain;
+  inset-inline: calc(-1 * var(--amber-gutter));
+  inset-block-start: 0;
+  block-size: 0.65rem;
+  background: var(--amber-rule-horizontal) repeat-x 0 50% / 28rem 100%;
   pointer-events: none;
+}
+
+@media (min-width: 52.5rem) {
+  .amber-footer::before {
+    inset-inline: -50vw;
+  }
 }
 
 .amber-footer > div {

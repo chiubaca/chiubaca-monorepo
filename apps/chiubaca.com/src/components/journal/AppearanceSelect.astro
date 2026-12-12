@@ -6,11 +6,10 @@ const { targetId, persist = !targetId } = Astro.props as Props;
 
 <amber-appearance data-target-id={targetId} data-persist={persist}>
   <label class="amber-color-mode" hidden>
-    Appearance
     <select aria-label="Colour mode" data-amber-color-mode>
       <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
+      <option value="light">Notebook</option>
+      <option value="dark">Chalkboard</option>
     </select>
   </label>
 </amber-appearance>

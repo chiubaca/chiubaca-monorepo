@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import JournalShell from "../components/journal/JournalShell.astro";
 import JournalLayout from "../layouts/JournalLayout.astro";
 import { photos } from "../data/photos.ts";
@@ -21,6 +20,7 @@ const sortedKeys = Object.keys(groups).sort((a, b) => {
 });
 
 const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
+let renderedIndex = 0;
 ---
 
 <JournalLayout title="Memories" description="A scrapbook of moments.">
@@ -41,32 +41,41 @@ const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
           <div class="amber-polaroid-grid">
             {groups[key].map((photo, i) => {
               const rot = rotations[i % rotations.length];
-              const src = `/photos/${photo.filename}`;
+              const fullSrc = `/photos/${photo.filename}`;
+              const eager = renderedIndex++ < 6;
+              const imgStyle = [
+                photo.width && photo.height
+                  ? `aspect-ratio: ${photo.width} / ${photo.height};`
+                  : "",
+                photo.blurDataUrl
+                  ? `background-image: url("${photo.blurDataUrl}");`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
               return (
                 <button
                   type="button"
                   class="amber-polaroid"
                   style={`--polaroid-turn: ${rot}deg;`}
-                  @click={`open = '${photo.filename}'`}
+                  data-src={fullSrc}
+                  data-thumb={photo.thumb}
+                  data-caption={photo.caption}
+                  @click="open = { src: $el.dataset.src, thumb: $el.dataset.thumb, caption: $el.dataset.caption }"
                   aria-label={`View photo: ${photo.caption}`}
                 >
                   <div class="amber-polaroid-inner">
-                    {photo.width && photo.height ? (
-                      <Image
-                        src={src}
-                        alt={photo.caption}
-                        width={photo.width}
-                        height={photo.height}
-                        class="amber-polaroid-img"
-                      />
-                    ) : (
-                      <img
-                        src={src}
-                        alt={photo.caption}
-                        class="amber-polaroid-img"
-                        loading="lazy"
-                      />
-                    )}
+                    <img
+                      src={photo.thumb}
+                      alt={photo.caption}
+                      width={photo.width ?? undefined}
+                      height={photo.height ?? undefined}
+                      class="amber-polaroid-img"
+                      style={imgStyle || undefined}
+                      loading={eager ? "eager" : "lazy"}
+                      decoding="async"
+                      fetchpriority={eager ? "high" : undefined}
+                    />
                     <div class="amber-polaroid-caption">
                       <p class="amber-polaroid-date">
                         {photo.date
@@ -105,16 +114,17 @@ const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
             >
               &times;
             </button>
-            {photos.map((photo) => (
-              <div x-show={`open === '${photo.filename}'`} class="amber-lightbox-photo">
+            <template x-if="open">
+              <div class="amber-lightbox-photo">
                 <img
-                  src={`/photos/${photo.filename}`}
-                  alt={photo.caption}
+                  :src="open.src"
+                  :alt="open.caption"
+                  :style="open.thumb ? `background-image: url('${open.thumb}')` : ''"
                   class="amber-lightbox-img"
                 />
-                <p class="amber-lightbox-caption">{photo.caption}</p>
+                <p class="amber-lightbox-caption" x-text="open.caption"></p>
               </div>
-            ))}
+            </template>
           </div>
         </div>
       </template>
@@ -184,6 +194,8 @@ const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--amber-radius);
+    background-size: cover;
+    background-position: center;
   }
 
   .amber-polaroid-caption {
@@ -262,6 +274,9 @@ const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
     max-inline-size: 85vw;
     max-block-size: 78vh;
     object-fit: contain;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
     border-radius: var(--amber-radius);
     box-shadow: 0 10px 36px rgb(0 0 0 / 0.45);
   }

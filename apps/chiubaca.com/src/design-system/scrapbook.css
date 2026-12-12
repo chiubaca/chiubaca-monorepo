@@ -398,6 +398,9 @@
   background-size: var(--amber-callout-bg-size);
   box-shadow: var(--amber-callout-shadow);
   rotate: var(--amber-callout-turn, -0.65deg);
+}
+
+.amber-callout {
   transition: rotate var(--amber-duration-draw) var(--amber-ease-out);
 }
 
@@ -406,7 +409,7 @@
   --amber-callout-turn: 0.55deg;
 }
 
-:is(.amber-callout, .amber-small-hours):hover {
+.amber-callout:hover {
   rotate: 0deg;
 }
 
