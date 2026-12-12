@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import JournalShell from "../components/journal/JournalShell.astro";
+import JournalLayout from "../layouts/JournalLayout.astro";
 import { photos } from "../data/photos.ts";
 
-// Group photos by month/year
 const groups: Record<string, typeof photos> = {};
 for (const photo of photos) {
   const d = photo.date ? new Date(photo.date) : null;
@@ -17,334 +17,260 @@ for (const photo of photos) {
 const sortedKeys = Object.keys(groups).sort((a, b) => {
   if (a === "Unknown date") return 1;
   if (b === "Unknown date") return -1;
-  return new Date(b + " 1").getTime() - new Date(a + " 1").getTime();
+  return new Date(`${b} 1`).getTime() - new Date(`${a} 1`).getTime();
 });
 
-const rotations = [-2.5, 1.2, -1.8, 2.1, -0.7, 1.5, -2.2, 0.9];
+const rotations = [-2.2, 1.1, -1.5, 1.8, -0.7, 1.3, -1.9, 0.8];
 ---
 
-<BaseLayout
-  title="memories | chiubaca.com"
-  description="A scrapbook of moments."
-  breadcrumbs={[
-    { href: "/", label: "home" },
-    { href: "/memories", label: "memories" },
-  ]}
->
-  <main class="memories-page">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-      <header class="mb-16 text-center">
-        <h1
-          class="text-4xl sm:text-5xl tracking-tight mb-4"
-          style="font-family: var(--font-display); line-height: 1;"
-        >
-          <span class="comment-prefix">//</span> Memories
-        </h1>
-        <p class="font-mono text-sm opacity-60" style="color: var(--text-muted);">
-          {photos.length} moment{photos.length !== 1 ? "s" : ""} captured
-        </p>
-      </header>
+<JournalLayout title="Memories" description="A scrapbook of moments.">
+  <JournalShell active="memories">
+    <header class="amber-notes-intro">
+      <p class="amber-eyebrow">Scrapbook</p>
+      <h1 class="amber-type-heading">Memories</h1>
+      <p class="amber-notes-description">
+        {photos.length} moment{photos.length !== 1 ? "s" : ""} taped into the notebook.
+      </p>
+    </header>
 
-      <div class="timeline" x-data="{ open: null }">
-        {
-          sortedKeys.map((key) => (
-            <section class="timeline-group mb-16">
-              <div class="timeline-header flex items-center gap-4 mb-8">
-                <div class="timeline-dot" />
-                <h2
-                  class="text-2xl sm:text-3xl tracking-tight"
-                  style="font-family: var(--font-display);"
+    <div class="amber-memories" x-data="{ open: null }">
+      {sortedKeys.map((key) => (
+        <section class="amber-notes-month amber-memories-group">
+          <h2>{key}</h2>
+
+          <div class="amber-polaroid-grid">
+            {groups[key].map((photo, i) => {
+              const rot = rotations[i % rotations.length];
+              const src = `/photos/${photo.filename}`;
+              return (
+                <button
+                  type="button"
+                  class="amber-polaroid"
+                  style={`--polaroid-turn: ${rot}deg;`}
+                  @click={`open = '${photo.filename}'`}
+                  aria-label={`View photo: ${photo.caption}`}
                 >
-                  {key}
-                </h2>
-                <div class="timeline-line flex-1" />
-              </div>
-
-              <div class="polaroid-grid">
-                {groups[key].map((photo, i) => {
-                  const rot = rotations[i % rotations.length];
-                  const src = `/photos/${photo.filename}`;
-                  return (
-                    <button
-                      class="polaroid"
-                      style={`transform: rotate(${rot}deg);`}
-                      @click={`open = '${photo.filename}'`}
-                      aria-label={`View photo: ${photo.caption}`}
-                    >
-                      <div class="polaroid-inner">
-                        {photo.width && photo.height ? (
-                          <Image
-                            src={src}
-                            alt={photo.caption}
-                            width={photo.width}
-                            height={photo.height}
-                            class="polaroid-img"
-                          />
-                        ) : (
-                          <img
-                            src={src}
-                            alt={photo.caption}
-                            class="polaroid-img"
-                            loading="lazy"
-                          />
-                        )}
-                        <div class="polaroid-caption">
-                          <p
-                            class="font-mono text-xs"
-                            style="color: var(--text-muted);"
-                          >
-                            {photo.date
-                              ? new Date(photo.date).toLocaleDateString(
-                                  "en-GB",
-                                  {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                  },
-                                )
-                              : "no date"}
-                          </p>
-                          <p class="caption-text mt-1">{photo.caption}</p>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))
-        }
-
-        {/* Lightbox */}
-        <template x-teleport="body">
-          <div
-            class="lightbox"
-            x-show="open !== null"
-            x-transition:enter="lightbox-enter"
-            x-transition:enter-start="lightbox-enter-start"
-            x-transition:enter-end="lightbox-enter-end"
-            x-transition:leave="lightbox-leave"
-            x-transition:leave-start="lightbox-leave-start"
-            x-transition:leave-end="lightbox-leave-end"
-            @keydown.escape.window="open = null"
-            tabindex="-1"
-          >
-            <div class="lightbox-backdrop" @click="open = null" />
-            <div class="lightbox-content">
-              <button
-                class="lightbox-close"
-                @click="open = null"
-                aria-label="Close"
-              >
-                &times;
-              </button>
-              {photos.map((photo) => (
-                <div
-                  x-show={`open === '${photo.filename}'`}
-                  class="lightbox-photo"
-                >
-                  <img
-                    src={`/photos/${photo.filename}`}
-                    alt={photo.caption}
-                    class="lightbox-img"
-                  />
-                  <p class="lightbox-caption">{photo.caption}</p>
-                </div>
-              ))}
-            </div>
+                  <div class="amber-polaroid-inner">
+                    {photo.width && photo.height ? (
+                      <Image
+                        src={src}
+                        alt={photo.caption}
+                        width={photo.width}
+                        height={photo.height}
+                        class="amber-polaroid-img"
+                      />
+                    ) : (
+                      <img
+                        src={src}
+                        alt={photo.caption}
+                        class="amber-polaroid-img"
+                        loading="lazy"
+                      />
+                    )}
+                    <div class="amber-polaroid-caption">
+                      <p class="amber-polaroid-date">
+                        {photo.date
+                          ? new Date(photo.date).toLocaleDateString("en-GB", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "no date"}
+                      </p>
+                      <p class="amber-polaroid-text">{photo.caption}</p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </template>
-      </div>
+        </section>
+      ))}
+
+      <template x-teleport="body">
+        <div
+          class="amber-lightbox"
+          x-show="open !== null"
+          x-transition.opacity.duration.200ms
+          @keydown.escape.window="open = null"
+          tabindex="-1"
+        >
+          <div class="amber-lightbox-backdrop" @click="open = null" />
+          <div class="amber-lightbox-content">
+            <button
+              type="button"
+              class="amber-lightbox-close"
+              @click="open = null"
+              aria-label="Close"
+            >
+              &times;
+            </button>
+            {photos.map((photo) => (
+              <div x-show={`open === '${photo.filename}'`} class="amber-lightbox-photo">
+                <img
+                  src={`/photos/${photo.filename}`}
+                  alt={photo.caption}
+                  class="amber-lightbox-img"
+                />
+                <p class="amber-lightbox-caption">{photo.caption}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </template>
     </div>
-  </main>
-</BaseLayout>
+  </JournalShell>
+</JournalLayout>
 
 <style>
-  .memories-page {
-    --paper: #f5f0e8;
-    --paper-dark: #e8e0d4;
-    --ink: #2d2a26;
-    --ink-light: #5c564e;
-  }
-
-  .timeline {
-    position: relative;
-  }
-
-  .timeline-header {
-    position: relative;
-  }
-
-  .timeline-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent-blue);
-    border: 2px solid var(--bg-primary);
-    flex-shrink: 0;
-  }
-
-  .timeline-line {
-    height: 1px;
-    background: linear-gradient(to right, var(--text-dim), transparent);
-    opacity: 0.3;
-  }
-
-  .polaroid-grid {
+  .amber-memories {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 2rem;
-    padding-left: 1.5rem;
+    gap: var(--amber-space-12);
+    padding-block-end: var(--amber-space-12);
   }
 
-  .polaroid {
-    background: var(--paper);
-    border: 1px solid var(--paper-dark);
-    padding: 0.75rem 0.75rem 2.5rem 0.75rem;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.12),
-      0 4px 12px rgba(0, 0, 0, 0.08),
-      inset 0 0 40px rgba(0, 0, 0, 0.02);
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-    cursor: zoom-in;
-    text-align: left;
+  .amber-polaroid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: var(--amber-space-8);
+    padding-block-start: var(--amber-space-4);
+  }
+
+  .amber-polaroid {
     position: relative;
+    padding: var(--amber-space-3) var(--amber-space-3) var(--amber-space-6);
+    border: var(--amber-border-width) solid var(--amber-color-border);
+    border-radius: var(--amber-radius);
+    background: var(--amber-color-surface);
+    color: var(--amber-color-text);
+    box-shadow: var(--amber-photo-shadow);
+    rotate: var(--polaroid-turn, 0deg);
+    cursor: zoom-in;
+    text-align: start;
+    transition:
+      rotate var(--amber-duration-draw) var(--amber-ease-out),
+      scale var(--amber-duration-draw) var(--amber-ease-spring);
   }
 
-  .polaroid::before {
+  /* Translucent torn masking tape strip across the top of each photo. */
+  .amber-polaroid::before {
     content: "";
     position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-2deg);
-    width: 40px;
-    height: 14px;
-    background: rgba(232, 224, 212, 0.6);
-    border: 1px solid rgba(200, 190, 175, 0.4);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    inset-block-start: -0.6rem;
+    inset-inline-start: 50%;
+    inline-size: 4.5rem;
+    block-size: 1.35rem;
+    translate: -50% 0;
+    rotate: -2deg;
+    border-inline: 1px dotted var(--amber-tape-edge);
+    background: var(--amber-tape);
+    pointer-events: none;
   }
 
-  .polaroid:hover {
-    transform: rotate(0deg) scale(1.02) !important;
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.15),
-      0 12px 32px rgba(0, 0, 0, 0.1);
+  .amber-polaroid:is(:hover, :focus-visible) {
+    rotate: 0deg;
+    scale: 1.02;
     z-index: 2;
   }
 
-  .polaroid-inner {
+  .amber-polaroid-inner {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--amber-space-3);
   }
 
-  .polaroid-img {
-    width: 100%;
-    height: auto;
+  .amber-polaroid-img {
     display: block;
-    border-radius: 2px;
-    filter: sepia(8%) contrast(105%);
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--amber-radius);
   }
 
-  .polaroid-caption {
-    padding: 0.25rem 0.25rem 0;
+  .amber-polaroid-caption {
+    padding-inline: var(--amber-space-1);
   }
 
-  .caption-text {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    color: var(--ink);
-    line-height: 1.3;
-    font-style: italic;
+  .amber-polaroid-date {
+    font-family: var(--amber-font-interface);
+    font-size: var(--amber-font-size-caption);
+    color: var(--amber-color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Lightbox */
-  .lightbox {
+  .amber-polaroid-text {
+    margin-block-start: var(--amber-space-1);
+    font-family: var(--amber-font-hand);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    color: var(--amber-color-text);
+    text-shadow: var(--amber-hand-shadow);
+  }
+
+  .amber-lightbox {
     position: fixed;
     inset: 0;
     z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
+    padding: var(--amber-space-6);
   }
 
-  .lightbox-backdrop {
+  .amber-lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(10, 10, 10, 0.92);
+    background: rgb(14 20 18 / 0.9);
     backdrop-filter: blur(4px);
   }
 
-  .lightbox-content {
+  .amber-lightbox-content {
     position: relative;
     z-index: 1;
-    max-width: 90vw;
-    max-height: 90vh;
+    max-inline-size: 90vw;
+    max-block-size: 90vh;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
 
-  .lightbox-close {
+  .amber-lightbox-close {
     position: absolute;
-    top: -2.5rem;
-    right: 0;
+    inset-block-start: -2.75rem;
+    inset-inline-end: 0;
+    min-inline-size: var(--amber-tap-target);
+    min-block-size: var(--amber-tap-target);
+    border: 0;
     background: none;
-    border: none;
-    color: var(--text-muted);
+    color: #bdc7bf;
     font-size: 2rem;
-    cursor: pointer;
     line-height: 1;
-    transition: color 0.15s ease;
+    cursor: pointer;
   }
 
-  .lightbox-close:hover {
-    color: var(--text-primary);
+  .amber-lightbox-close:hover {
+    color: #f3f1ea;
   }
 
-  .lightbox-photo {
+  .amber-lightbox-photo {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    gap: var(--amber-space-4);
   }
 
-  .lightbox-img {
-    max-width: 85vw;
-    max-height: 80vh;
+  .amber-lightbox-img {
+    max-inline-size: 85vw;
+    max-block-size: 78vh;
     object-fit: contain;
-    border-radius: 4px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    border-radius: var(--amber-radius);
+    box-shadow: 0 10px 36px rgb(0 0 0 / 0.45);
   }
 
-  .lightbox-caption {
-    color: var(--text-muted);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.1rem;
+  .amber-lightbox-caption {
+    color: #f3f1ea;
+    font-family: var(--amber-font-hand);
+    font-size: 1.65rem;
+    line-height: 1.2;
     text-align: center;
-  }
-
-  /* Alpine transitions */
-  .lightbox-enter {
-    transition: opacity 0.2s ease;
-  }
-  .lightbox-enter-start {
-    opacity: 0;
-  }
-  .lightbox-enter-end {
-    opacity: 1;
-  }
-  .lightbox-leave {
-    transition: opacity 0.2s ease;
-  }
-  .lightbox-leave-start {
-    opacity: 1;
-  }
-  .lightbox-leave-end {
-    opacity: 0;
   }
 </style>

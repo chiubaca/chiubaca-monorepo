@@ -1,0 +1,45 @@
+---
+import type { AppearanceSelectProps } from "./types";
+type Props = AppearanceSelectProps;
+const { targetId, persist = !targetId } = Astro.props as Props;
+---
+
+<amber-appearance data-target-id={targetId} data-persist={persist}>
+  <label class="amber-color-mode" hidden>
+    Appearance
+    <select aria-label="Colour mode" data-amber-color-mode>
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+</amber-appearance>
+
+<style>
+  .amber-color-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--amber-space-3);
+  }
+  .amber-color-mode[hidden] {
+    display: none;
+  }
+  .amber-color-mode select {
+    appearance: none;
+    min-block-size: var(--amber-tap-target);
+    padding-inline: var(--amber-space-4) var(--amber-space-8);
+    border: 0;
+    border-radius: var(--amber-radius);
+    background-color: var(--amber-color-surface);
+    background-image: var(--amber-control-chevron), var(--amber-control-frame);
+    background-repeat: no-repeat, no-repeat;
+    background-position: right 0.7rem center, 0 0;
+    background-size: 0.85rem 0.55rem, 100% 100%;
+    color: var(--amber-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .amber-color-mode select:is(:hover, :focus-visible) {
+    background-image: var(--amber-control-chevron), var(--amber-control-frame-accent);
+  }
+</style>

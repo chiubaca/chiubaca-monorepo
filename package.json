@@ -24,6 +24,9 @@
     "mecha.chiubaca.com:deploy": "pnpm -w run --filter mecha.chiubaca.com deploy",
     "n64.chiubaca.com:deploy": "pnpm -w run --filter n64.chiubaca.com deploy",
     "preview": "pnpm -r preview",
+    "storybook": "vp run --filter chiubaca.com storybook",
+    "storybook:build": "vp run --filter chiubaca.com storybook:build",
+    "storybook:verify": "vp run --filter chiubaca.com storybook:verify",
     "test:node-env": "echo \"Current PATH: $PATH\" && echo \"Node location: $(which node)\" && echo \"Node version: $(node -v)\"",
     "prepare": "vp config"
   },

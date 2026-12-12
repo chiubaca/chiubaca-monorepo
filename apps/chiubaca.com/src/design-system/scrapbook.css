@@ -1,0 +1,796 @@
+/*
+ * Scrapbook prose: Markdown gets the same playful treatment as the shell.
+ * Reading text stays calm; doodles sit in the margins, around the interactive
+ * bits, and on the things you would stick onto a notebook page or blackboard.
+ * Doodle assets and materials live in materials.css, so every shape stays
+ * consistent while switching between ochre pen on paper and dry chalk on slate.
+ */
+
+/* Links: underlined at rest, the scrapbook marker swipes behind on hover. */
+.amber-prose a:not(.anchor, [data-footnote-ref], [data-footnote-backref]) {
+  margin-inline: -0.2em;
+  padding-inline: 0.2em;
+  background: var(--amber-doodle-marker) no-repeat 0 50% / 0% 100%;
+  box-decoration-break: clone;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-prose
+  a:not(.anchor, [data-footnote-ref], [data-footnote-backref]):is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: var(--amber-color-text);
+}
+
+/* Footnote references are jotted discreetly by hand, and underlined with a dash on hover. */
+.amber-prose [data-footnote-ref] {
+  margin-inline: 0.05em;
+  padding: 0 0.12em 0.15em;
+  font-family: var(--amber-font-hand);
+  font-size: 1.25em;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: var(--amber-hand-shadow);
+  opacity: 0.78;
+  background: var(--amber-doodle-dash) no-repeat 0 100% / 0% 0.3em;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    opacity var(--amber-duration) var(--amber-ease),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-prose [data-footnote-ref]:is(:hover, :focus-visible, .is-sidenote-active) {
+  background-size: 100% 0.3em;
+  opacity: 1;
+}
+
+/* With rough-notation running (motion.css), links and footnotes leave the marks to it. */
+[data-notation] .amber-prose :is(a:not(.anchor, [data-footnote-backref]), [data-footnote-ref]) {
+  background: none;
+}
+
+[data-notation] .amber-prose [data-footnote-ref] {
+  padding-block-end: 0;
+}
+
+/* Heading anchors: a pencilled # that darkens when you reach for it. */
+.amber-prose .anchor {
+  display: inline-block;
+  opacity: 0.35;
+  transition: opacity var(--amber-duration) var(--amber-ease);
+}
+
+.amber-prose :is(h1, h2, h3, h4, h5, h6):hover .anchor {
+  opacity: 1;
+}
+
+/* Blockquotes hang from a wobbly pen line instead of a ruled one. */
+.amber-prose blockquote {
+  border-inline-start: 0;
+  background: var(--amber-doodle-pen-line) no-repeat 0 0 / 0.375rem 100%;
+}
+
+/* A horizontal rule is a squiggle across the page. */
+.amber-prose hr {
+  block-size: 0.75rem;
+  border: 0;
+  background: var(--amber-doodle-squiggle) no-repeat 50% 50% / 7.5rem 0.75rem;
+}
+
+/* Bullets are quick pen dashes. */
+.amber-prose ul:not(.contains-task-list) {
+  list-style: none;
+}
+
+.amber-prose ul:not(.contains-task-list) > li {
+  position: relative;
+}
+
+.amber-prose ul:not(.contains-task-list) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1.1em;
+  inset-block-start: calc(0.5lh - 0.25em);
+  inline-size: 0.8em;
+  block-size: 0.4em;
+  background: var(--amber-doodle-dash) no-repeat center / contain;
+}
+
+/* Numbers are jotted in the margin by hand. */
+.amber-prose ol > li::marker {
+  color: var(--amber-color-accent);
+  font-family: var(--amber-font-hand);
+  font-size: 2em;
+  line-height: 1;
+  text-shadow: var(--amber-hand-shadow);
+}
+
+/* Task lists are pen boxes, ticked with a flourish that overshoots. */
+.amber-prose .task-list-item input {
+  appearance: none;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  vertical-align: -0.15em;
+  background: var(--amber-doodle-box) no-repeat center / contain;
+}
+
+.amber-prose .task-list-item input:checked {
+  background-image: var(--amber-doodle-tick);
+}
+
+/*
+ * Photos are taped in, a little crooked, and folded in four from being
+ * carried around, after aitchiss's "drink more water" pen: the paper darkens
+ * into one corner and towards each fold, and sits on a hard, short shadow.
+ *
+ * Without JavaScript every photo gets one strip of tape across the top and a
+ * cross fold. photo-tape.ts tapes each photo in its own way instead, and picks
+ * which folds it has.
+ */
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  ) {
+  --amber-fold: rgb(0 0 0 / 0.4);
+  position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: var(--amber-space-2);
+  background:
+    linear-gradient(to bottom right, var(--amber-paper-dark), 20%, transparent),
+    var(--amber-color-surface);
+  box-shadow: var(--amber-photo-shadow);
+  rotate: var(--amber-photo-turn, -0.8deg);
+}
+
+/* The folds: each half darkens towards the crease, which then lets go at once. */
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::after {
+  --amber-fold-across: linear-gradient(transparent, 50%, var(--amber-fold), 52%, transparent);
+  --amber-fold-down: linear-gradient(
+    to right,
+    transparent,
+    50%,
+    var(--amber-fold),
+    52%,
+    transparent
+  );
+  content: "";
+  position: absolute;
+  inset: var(--amber-space-2);
+  border-radius: var(--amber-radius);
+  background: var(--amber-fold-across), var(--amber-fold-down);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-fold="across"]::after {
+  background: var(--amber-fold-across);
+}
+
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-fold="down"]::after {
+  background: var(--amber-fold-down);
+}
+
+/* Captioned Markdown photos get a handwritten note along the bottom print margin. */
+.amber-prose
+  :is(
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]:has(> em)
+  )
+  > em {
+  display: block;
+  padding: var(--amber-space-3) var(--amber-space-2) var(--amber-space-1);
+  font-family: var(--amber-font-handwriting);
+  font-size: var(--amber-font-size-eyebrow);
+  font-style: normal;
+  line-height: var(--amber-leading-compact);
+  color: var(--amber-color-text-muted);
+  text-align: center;
+}
+
+.amber-prose :is(p:has(> img:first-child + br + em:last-child), p[data-taped]:has(> br + em)) > br {
+  display: none;
+}
+
+/* Tape is translucent and torn at both ends. */
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::before,
+.amber-tape {
+  position: absolute;
+  z-index: 1;
+  block-size: 2rem;
+  border-inline: 1px dotted var(--amber-tape-edge);
+  background: var(--amber-tape);
+  pointer-events: none;
+}
+
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )::before {
+  content: "";
+  inset-block-start: -0.4rem;
+  inset-inline-start: -5%;
+  inline-size: 110%;
+}
+
+.amber-prose
+  :is(
+    p:has(> img:only-child),
+    p:has(> img:first-child + em:last-child),
+    p:has(> img:first-child + br + em:last-child),
+    p[data-taped]
+  )[data-taped]::before {
+  content: none;
+}
+
+.amber-tape {
+  inline-size: 6rem;
+  rotate: var(--amber-tape-turn, 0deg);
+}
+
+.amber-tape[data-at="strip"] {
+  inset-block-start: -0.4rem;
+  inset-inline-start: -5%;
+  inline-size: 110%;
+}
+
+.amber-tape[data-at="top"] {
+  inset-block-start: -0.75rem;
+  inset-inline-start: calc(var(--amber-tape-x, 50%) - 3rem);
+}
+
+.amber-tape[data-at="top-left"] {
+  inset-block-start: 0.5rem;
+  inset-inline-start: -2.25rem;
+  rotate: -45deg;
+}
+
+.amber-tape[data-at="top-right"] {
+  inset-block-start: 0.5rem;
+  inset-inline-end: -2.25rem;
+  rotate: 45deg;
+}
+
+.amber-tape[data-at="bottom-left"] {
+  inset-block-end: 0.5rem;
+  inset-inline-start: -2.25rem;
+  rotate: 45deg;
+}
+
+.amber-tape[data-at="bottom-right"] {
+  inset-block-end: 0.5rem;
+  inset-inline-end: -2.25rem;
+  rotate: -45deg;
+}
+
+@media (max-width: 37.5rem) {
+  .amber-prose
+    :is(
+      p:has(> img:only-child),
+      p:has(> img:first-child + em:last-child),
+      p:has(> img:first-child + br + em:last-child),
+      p[data-taped]
+    )::before,
+  .amber-tape[data-at="strip"] {
+    inset-inline-start: -2%;
+    inline-size: 104%;
+  }
+
+  .amber-tape {
+    inline-size: 4.25rem;
+  }
+
+  .amber-tape[data-at="top-left"],
+  .amber-tape[data-at="bottom-left"] {
+    inset-inline-start: -0.9rem;
+  }
+
+  .amber-tape[data-at="top-right"],
+  .amber-tape[data-at="bottom-right"] {
+    inset-inline-end: -0.9rem;
+  }
+}
+
+/*
+ * Tags are already marked up, like a highlighted index. Hovering draws a small
+ * sparkle at the top-right corner (see motion.css).
+ */
+.amber-tag-ink {
+  padding: 0.1em 0.35em 0.2em;
+  background: var(--amber-doodle-marker) no-repeat 0 0 / 100% 88%;
+  color: var(--amber-color-text);
+}
+
+/*
+ * Status badges: a crooked rubber-ink stamp on notebook paper in light mode,
+ * and a hand-circled chalk label on slate in dark mode.
+ */
+.amber-badge {
+  display: inline-block;
+  padding: var(--amber-badge-padding);
+  border: var(--amber-badge-border);
+  outline: var(--amber-badge-outline);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+  background-image: var(--amber-badge-bg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: var(--amber-badge-bg-size);
+  color: var(--amber-badge-color);
+  font-family: var(--amber-badge-font);
+  font-size: var(--amber-badge-size);
+  font-weight: var(--amber-badge-weight);
+  line-height: 1.1;
+  letter-spacing: var(--amber-badge-tracking);
+  text-transform: var(--amber-badge-transform);
+  text-shadow: var(--amber-badge-shadow);
+  rotate: var(--amber-badge-turn, -2deg);
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-out);
+}
+
+.amber-badge:hover {
+  rotate: -0.5deg;
+}
+
+.amber-badge--draft {
+  color: var(--amber-badge-draft-color);
+  background-image: var(--amber-badge-draft-bg);
+  --amber-badge-turn: -2.4deg;
+}
+
+.amber-badge--meta {
+  --amber-badge-turn: 1.4deg;
+}
+
+.amber-colophon-updated {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--amber-space-3);
+  margin-block-start: var(--amber-space-2);
+}
+
+/*
+ * Callouts & featured asides: a slightly tilted taped index card in light mode,
+ * and a rough hand-drawn chalk box with a corner chalk star on the blackboard.
+ */
+:is(.amber-callout, .amber-small-hours) {
+  position: relative;
+  padding: var(--amber-space-6) var(--amber-space-7);
+  border: var(--amber-callout-border);
+  border-radius: var(--amber-radius);
+  background-color: var(--amber-callout-bg);
+  background-image: var(--amber-callout-bg-image);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: var(--amber-callout-bg-size);
+  box-shadow: var(--amber-callout-shadow);
+  rotate: var(--amber-callout-turn, -0.65deg);
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-out);
+}
+
+.amber-callout--tip {
+  background-color: var(--amber-callout-bg-tip);
+  --amber-callout-turn: 0.55deg;
+}
+
+:is(.amber-callout, .amber-small-hours):hover {
+  rotate: 0deg;
+}
+
+/* Masking tape strip across the top of the index card (light mode only). */
+:is(.amber-callout, .amber-small-hours)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.65rem;
+  inset-inline-start: 50%;
+  inline-size: 5.5rem;
+  block-size: 1.45rem;
+  translate: -50% 0;
+  rotate: -1.8deg;
+  border-inline: 1px dotted var(--amber-tape-edge);
+  background: var(--amber-tape);
+  opacity: var(--amber-callout-tape-opacity);
+  pointer-events: none;
+}
+
+/* Corner chalk star (dark mode only). */
+:is(.amber-callout, .amber-small-hours)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-end: -0.55rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  background: var(--amber-callout-star) no-repeat center / contain;
+  rotate: 12deg;
+  pointer-events: none;
+  transition: rotate var(--amber-duration-draw) var(--amber-ease-spring);
+}
+
+:is(.amber-callout, .amber-small-hours):hover::after {
+  rotate: 24deg;
+}
+
+.amber-callout > * + * {
+  margin-block-start: var(--amber-space-3);
+}
+
+.amber-callout-label {
+  font-family: var(--amber-font-hand);
+  font-size: var(--amber-font-size-hand);
+  line-height: var(--amber-leading-hand);
+  color: var(--amber-color-accent);
+  text-shadow: var(--amber-hand-shadow);
+}
+
+/*
+ * Code blocks are a dark paint swatch flicked with small coloured drops. The
+ * drops stay faint, so syntax colours and comments keep at least 4.5:1
+ * wherever they cross them.
+ *
+ * Every browser gets three hand-placed layouts that cycle between blocks.
+ * Where CSS random() is supported, each block gets its own splatter.
+ */
+.amber-prose pre.astro-code {
+  --amber-drop-1: 70% 10%;
+  --amber-drop-2: 40% 92%;
+  --amber-drop-3: 92% 30%;
+  --amber-drop-4: 55% 96%;
+  --amber-drop-5: 32% 6%;
+  border: 1.5px dashed var(--amber-code-border);
+  border-radius: 1.25rem 0.5rem 1.5rem 0.75rem / 0.75rem 1.25rem 0.5rem 1.5rem;
+  background-image:
+    radial-gradient(
+      circle at var(--amber-drop-1),
+      var(--amber-splat-purple) 0 0.25rem,
+      transparent 0.3rem
+    ),
+    radial-gradient(
+      circle at var(--amber-drop-2),
+      var(--amber-splat-pink) 0 0.2rem,
+      transparent 0.25rem
+    ),
+    radial-gradient(
+      circle at var(--amber-drop-3),
+      var(--amber-splat-honey) 0 0.3rem,
+      transparent 0.35rem
+    ),
+    radial-gradient(
+      circle at var(--amber-drop-4),
+      var(--amber-splat-purple) 0 0.15rem,
+      transparent 0.2rem
+    ),
+    radial-gradient(
+      circle at var(--amber-drop-5),
+      var(--amber-splat-honey) 0 0.18rem,
+      transparent 0.23rem
+    );
+}
+
+/* Copy buttons wrap each block in <amber-code>, so cycle on whichever is the sibling. */
+.amber-prose
+  :is(pre.astro-code:nth-of-type(3n + 2), amber-code:nth-of-type(3n + 2) > pre.astro-code) {
+  --amber-drop-1: 20% 8%;
+  --amber-drop-2: 64% 90%;
+  --amber-drop-3: 48% 14%;
+  --amber-drop-4: 36% 94%;
+  --amber-drop-5: 74% 70%;
+  border-radius: 0.5rem 1.5rem 0.75rem 1.25rem / 1.25rem 0.5rem 1.5rem 0.75rem;
+}
+
+.amber-prose :is(pre.astro-code:nth-of-type(3n), amber-code:nth-of-type(3n) > pre.astro-code) {
+  --amber-drop-1: 12% 86%;
+  --amber-drop-2: 86% 12%;
+  --amber-drop-3: 26% 40%;
+  --amber-drop-4: 78% 58%;
+  --amber-drop-5: 58% 92%;
+  border-radius: 1.5rem 1rem 0.5rem 1.25rem / 0.5rem 1.5rem 1rem 0.75rem;
+}
+
+@supports (top: random(0px, 1px)) {
+  .amber-prose pre.astro-code:nth-of-type(n) {
+    --amber-drop-1: random(0%, 100%) random(0%, 100%);
+    --amber-drop-2: random(0%, 100%) random(0%, 100%);
+    --amber-drop-3: random(0%, 100%) random(0%, 100%);
+    --amber-drop-4: random(0%, 100%) random(0%, 100%);
+    --amber-drop-5: random(0%, 100%) random(0%, 100%);
+    border-radius: random(0.5rem, 1.75rem) random(0.5rem, 1.75rem) random(0.5rem, 1.75rem)
+      random(0.5rem, 1.75rem) / random(0.5rem, 1.75rem) random(0.5rem, 1.75rem)
+      random(0.5rem, 1.75rem) random(0.5rem, 1.75rem);
+  }
+}
+
+/*
+ * Copy: a quiet, roughly drawn icon in the code block's top-right corner.
+ * Faint until you reach for it, then a loose tick once the code is copied.
+ */
+amber-code-copy,
+amber-code {
+  display: block;
+}
+
+amber-code {
+  position: relative;
+}
+
+.amber-code-copy {
+  position: absolute;
+  inset-block-start: var(--amber-space-2);
+  inset-inline-end: var(--amber-space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--amber-radius);
+  background: var(--amber-color-code-background);
+  color: var(--amber-color-code-comment);
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    opacity var(--amber-duration) var(--amber-ease),
+    scale var(--amber-duration-quick) var(--amber-ease-out);
+}
+
+amber-code:hover .amber-code-copy,
+.amber-code-copy:is(:focus-visible, [data-state]) {
+  opacity: 1;
+}
+
+.amber-code-copy:active {
+  scale: var(--amber-press-scale);
+}
+
+.amber-code-copy svg {
+  grid-area: 1 / 1;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-code-copy-done,
+.amber-code-copy[data-state="copied"] .amber-code-copy-icon {
+  visibility: hidden;
+}
+
+.amber-code-copy[data-state="copied"] .amber-code-copy-done {
+  visibility: visible;
+  color: var(--amber-color-code-text);
+}
+
+.amber-code-copy-whisper {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.35rem);
+  inset-block-start: 50%;
+  font-family: var(--amber-font-hand);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--amber-chalk-yellow-300);
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0.25rem -36%;
+  rotate: -5deg;
+  pointer-events: none;
+  transition:
+    opacity var(--amber-duration) var(--amber-ease),
+    translate var(--amber-duration-draw) var(--amber-ease-spring),
+    rotate var(--amber-duration-draw) var(--amber-ease-spring);
+}
+
+.amber-code-copy[data-state="copied"] .amber-code-copy-whisper {
+  opacity: 1;
+  translate: 0 -52%;
+  rotate: -3deg;
+}
+
+/*
+ * Tables are ruled by hand: rough-table.ts sketches the grid in pen behind the
+ * table and hatches the header in. Until it has, the plain borders stay.
+ */
+amber-rough-tables,
+amber-table {
+  display: block;
+}
+
+amber-table {
+  position: relative;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  padding: var(--amber-space-2);
+  margin-inline: calc(-1 * var(--amber-space-2));
+}
+
+/* The frame scrolls instead, and the table paints above its sketch. */
+.amber-prose amber-table > table {
+  position: relative;
+  display: table;
+  overflow: visible;
+  /* Filled in by the same hand that ruled the lines — ballpoint by day, chalk by night. */
+  font-family: var(--amber-font-hand);
+  font-size: 1.375rem;
+  line-height: var(--amber-leading-hand);
+  letter-spacing: 0.01em;
+  text-shadow: var(--amber-hand-shadow);
+}
+
+/* The hand has no bold, so headers are pressed a little harder and larger. */
+.amber-prose amber-table > table th {
+  font-size: var(--amber-font-size-hand);
+  font-weight: var(--amber-weight-regular);
+  -webkit-text-stroke: 0.02em currentcolor;
+}
+
+.amber-table-sketch {
+  position: absolute;
+  overflow: visible;
+  color: var(--amber-sketch-color);
+  filter: var(--amber-stroke-filter);
+  pointer-events: none;
+}
+
+.amber-table-shade {
+  color: var(--amber-sketch-shade-color);
+  opacity: var(--amber-sketch-shade-opacity);
+}
+
+amber-table[data-sketched] > table :is(th, td) {
+  border-color: transparent;
+}
+
+amber-table[data-sketched] > table th {
+  background: transparent;
+}
+
+/*
+ * Margin sidenotes & asides: on wide desktop viewports (>= 68rem), sidenotes.ts
+ * places Markdown footnotes and .amber-margin-note asides in the right margin as
+ * handwritten notes with a tiny curved doodle arrow pointing back to the line.
+ * Mobile and no-JS keep .footnotes at the bottom and .amber-margin-note inline.
+ */
+amber-sidenotes {
+  display: block;
+}
+
+.amber-sidenotes-layer {
+  display: none;
+}
+
+.amber-prose .amber-margin-note {
+  padding-inline-start: var(--amber-space-4);
+  background: var(--amber-doodle-pen-line) no-repeat 0 0 / 0.375rem 100%;
+  font-family: var(--amber-font-hand);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--amber-color-text-muted);
+  text-shadow: var(--amber-hand-shadow);
+}
+
+.amber-prose .amber-margin-note .amber-sidenote-arrow {
+  display: none;
+}
+
+@media (min-width: 68rem) {
+  .amber-prose[data-sidenotes] {
+    position: relative;
+  }
+
+  .amber-sidenotes-layer {
+    display: block;
+  }
+
+  .amber-sidenote,
+  .amber-prose[data-sidenotes] .amber-margin-note {
+    position: absolute;
+    inset-inline-start: calc(100% + 1.85rem);
+    inline-size: clamp(10rem, 14.5vw, 13.5rem);
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-family: var(--amber-font-hand);
+    font-size: 1.325rem;
+    line-height: 1.18;
+    color: var(--amber-color-text-muted);
+    text-shadow: var(--amber-hand-shadow);
+    rotate: var(--amber-sidenote-turn, -0.6deg);
+    transition:
+      color var(--amber-duration) var(--amber-ease),
+      rotate var(--amber-duration-draw) var(--amber-ease-out);
+  }
+
+  .amber-sidenote {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.15rem 0.35rem;
+  }
+
+  .amber-sidenote.is-active,
+  .amber-prose[data-sidenotes] .amber-margin-note:hover {
+    color: var(--amber-color-text);
+    rotate: 0deg;
+  }
+
+  .amber-sidenote-arrow,
+  .amber-prose[data-sidenotes] .amber-margin-note .amber-sidenote-arrow {
+    display: block;
+    position: absolute;
+    inset-inline-start: -1.75rem;
+    inset-block-start: 0.35rem;
+    inline-size: 1.5rem;
+    block-size: 0.8rem;
+    fill: none;
+    stroke: var(--amber-color-accent);
+    stroke-width: var(--amber-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: var(--amber-stroke-filter);
+    pointer-events: none;
+    transition: translate var(--amber-duration-draw) var(--amber-ease-spring);
+  }
+
+  .amber-sidenote.is-active .amber-sidenote-arrow,
+  .amber-prose[data-sidenotes] .amber-margin-note:hover .amber-sidenote-arrow {
+    translate: calc(var(--amber-nudge) * -1) 0;
+  }
+
+  .amber-sidenote-num {
+    color: var(--amber-color-accent);
+  }
+
+  .amber-sidenote-body > p,
+  .amber-margin-note > p {
+    margin: 0;
+  }
+
+  .amber-sidenote-body > p + p,
+  .amber-margin-note > p + p {
+    margin-block-start: 0.4em;
+  }
+
+  .amber-sidenote-body a,
+  .amber-margin-note a {
+    color: var(--amber-color-accent);
+  }
+
+  .amber-prose [data-footnote-ref].is-sidenote-active {
+    color: var(--amber-color-accent-hover);
+  }
+}

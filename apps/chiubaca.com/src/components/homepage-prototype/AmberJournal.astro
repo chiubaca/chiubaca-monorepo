@@ -1,0 +1,39 @@
+---
+import DoodleArrow from "../journal/DoodleArrow.astro";
+import type { VariantProps } from "./types";
+import PostSummary from "../journal/PostSummary.astro";
+import WritingSection from "../journal/WritingSection.astro";
+import JournalShell from "../journal/JournalShell.astro";
+import "../../design-system/index.css";
+const { posts, note } = Astro.props as VariantProps;
+---
+
+<JournalShell active="home" homeHref="/?variant=amber" writingHref="#writing">
+    <h1 class="amber-visually-hidden">Alex Chiu’s journal</h1>
+    <p class="amber-bio" id="about">I’m Alex, a software engineer and dad in London. Notes on software, learning, and everyday life.</p>
+
+    <WritingSection id="writing" title="Recent writing" archiveHref="/blogs/">
+      {posts.map((post) => (
+        <PostSummary
+          title={post.title}
+          href={post.href}
+          published={post.datetime}
+          tags={post.tags}
+          summary={post.description}
+        />
+      ))}
+    </WritingSection>
+
+    <section class="amber-latest-note" aria-labelledby="latest-note-title">
+      <aside class="amber-small-hours">
+        <div>
+          <p class="amber-eyebrow">Latest fleeting note{note.date && <> · {note.date}</>}</p>
+          <h2 id="latest-note-title"><a href={note.href}><span class="amber-route">{note.title || note.date}</span> <DoodleArrow direction="north-east" /></a></h2>
+          {note.excerpt && <p>{note.excerpt}</p>}
+        </div>
+      </aside>
+      <p class="amber-latest-note-cta">
+        <a href="/fleeting-notes/">See all fleeting notes <DoodleArrow direction="east" /></a>
+      </p>
+    </section>
+</JournalShell>
