@@ -22,11 +22,17 @@ export interface AppearanceSelectProps {
   persist?: boolean;
 }
 
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
 export interface JournalShellProps {
   active?: "home" | "writing" | "notes" | "memories";
   homeHref?: string;
   writingHref?: string;
   wide?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 export interface PermanentNotePageProps {

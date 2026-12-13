@@ -11,9 +11,14 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "lo
 const publishedDate = new Date(published);
 const updatedDate = new Date(updated ?? published);
 const changed = updatedDate.getTime() !== publishedDate.getTime();
+const breadcrumbs = [
+  { label: "Writing", href: "/blogs/" },
+  ...(draft ? [{ label: "Drafts", href: "/blogs/drafts/" }] : []),
+  { label: title },
+];
 ---
 
-<JournalShell active="writing" wide>
+<JournalShell active="writing" wide breadcrumbs={breadcrumbs}>
   <article class="amber-permanent-note" aria-labelledby="permanent-note-title">
     <header class="amber-article-hero">
       <div class="amber-article-hero-copy">

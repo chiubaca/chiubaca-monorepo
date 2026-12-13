@@ -14,9 +14,13 @@ interface Props {
 const { note, sourceHref, newer, older, archiveHref = "/fleeting-notes/" } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const date = dateFormat.format(new Date(note.published));
+const breadcrumbs = [
+  { label: "Notes", href: archiveHref },
+  { label: note.title },
+];
 ---
 
-<JournalShell active="notes">
+<JournalShell active="notes" breadcrumbs={breadcrumbs}>
   <div class="amber-note-page">
     <a class="amber-back-to-notes" href={archiveHref}><DoodleArrow direction="west" /> All fleeting notes</a>
     <article class="amber-note-entry" aria-label={`Fleeting note, ${date}`}>

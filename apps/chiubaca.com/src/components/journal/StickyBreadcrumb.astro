@@ -1,0 +1,39 @@
+---
+import type { BreadcrumbItem } from "./types";
+
+interface Props {
+  items: BreadcrumbItem[];
+  homeHref?: string;
+}
+
+const { items, homeHref = "/" } = Astro.props;
+---
+
+{items.length > 0 && (
+  <amber-sticky-breadcrumb class="amber-sticky-breadcrumb" aria-hidden="true" inert>
+    <nav class="amber-sticky-breadcrumb-inner" aria-label="Breadcrumb">
+      <ol class="amber-breadcrumb-list">
+        <li class="amber-breadcrumb-item amber-breadcrumb-item--home">
+          <a class="amber-breadcrumb-home" href={homeHref} aria-label="chiubaca home">
+            chiubaca<span class="amber-wordmark-dot">.</span>
+          </a>
+        </li>
+        {items.map((item, index) => {
+          const isLast = index === items.length - 1;
+          return (
+            <li class:list={["amber-breadcrumb-item", { "amber-breadcrumb-item--current": isLast }]}>
+              <span class="amber-breadcrumb-sep" aria-hidden="true">/</span>
+              {!isLast && item.href ? (
+                <a class="amber-breadcrumb-link" href={item.href}>{item.label}</a>
+              ) : (
+                <span class="amber-breadcrumb-current" aria-current={isLast ? "page" : undefined}>
+                  {item.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  </amber-sticky-breadcrumb>
+)}

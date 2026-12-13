@@ -18,7 +18,7 @@ const groups = notes.reduce<{ month: string; notes: FleetingNoteSummary[] }[]>((
 }, []);
 ---
 
-<JournalShell active="notes">
+<JournalShell active="notes" breadcrumbs={[{ label: "Notes" }]}>
   <header class="amber-notes-intro">
     <p class="amber-eyebrow">The notebook</p>
     <h1 class="amber-type-heading">Fleeting notes</h1>

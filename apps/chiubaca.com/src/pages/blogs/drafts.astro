@@ -14,7 +14,10 @@ const draftPosts = blogs
 ---
 
 <JournalLayout title="Drafts" description="Unfinished writings and works in progress." noindex>
-  <JournalShell active="writing">
+  <JournalShell
+    active="writing"
+    breadcrumbs={[{ label: "Writing", href: "/blogs/" }, { label: "Drafts" }]}
+  >
     <header class="amber-notes-intro">
       <p class="amber-eyebrow"><span class="amber-badge amber-badge--draft">Drafts</span></p>
       <h1 class="amber-type-heading">Works in progress</h1>

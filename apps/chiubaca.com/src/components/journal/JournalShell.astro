@@ -1,9 +1,10 @@
 ---
 import AppearanceSelect from "./AppearanceSelect.astro";
 import Scribble from "./Scribble.astro";
+import StickyBreadcrumb from "./StickyBreadcrumb.astro";
 import type { JournalShellProps } from "./types";
 type Props = JournalShellProps;
-const { active = "writing", homeHref = "/", writingHref = "/blogs/", wide = false } = Astro.props as Props;
+const { active = "writing", homeHref = "/", writingHref = "/blogs/", wide = false, breadcrumbs = [] } = Astro.props as Props;
 const links = [
   { href: writingHref, label: "Writing", key: "writing" },
   { href: "/fleeting-notes/", label: "Notes", key: "notes" },
@@ -23,6 +24,7 @@ const links = [
       ))}
     </nav>
   </header>
+  {breadcrumbs.length > 0 && <StickyBreadcrumb items={breadcrumbs} homeHref={homeHref} />}
   <main id="content"><slot /></main>
   <footer class="amber-footer">
     <div>

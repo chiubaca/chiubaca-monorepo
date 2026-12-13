@@ -50,7 +50,7 @@ const indexedNotes = [...grouped.entries()]
 ---
 
 <JournalLayout title="Tags" description="Browse permanent and fleeting notes by topic.">
-  <JournalShell active="notes">
+  <JournalShell active="notes" breadcrumbs={[{ label: "Tags" }]}>
     <header class="amber-notes-intro">
       <p class="amber-eyebrow">Index</p>
       <h1 class="amber-type-heading">Tags</h1>

@@ -66,6 +66,150 @@
   color: var(--amber-color-text);
 }
 
+/* Discreet sticky breadcrumb: full-width frosted strip with a hand-drawn rule, appearing once .amber-header scrolls out of view. */
+.amber-sticky-breadcrumb {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 20;
+  display: block;
+  background: var(--amber-header-backdrop);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  translate: 0 -0.4rem;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--amber-duration) var(--amber-ease-out),
+    translate var(--amber-duration-scribble) var(--amber-ease-out),
+    visibility 0s linear var(--amber-duration);
+}
+
+.amber-sticky-breadcrumb[data-visible="true"] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--amber-duration) var(--amber-ease-out),
+    translate var(--amber-duration-scribble) var(--amber-ease-out),
+    visibility 0s;
+}
+
+/* Wobbly hand-drawn ink/chalk underline across the bottom edge. */
+.amber-sticky-breadcrumb::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.32rem;
+  block-size: 0.65rem;
+  background: var(--amber-rule-horizontal) repeat-x 0 50% / 28rem 100%;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.amber-sticky-breadcrumb-inner {
+  max-inline-size: var(--amber-measure-page);
+  padding-inline: var(--amber-gutter);
+  margin-inline: auto;
+}
+
+.amber-breadcrumb-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--amber-space-1);
+  margin: 0;
+  padding: var(--amber-space-1) 0;
+  list-style: none;
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  line-height: var(--amber-leading-compact);
+  color: var(--amber-color-text-muted);
+}
+
+.amber-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-1);
+  flex-shrink: 0;
+}
+
+.amber-breadcrumb-item--current {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+}
+
+.amber-breadcrumb-home {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: -0.2em;
+  padding: var(--amber-space-1) 0.25em;
+  font-family: var(--amber-font-editorial);
+  font-size: 0.9375rem;
+  font-variation-settings: var(--amber-editorial-display-settings);
+  letter-spacing: var(--amber-tracking-tight);
+  color: var(--amber-color-text);
+  text-decoration: none;
+  white-space: nowrap;
+  rotate: -1deg;
+  background: var(--amber-doodle-marker) no-repeat 0 50% / 0% 100%;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    rotate var(--amber-duration-draw) var(--amber-ease-out),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-breadcrumb-home:is(:hover, :focus-visible) {
+  rotate: 0deg;
+  background-size: 100% 100%;
+  color: var(--amber-color-text);
+}
+
+.amber-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: -0.2em;
+  padding: var(--amber-space-1) 0.25em;
+  color: var(--amber-color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--amber-doodle-marker) no-repeat 0 50% / 0% 100%;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-breadcrumb-link:is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: var(--amber-color-text);
+}
+
+.amber-breadcrumb-sep {
+  font-family: var(--amber-font-hand);
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--amber-color-accent);
+  text-shadow: var(--amber-hand-shadow);
+  opacity: 0.75;
+  rotate: -4deg;
+  user-select: none;
+  padding-inline: 0.05rem;
+}
+
+.amber-breadcrumb-item:nth-child(odd) .amber-breadcrumb-sep {
+  rotate: 4deg;
+}
+
+.amber-breadcrumb-current {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--amber-color-text-muted);
+}
+
 .amber-bio {
   max-inline-size: var(--amber-measure-intro);
   padding-block: var(--amber-space-8) var(--amber-space-10);

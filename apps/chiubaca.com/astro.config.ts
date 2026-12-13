@@ -9,6 +9,9 @@ export default defineConfig({
 
   vite: {
     plugins: [...tailwindcss()] as any,
+    server: {
+      allowedHosts: [".ts.net"],
+    },
   },
 
   markdown: createMarkdownOptions(),
