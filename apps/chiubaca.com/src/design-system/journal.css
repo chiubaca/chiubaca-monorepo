@@ -34,7 +34,8 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--amber-tap-target);
-  font-family: var(--amber-font-editorial);
+  /* The inlined wordmark subset renders identically before any font is fetched. */
+  font-family: "Fraunces Wordmark", var(--amber-font-editorial);
   font-size: var(--amber-font-size-brand);
   font-variation-settings: var(--amber-editorial-display-settings);
   letter-spacing: var(--amber-tracking-tight);
