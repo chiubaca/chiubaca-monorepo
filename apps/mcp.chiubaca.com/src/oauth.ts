@@ -791,24 +791,19 @@ function parseStoredAuthRequest(value: unknown, resourceUrl: string): AuthReques
     return null;
   }
 
-  let resource: string | string[] | undefined;
+  let resource: string | undefined;
   if (typeof value.resource === "string") {
     resource = value.resource;
   } else if (
     Array.isArray(value.resource) &&
     value.resource.every((item) => typeof item === "string")
   ) {
-    resource = value.resource;
+    resource = value.resource.every((item) => item === resourceUrl) ? resourceUrl : undefined;
+    if (resource === undefined) return null;
   } else if (value.resource !== undefined) {
     return null;
   }
-  if (
-    resource !== undefined &&
-    (typeof resource === "string"
-      ? resource !== resourceUrl
-      : !resource.every((item) => item === resourceUrl))
-  )
-    return null;
+  if (resource !== undefined && resource !== resourceUrl) return null;
 
   if (
     (value.codeChallenge !== undefined && typeof value.codeChallenge !== "string") ||

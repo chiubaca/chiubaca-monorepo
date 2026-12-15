@@ -1,6 +1,7 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import type { AstroMarkdownOptions } from "astro/markdown";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   updateImageUrls,
   updateMdLinkUrls,
@@ -11,10 +12,20 @@ import { readTokens } from "../design-system/token-values";
 
 // The site and the Storybook specimen use the same Markdown pipeline.
 // Create fresh heading plugins so separate documents don't share slug counters.
+function readDesignTokens() {
+  const candidates = [
+    new URL("../design-system/tokens.css", import.meta.url),
+    resolve(process.cwd(), "src/design-system/tokens.css"),
+    resolve(process.cwd(), "apps/chiubaca.com/src/design-system/tokens.css"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return readFileSync(candidate, "utf8");
+  }
+  throw new Error("Unable to locate design-system tokens.css");
+}
+
 export function createMarkdownOptions() {
-  const tokens = readTokens(
-    readFileSync(new URL("../design-system/tokens.css", import.meta.url), "utf8"),
-  );
+  const tokens = readTokens(readDesignTokens());
   const shikiConfig = {
     theme: "dracula",
     transformers: [

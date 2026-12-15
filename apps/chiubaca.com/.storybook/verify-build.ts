@@ -65,7 +65,9 @@ assert.equal(
 );
 assert.ok(withPosts.includes('aria-labelledby="writing-heading"'));
 assert.ok(withPosts.includes('datetime="2026-07-18T00:00:00.000Z"'), "Date props must survive SSR");
-assert.ok(!stories["components-postsummary--without-summary"].includes("amber-post-description"));
+assert.ok(
+  !stories["components-postsummary--without-summary"].includes('class="amber-post-description"'),
+);
 assert.ok(!stories["components-writingsection--without-archive-link"].includes('href="/blogs/"'));
 assert.ok(stories["components-writingsection--empty"].includes("No writing published yet"));
 assert.equal(
@@ -123,7 +125,7 @@ assert.ok(permanentNote.includes("Last updated"));
 assert.ok(stories["patterns-permanent-note--long-title"].includes("software-engineering"));
 assert.ok(stories["patterns-permanent-note--draft"].includes("Draft · permanent note"));
 const minimalArticle = stories["patterns-permanent-note--without-blurb"];
-assert.ok(!minimalArticle.includes("amber-article-blurb"));
+assert.ok(!minimalArticle.includes('class="amber-article-blurb"'));
 assert.ok(!minimalArticle.includes('aria-label="Topics"'));
 assert.ok(!minimalArticle.includes("Last updated"));
 

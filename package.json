@@ -36,7 +36,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@voidzero-dev/vite-plus-linux-x64-gnu": "0.2.1",
+    "@voidzero-dev/vite-plus-linux-x64-gnu": "1.10.0",
     "github-slugger": "catalog:",
     "satteri": "catalog:",
     "vite-plus": "catalog:"

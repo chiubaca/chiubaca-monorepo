@@ -13,13 +13,13 @@
     "test:browser": "node test/browser-consent.mjs"
   },
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "0.10.3",
-    "@modelcontextprotocol/server": "2.0.0",
-    "agents": "0.22.0",
+    "@cloudflare/workers-oauth-provider": "1.4.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "agents": "0.36.2",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.1.7",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
