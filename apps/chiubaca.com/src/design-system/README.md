@@ -16,7 +16,7 @@ Open <http://localhost:6006>. The sidebar contains:
 - **Colour** — every semantic colour token, mode-aware contrast ratios, and a side-by-side light/dark specimen.
 - **Typography** — the full role-based scale, a reading specimen, and an interactive text playground.
 - **Rhythm** — spacing, reading measures, gutters, and interaction sizes.
-- **Motion** — the playful layer: pen scribbles that draw in (wordmark signature, double-underlined current page, single-underline hover on nav and footer links), the scrapbook marker on link titles, pre-highlighted tags that sparkle on hover, doodled arrows, presses, and the sunset colour-mode wipe.
+- **Motion** — the playful layer: pen scribbles that draw in (wordmark signature, single-underline hover on nav and footer links; the header is identical on every route), the scrapbook marker on link titles, pre-highlighted tags that sparkle on hover, doodled arrows, presses, and the sunset colour-mode wipe.
 - **Components** — real Astro `PostSummary`, slotted `WritingSection`, and interactive `AppearanceSelect` examples.
 - **Journal** — the actual `AmberJournal.astro` composition with representative content, not copied HTML.
 - **Permanent note** — the shared article template: a full-bleed, full-viewport hero with left-aligned, vertically centred title/blurb among rough.js stars, random scribbles and abstract squiggles, tags and reading time, and the scrapbook reading styles. Includes long-title, no-blurb/no-tags, and draft states.

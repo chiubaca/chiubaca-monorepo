@@ -69,14 +69,10 @@ a:is(:hover, :focus-visible) .amber-scribble path {
 }
 
 /*
- * You are here: the current page is underlined twice; hovering any other nav
- * or footer link draws only the first stroke.
+ * Every route renders the same header, so the named page-turn snapshot never
+ * cross-fades. Hovering a nav or footer link draws only the first stroke.
  */
-.amber-header a[aria-current] .amber-scribble path {
-  stroke-dashoffset: 0;
-}
-
-:is(.amber-header nav a:not([aria-current]), .amber-footer a) .amber-scribble path + path {
+:is(.amber-header nav a, .amber-footer a) .amber-scribble path + path {
   stroke-dashoffset: 1.01;
 }
 

@@ -45,15 +45,12 @@ const MARKS: Mark[] = [
     config: { ...MARKER, padding: [0, 3] },
   },
   {
-    link: ":is(.amber-header nav, .amber-footer) a:not([aria-current])",
+    link: ":is(.amber-header nav, .amber-footer) a",
     className: "amber-notation-pen",
     config: PEN,
     hugText: true,
   },
 ];
-
-// You are here: the current page stays underlined twice, without drawing in.
-const CURRENT = ".amber-header nav a[aria-current]:not([data-noted])";
 
 const notes = new WeakMap<HTMLElement, RoughAnnotation>();
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -124,15 +121,6 @@ function hide(event: PointerEvent | FocusEvent) {
   notes.get(found.target)?.hide();
 }
 
-function markCurrent() {
-  for (const link of document.querySelectorAll<HTMLElement>(CURRENT)) {
-    link.dataset.noted = "";
-    const annotation = note(link, "amber-notation-pen", { ...PEN, iterations: 2 }, true);
-    annotation.animate = false;
-    annotation.show();
-  }
-}
-
 export function registerNotation() {
   if (typeof window === "undefined" || document.documentElement.hasAttribute("data-notation"))
     return;
@@ -143,14 +131,6 @@ export function registerNotation() {
   document.addEventListener("focusin", show);
   document.addEventListener("pointerout", hide);
   document.addEventListener("focusout", hide);
-
-  // Pages (and Storybook stories) can arrive after this runs.
-  const watchCurrent = () => {
-    markCurrent();
-    new MutationObserver(markCurrent).observe(document.body, { childList: true, subtree: true });
-  };
-  if (document.body) watchCurrent();
-  else document.addEventListener("DOMContentLoaded", watchCurrent, { once: true });
 }
 
 registerNotation();

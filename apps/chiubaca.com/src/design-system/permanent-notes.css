@@ -4,25 +4,16 @@
   padding-inline: 0;
 }
 
-/* Keep the header and footer identical in measure, padding, and surface to every other route. */
+/*
+ * Keep the header and footer box identical to the padded measure every other
+ * route gets from .amber-page, so the named header page-turn snapshot matches.
+ */
 .amber-page--wide > .amber-header,
 .amber-page--wide > .amber-footer {
-  inline-size: 100%;
-  max-inline-size: var(--amber-measure-page);
-  padding-inline: var(--amber-gutter);
+  inline-size: calc(100% - 2 * var(--amber-gutter));
+  max-inline-size: calc(var(--amber-measure-page) - 2 * var(--amber-gutter));
+  padding-inline: 0;
   margin-inline: auto;
-}
-
-.amber-page--wide > .amber-header::after,
-.amber-page--wide > .amber-footer::before {
-  inset-inline: 0;
-}
-
-@media (min-width: 52.5rem) {
-  .amber-page--wide > .amber-header::after,
-  .amber-page--wide > .amber-footer::before {
-    inset-inline: -50vw;
-  }
 }
 
 .amber-permanent-note {
