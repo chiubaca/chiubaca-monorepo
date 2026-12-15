@@ -1,0 +1,711 @@
+.amber-live-readers {
+  position: fixed;
+  inset-inline-end: var(--amber-gutter);
+  inset-block-end: calc(var(--amber-space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  font-family: var(--amber-font-interface);
+  color: var(--amber-color-text);
+}
+
+/* Curated ink/chalk tones: tone 0 is your own voice, 1..7 are distinct tones for other readers. */
+.amber-live-readers [data-tone="0"] {
+  --cloud-ink: var(--amber-color-accent);
+}
+
+.amber-live-readers [data-tone="1"] {
+  --cloud-ink: light-dark(#2a6b58, #8fd6be);
+}
+
+.amber-live-readers [data-tone="2"] {
+  --cloud-ink: light-dark(#35568a, #9ec2f5);
+}
+
+.amber-live-readers [data-tone="3"] {
+  --cloud-ink: light-dark(#a14632, #f2a28d);
+}
+
+.amber-live-readers [data-tone="4"] {
+  --cloud-ink: light-dark(#74457a, #dba8e0);
+}
+
+.amber-live-readers [data-tone="5"] {
+  --cloud-ink: light-dark(#246878, #87d0de);
+}
+
+.amber-live-readers [data-tone="6"] {
+  --cloud-ink: light-dark(#943e58, #f0a1b8);
+}
+
+.amber-live-readers [data-tone="7"] {
+  --cloud-ink: light-dark(#546828, #c2d68a);
+}
+
+/* Open-air sky above the presence trigger/composer: no box, no borders, no pointer interception. */
+.amber-live-readers-sky {
+  position: relative;
+  inline-size: min(23rem, calc(100vw - 2 * var(--amber-gutter)));
+  block-size: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.amber-live-readers-cloud {
+  --cloud-ink: var(--amber-color-accent);
+  --cloud-duration: 9000ms;
+  --cloud-rise: -14rem;
+  --cloud-sway-1: -0.9rem;
+  --cloud-sway-2: -1.4rem;
+  --cloud-drift-end: -1.8rem;
+  --cloud-offset-x: -0.6rem;
+  --cloud-rotate-1: -1deg;
+  --cloud-rotate-2: 1.2deg;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  max-inline-size: min(19.5rem, calc(100vw - 2 * var(--amber-gutter)));
+  margin: 0;
+  padding: 0.25rem 0.4rem;
+  background: transparent;
+  color: var(--cloud-ink);
+  text-align: end;
+  text-shadow:
+    0 0 6px var(--amber-color-page),
+    0 0 14px var(--amber-color-page);
+  isolation: isolate;
+  overflow-wrap: anywhere;
+  transform-origin: center bottom;
+  will-change: transform, opacity, filter;
+  animation: amber-cloud-float var(--cloud-duration) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.amber-live-readers-cloud::before {
+  content: "";
+  position: absolute;
+  inset: -1.35rem -2.1rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    color-mix(in oklab, var(--amber-color-page) 94%, transparent) 0%,
+    color-mix(in oklab, var(--amber-color-page) 80%, transparent) 38%,
+    color-mix(in oklab, var(--amber-color-page) 40%, transparent) 60%,
+    transparent 76%
+  );
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+  mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    #000 24%,
+    rgb(0 0 0 / 0.55) 50%,
+    transparent 76%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    #000 24%,
+    rgb(0 0 0 / 0.55) 50%,
+    transparent 76%
+  );
+}
+
+.amber-live-readers-cloud[data-own="false"] {
+  align-items: flex-start;
+  text-align: start;
+}
+
+.amber-live-readers-cloud-text {
+  display: block;
+  font-family: var(--amber-font-hand);
+  font-size: 1.45rem;
+  line-height: 1.18;
+  white-space: pre-wrap;
+}
+
+.amber-live-readers-cloud-author {
+  display: block;
+  font-family: var(--amber-font-interface);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  opacity: 0.76;
+}
+
+@keyframes amber-cloud-float {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate3d(0, 1.35rem, 0) rotate(0deg) scale(0.9);
+  }
+
+  11% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(calc(var(--cloud-offset-x) * 0.45), calc(var(--cloud-rise) * 0.14), 0)
+      rotate(calc(var(--cloud-rotate-1) * 0.4)) scale(1);
+  }
+
+  38% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(
+        calc(var(--cloud-offset-x) + var(--cloud-sway-1)),
+        calc(var(--cloud-rise) * 0.42),
+        0
+      )
+      rotate(var(--cloud-rotate-1)) scale(1.01);
+  }
+
+  68% {
+    opacity: 0.96;
+    filter: blur(0);
+    transform: translate3d(
+        calc(var(--cloud-offset-x) + var(--cloud-sway-2)),
+        calc(var(--cloud-rise) * 0.72),
+        0
+      )
+      rotate(var(--cloud-rotate-2)) scale(1.025);
+  }
+
+  86% {
+    opacity: 0.45;
+    filter: blur(3px);
+    transform: translate3d(
+        calc(var(--cloud-offset-x) + var(--cloud-drift-end) * 0.85),
+        calc(var(--cloud-rise) * 0.89),
+        0
+      )
+      rotate(calc(var(--cloud-rotate-2) * 1.15)) scale(1.05);
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(11px);
+    transform: translate3d(
+        calc(var(--cloud-offset-x) + var(--cloud-drift-end)),
+        var(--cloud-rise),
+        0
+      )
+      rotate(calc(var(--cloud-rotate-2) * 1.3)) scale(1.09);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amber-live-readers-cloud {
+    animation-name: amber-cloud-fade;
+    transform: translate3d(var(--cloud-offset-x), -2.5rem, 0);
+  }
+
+  @keyframes amber-cloud-fade {
+    0% {
+      opacity: 0;
+    }
+
+    10%,
+    80% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Hand-drawn breathing reader presence dots */
+.amber-live-readers-dots {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.amber-live-readers-dot {
+  --cloud-ink: var(--amber-color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  color: var(--cloud-ink);
+}
+
+.amber-live-readers-dot svg {
+  display: block;
+  overflow: visible;
+}
+
+.amber-live-readers-dot-halo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+
+.amber-live-readers-dot-dab {
+  fill: color-mix(in oklab, currentColor 76%, transparent);
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-live-readers-dot-scribble {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.95;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.amber-live-readers-dot + .amber-live-readers-dot {
+  margin-inline-start: -0.22rem;
+}
+
+.amber-live-readers[data-status="reconnecting"] .amber-live-readers-dot {
+  color: var(--amber-color-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .amber-live-readers-dot {
+    animation: amber-live-readers-breathe 3.2s ease-in-out infinite;
+  }
+
+  .amber-live-readers-dot:nth-child(2) {
+    animation-delay: 0.6s;
+  }
+
+  .amber-live-readers-dot:nth-child(3) {
+    animation-delay: 1.2s;
+  }
+}
+
+@keyframes amber-live-readers-breathe {
+  0%,
+  100% {
+    opacity: 0.96;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.48;
+    transform: scale(0.84);
+  }
+}
+
+/* Persistent hand-drawn shell that smoothly morphs between trigger and inline composer */
+.amber-live-readers-shell {
+  position: relative;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-2);
+  max-inline-size: min(22.5rem, calc(100vw - 2 * var(--amber-gutter)));
+  min-block-size: 2.55rem;
+  padding: 0.2rem var(--amber-space-3);
+  border: 0;
+  border-radius: 1.15rem 1.35rem 1.05rem 1.25rem / 0.95rem 1.15rem 1rem 1.1rem;
+  background: color-mix(in oklab, var(--amber-color-surface) 85%, transparent);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  box-shadow: 0 0.22rem 1rem rgb(0 0 0 / 0.06);
+  transition:
+    padding 380ms var(--amber-ease-out),
+    background 260ms var(--amber-ease),
+    box-shadow 320ms var(--amber-ease-out);
+}
+
+.amber-live-readers[data-open="false"] .amber-live-readers-dots {
+  cursor: pointer;
+}
+
+.amber-live-readers[data-open="false"] .amber-live-readers-shell:hover,
+.amber-live-readers[data-open="false"] .amber-live-readers-shell:focus-within {
+  background: color-mix(in oklab, var(--amber-color-surface) 95%, transparent);
+  box-shadow: 0 0.3rem 1.15rem rgb(0 0 0 / 0.08);
+}
+
+.amber-live-readers[data-open="true"] .amber-live-readers-shell {
+  padding: 0.25rem 0.4rem 0.25rem var(--amber-space-3);
+  background: color-mix(in oklab, var(--amber-color-surface) 92%, transparent);
+  box-shadow: 0 0.4rem 1.45rem rgb(0 0 0 / 0.1);
+}
+
+/* Hand-drawn double-pass pen frame + highlighter wash */
+.amber-live-readers-sketch {
+  position: absolute;
+  inset: -0.2rem -0.25rem;
+  inline-size: calc(100% + 0.5rem);
+  block-size: calc(100% + 0.4rem);
+  pointer-events: none;
+  overflow: visible;
+  color: color-mix(in oklab, var(--amber-color-control-border) 78%, var(--amber-color-border));
+  transition: color 260ms var(--amber-ease);
+}
+
+.amber-live-readers-highlight {
+  fill: none;
+  stroke: var(--amber-color-selection);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--amber-duration-scribble) var(--amber-ease-out),
+    opacity var(--amber-duration) var(--amber-ease);
+}
+
+.amber-live-readers-highlight-wash {
+  stroke-width: 18;
+}
+
+.amber-live-readers-highlight-underline {
+  stroke-width: 6;
+}
+
+.amber-live-readers-sketch-primary,
+.amber-live-readers-sketch-secondary {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke-width 220ms var(--amber-ease),
+    opacity 220ms var(--amber-ease);
+}
+
+.amber-live-readers-sketch-primary {
+  stroke-width: 1.45;
+}
+
+.amber-live-readers-sketch-secondary {
+  stroke-width: 1;
+  opacity: 0.52;
+}
+
+.amber-live-readers[data-open="false"] .amber-live-readers-shell:hover .amber-live-readers-sketch {
+  color: var(--amber-color-text-muted);
+}
+
+.amber-live-readers[data-open="false"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-sketch {
+  color: var(--amber-color-focus);
+}
+
+.amber-live-readers[data-open="false"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-sketch-primary {
+  stroke-width: 2;
+}
+
+.amber-live-readers[data-open="true"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-sketch {
+  color: var(--amber-color-accent);
+}
+
+.amber-live-readers[data-open="true"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-sketch-primary {
+  stroke-width: 1.8;
+}
+
+.amber-live-readers[data-open="true"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-sketch-secondary {
+  opacity: 0.72;
+}
+
+.amber-live-readers[data-open="true"]
+  .amber-live-readers-shell:focus-within
+  .amber-live-readers-highlight-underline {
+  stroke-dashoffset: 0;
+  opacity: 0.55;
+}
+
+/* Two-track grid morph: smoothly expands composer and collapses trigger in sync (both directions) */
+.amber-live-readers-morph {
+  display: grid;
+  grid-template-columns: 1fr 0fr;
+  align-items: center;
+  min-inline-size: 0;
+  transition: grid-template-columns 420ms var(--amber-ease-out);
+}
+
+.amber-live-readers[data-open="true"] .amber-live-readers-morph {
+  grid-template-columns: 0fr 1fr;
+}
+
+.amber-live-readers-pane {
+  min-inline-size: 0;
+  overflow: hidden;
+  will-change: opacity, transform, filter;
+}
+
+.amber-live-readers-trigger-pane {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(0);
+  transition:
+    opacity 280ms var(--amber-ease-out) 160ms,
+    filter 280ms var(--amber-ease-out) 160ms,
+    transform 360ms var(--amber-ease-out) 120ms;
+}
+
+.amber-live-readers[data-open="true"] .amber-live-readers-trigger-pane {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateX(-0.35rem);
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--amber-ease),
+    filter 160ms var(--amber-ease),
+    transform 220ms var(--amber-ease);
+}
+
+.amber-live-readers-composer-pane {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateX(0.4rem);
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--amber-ease),
+    filter 160ms var(--amber-ease),
+    transform 220ms var(--amber-ease);
+}
+
+.amber-live-readers[data-open="true"] .amber-live-readers-composer-pane {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(0);
+  pointer-events: auto;
+  transition:
+    opacity 300ms var(--amber-ease-out) 160ms,
+    filter 300ms var(--amber-ease-out) 160ms,
+    transform 380ms var(--amber-ease-out) 120ms;
+}
+
+/* Collapsed presence whisper button */
+.amber-live-readers-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.1rem;
+  padding: 0 var(--amber-space-1) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-hand);
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  line-height: var(--amber-leading-hand);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-live-readers-shell:hover .amber-live-readers-trigger,
+.amber-live-readers-trigger:focus-visible {
+  color: var(--amber-color-text);
+  outline: none;
+}
+
+.amber-live-readers-label {
+  display: block;
+  max-inline-size: min(17.5rem, calc(100vw - 2 * var(--amber-gutter) - 3.5rem));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inline composer form (fixed inner width prevents squishing while morphing open/closed) */
+.amber-live-readers-composer {
+  display: flex;
+  align-items: center;
+  gap: var(--amber-space-1);
+  inline-size: min(18.5rem, calc(100vw - 2 * var(--amber-gutter) - 3.25rem));
+}
+
+.amber-live-readers-input {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 2.15rem;
+  padding: 0 var(--amber-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text);
+  font-family: var(--amber-font-hand);
+  font-size: 1.25rem;
+  line-height: var(--amber-leading-hand);
+}
+
+.amber-live-readers-input::placeholder {
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-hand);
+  font-size: 1.25rem;
+  line-height: var(--amber-leading-hand);
+  opacity: 0.85;
+}
+
+.amber-live-readers-input:focus {
+  outline: none;
+}
+
+/* Hand-sketched icon buttons with rough hachure hover/focus shading */
+.amber-live-readers-send,
+.amber-live-readers-dismiss {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color var(--amber-duration) var(--amber-ease),
+    transform var(--amber-duration-quick) var(--amber-ease-out);
+}
+
+.amber-live-readers-btn-svg {
+  display: block;
+  overflow: visible;
+}
+
+.amber-live-readers-btn-hachure {
+  fill: none;
+  stroke: var(--amber-color-selection);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--amber-duration-scribble) var(--amber-ease-out),
+    opacity var(--amber-duration) var(--amber-ease);
+}
+
+.amber-live-readers-btn-ring,
+.amber-live-readers-btn-ring-echo,
+.amber-live-readers-btn-glyph,
+.amber-live-readers-btn-glyph-echo {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-live-readers-btn-ring {
+  stroke-width: 1.45;
+}
+
+.amber-live-readers-btn-ring-echo {
+  stroke-width: 0.95;
+  opacity: 0.5;
+}
+
+.amber-live-readers-btn-glyph {
+  stroke-width: 1.65;
+}
+
+.amber-live-readers-btn-glyph-echo {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.amber-live-readers-send {
+  color: var(--amber-color-accent);
+}
+
+.amber-live-readers-send:hover:not(:disabled),
+.amber-live-readers-send:focus-visible:not(:disabled) {
+  color: var(--amber-color-accent-hover);
+}
+
+.amber-live-readers-send:focus-visible:not(:disabled) .amber-live-readers-btn-hachure {
+  stroke-dashoffset: 0;
+  opacity: 0.85;
+}
+
+.amber-live-readers-send:disabled {
+  color: var(--amber-color-text-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.amber-live-readers-dismiss {
+  color: var(--amber-color-text-muted);
+}
+
+.amber-live-readers-dismiss-ring {
+  opacity: 0;
+  transition: opacity var(--amber-duration) var(--amber-ease);
+}
+
+.amber-live-readers-dismiss:hover,
+.amber-live-readers-dismiss:focus-visible {
+  color: var(--amber-color-text);
+}
+
+.amber-live-readers-dismiss:focus-visible .amber-live-readers-btn-hachure {
+  stroke-dashoffset: 0;
+  opacity: 0.7;
+}
+
+.amber-live-readers-dismiss:hover .amber-live-readers-dismiss-ring,
+.amber-live-readers-dismiss:focus-visible .amber-live-readers-dismiss-ring {
+  opacity: 0.75;
+}
+
+.amber-live-readers-send:focus-visible,
+.amber-live-readers-dismiss:focus-visible {
+  outline: none;
+}
+
+.amber-live-readers-send:focus-visible .amber-live-readers-btn-ring,
+.amber-live-readers-dismiss:focus-visible .amber-live-readers-dismiss-ring {
+  stroke: var(--amber-color-focus);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amber-live-readers-shell,
+  .amber-live-readers-morph,
+  .amber-live-readers-trigger-pane,
+  .amber-live-readers-composer-pane,
+  .amber-live-readers-highlight,
+  .amber-live-readers-btn-hachure {
+    transition-duration: 120ms;
+    transition-delay: 0ms;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .amber-live-readers {
+    inset-inline-end: var(--amber-space-3);
+    inset-block-end: calc(var(--amber-space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .amber-live-readers-shell {
+    max-inline-size: calc(100vw - 2 * var(--amber-space-3));
+  }
+
+  .amber-live-readers-composer {
+    inline-size: calc(100vw - 2 * var(--amber-space-3) - 3.25rem);
+  }
+
+  .amber-live-readers-sky {
+    inline-size: calc(100vw - 2 * var(--amber-space-3));
+  }
+}

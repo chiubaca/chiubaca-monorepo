@@ -27,7 +27,7 @@ const updated = last_updated.toISOString();
     <meta name="author" content="Alex Chiu" />
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
   </Fragment>
-  <PermanentNotePage title={title} description={description} tags={tags} published={published} updated={updated} readingMinutes={readingTimeMinutes(entry.body ?? "")} draft={status === "draft"}>
+  <PermanentNotePage title={title} description={description} tags={tags} published={published} updated={updated} readingMinutes={readingTimeMinutes(entry.body ?? "")} draft={status === "draft"} slug={entry.id}>
     <Content />
   </PermanentNotePage>
 </JournalLayout>

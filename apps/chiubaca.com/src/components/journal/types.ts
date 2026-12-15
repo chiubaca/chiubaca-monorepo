@@ -43,6 +43,8 @@ export interface PermanentNotePageProps {
   updated?: string;
   readingMinutes: number;
   draft?: boolean;
+  /** Blog slug used as the live-readers Durable Object room name. */
+  slug?: string;
 }
 
 export interface FleetingNoteSummary {

@@ -1,0 +1,12 @@
+---
+import LiveReaders from "./LiveReaders";
+
+interface Props {
+  slug?: string;
+  endpoint?: string;
+}
+
+const { slug, endpoint = import.meta.env.PUBLIC_LIVE_VIEWERS_URL } = Astro.props;
+---
+
+{slug && <LiveReaders client:idle slug={slug} endpoint={endpoint} />}

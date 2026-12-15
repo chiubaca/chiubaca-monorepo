@@ -3,10 +3,11 @@ import DoodleArrow from "./DoodleArrow.astro";
 import JournalArt from "./JournalArt.astro";
 import JournalShell from "./JournalShell.astro";
 import NoteTags from "./NoteTags.astro";
+import LiveReaders from "../live-viewers/LiveReaders.astro";
 import type { PermanentNotePageProps } from "./types";
 
 type Props = PermanentNotePageProps;
-const { title, description, tags, published, updated, readingMinutes, draft = false } = Astro.props;
+const { title, description, tags, published, updated, readingMinutes, draft = false, slug } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const publishedDate = new Date(published);
 const updatedDate = new Date(updated ?? published);
@@ -53,4 +54,5 @@ const breadcrumbs = [
       </footer>
     </div>
   </article>
+  {slug && <LiveReaders slug={slug} />}
 </JournalShell>

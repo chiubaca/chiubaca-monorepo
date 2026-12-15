@@ -18,6 +18,7 @@ Open <http://localhost:6006>. The sidebar contains:
 - **Rhythm** — spacing, reading measures, gutters, and interaction sizes.
 - **Motion** — the playful layer: pen scribbles that draw in (wordmark signature, single-underline hover on nav and footer links; the header is identical on every route), the scrapbook marker on link titles, pre-highlighted tags that sparkle on hover, doodled arrows, presses, and the sunset colour-mode wipe.
 - **Components** — real Astro `PostSummary`, slotted `WritingSection`, and interactive `AppearanceSelect` examples.
+- **Presence** — the sticky live-reader pill and chat panel states (`Another reader`, `Chat open`, `Several readers`, `Reconnecting`), rendered from the same `PresenceWidget` the Astro island uses, with static Storybook interactions for opening chat, sending a demo message, and closing with Escape.
 - **Journal** — the actual `AmberJournal.astro` composition with representative content, not copied HTML.
 - **Permanent note** — the shared article template: a full-bleed, full-viewport hero with left-aligned, vertically centred title/blurb among rough.js stars, random scribbles and abstract squiggles, tags and reading time, and the scrapbook reading styles. Includes long-title, no-blurb/no-tags, and draft states.
 - **Fleeting notes / Fleeting note** — the real continuous archive and individual-note compositions, including empty/untitled states and a rich reading specimen.

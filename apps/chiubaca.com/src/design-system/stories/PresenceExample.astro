@@ -1,0 +1,188 @@
+---
+import PresenceWidget from "../../components/live-viewers/PresenceWidget";
+import type {
+  ChatMessage,
+  ConnectionStatus,
+  Reader,
+} from "../../components/live-viewers/types";
+
+interface Props {
+  slug?: string;
+  status?: ConnectionStatus;
+  readers?: Reader[];
+  ownId?: string | null;
+  messages?: ChatMessage[];
+  composerOpen?: boolean;
+  draft?: string;
+  showArticleBody?: boolean;
+}
+
+const {
+  slug = "skill-stacking",
+  status = "open",
+  readers = [],
+  ownId = null,
+  messages = [],
+  composerOpen = false,
+  draft = "",
+  showArticleBody = false,
+} = Astro.props;
+
+const storyMeta = JSON.stringify({ slug, ownId, readers });
+---
+
+<div
+  class:list={["amber-presence-story", showArticleBody && "amber-presence-story-article"]}
+  data-presence-story="true"
+  data-story-meta={storyMeta}
+>
+  <p class="amber-eyebrow">Live readers</p>
+  <h2 class="amber-type-section">Reading together, in passing</h2>
+  <p class="amber-presence-story-copy">
+    When another reader is on the same post, a quiet presence whisper appears in the bottom corner.
+    Click it to open a single floating text input. Any note you or another reader sends drifts
+    upward into the open air like a cloud in their own colour, lingers long enough to read, and
+    dissolves.
+  </p>
+  <div class="amber-presence-story-actions">
+    <button type="button" class="amber-presence-story-demo" data-demo-other-note="true">
+      Simulate another reader speaking
+    </button>
+  </div>
+
+  {
+    showArticleBody && (
+      <article class="amber-article-reading amber-presence-story-body">
+        <p>
+          Most of the things I have learned over the years never felt immediately useful at the
+          time. You pick up a bit of CSS animation on a weekend, read half a book on typography on
+          a train, tinker with Cloudflare Durable Objects because a side project needed rooms, and
+          then forget about all of it for six months.
+        </p>
+        <p>
+          Then one evening you sit down to build something small and weirdly specific—like a quiet
+          presence whisper in the corner of a blog—and all those loose threads suddenly knot
+          together. You are not trying to build a chat app or a notification feed; you just want
+          the page to feel like a shared reading room where someone across the table occasionally
+          looks up and says a sentence before going back to their chapter.
+        </p>
+        <h3>Letting words drift instead of piling up</h3>
+        <p>
+          Traditional comment threads and live chat boxes carry weight. The moment a box keeps
+          history, people start editing themselves, wondering if a casual remark deserves to sit
+          there forever. When a note floats out of the margin in handwriting and dissolves after a
+          few seconds, the stakes drop to zero. It feels closer to passing a folded scrap of paper
+          or whispering in a library.
+        </p>
+        <blockquote>
+          <p>
+            The trickiest part of floating bare text directly over a blog post is contrast: it has
+            to read effortlessly over dense ink, links, and headings without wrapping itself back
+            into a heavy speech bubble.
+          </p>
+        </blockquote>
+        <p>
+          Under the hood, each post slug gets its own hibernatable WebSocket room on{" "}
+          <code>live-viewers.chiubaca.com</code>. Nothing is written to a database, no history is
+          replayed, and the moment everyone closes their tab the room goes quietly back to sleep.
+          Type a few notes or trigger another reader above and watch how each colour holds up
+          against this text in both Notebook (light) and Chalkboard (dark) modes.
+        </p>
+      </article>
+    )
+  }
+
+  <PresenceWidget
+    slug={slug}
+    status={status}
+    readers={readers}
+    ownId={ownId}
+    messages={messages}
+    composerOpen={composerOpen}
+    draft={draft}
+  />
+</div>
+
+<style>
+  .amber-presence-story {
+    max-inline-size: var(--amber-measure-reading);
+    min-block-size: 24rem;
+  }
+
+  .amber-presence-story-article {
+    max-inline-size: min(56rem, 100%);
+    padding-block-end: 6rem;
+  }
+
+  .amber-presence-story-copy {
+    color: var(--amber-color-text-muted);
+    font-size: var(--amber-font-size-body);
+    line-height: var(--amber-leading-body);
+  }
+
+  .amber-presence-story-actions {
+    margin-block-start: var(--amber-space-4);
+  }
+
+  .amber-presence-story-body {
+    margin-block-start: var(--amber-space-6);
+    padding-block-start: var(--amber-space-5);
+    border-block-start: var(--amber-border-width) solid var(--amber-color-border);
+    font-family: var(--amber-font-editorial);
+    font-variation-settings: var(--amber-editorial-reading-settings);
+    font-size: var(--amber-font-size-reading);
+    line-height: var(--amber-leading-reading);
+    color: var(--amber-color-text);
+  }
+
+  .amber-presence-story-body p {
+    margin-block: 0 var(--amber-space-4);
+  }
+
+  .amber-presence-story-body h3 {
+    margin-block: var(--amber-space-6) var(--amber-space-3);
+    font-size: var(--amber-font-size-title);
+    line-height: var(--amber-leading-title);
+  }
+
+  .amber-presence-story-body blockquote {
+    margin-block: var(--amber-space-5);
+    margin-inline: 0;
+    padding-inline-start: var(--amber-space-4);
+    border-inline-start: 2px solid var(--amber-color-border);
+    color: var(--amber-color-text-muted);
+    font-style: italic;
+  }
+
+  .amber-presence-story-body code {
+    font-family: var(--amber-font-code);
+    font-size: 0.85em;
+  }
+
+  .amber-presence-story-demo {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--amber-tap-target);
+    padding: 0 var(--amber-space-4);
+    border: var(--amber-border-width) solid var(--amber-color-border);
+    border-radius: 999px;
+    background: var(--amber-color-surface);
+    color: var(--amber-color-text);
+    font: inherit;
+    font-size: var(--amber-font-size-caption);
+    cursor: pointer;
+    transition:
+      border-color var(--amber-duration) var(--amber-ease),
+      background var(--amber-duration) var(--amber-ease);
+  }
+
+  .amber-presence-story-demo:hover {
+    border-color: var(--amber-color-control-border);
+    background: var(--amber-color-surface-muted);
+  }
+
+  .amber-presence-story-demo:focus-visible {
+    outline: var(--amber-focus-width) solid var(--amber-color-focus);
+    outline-offset: var(--amber-focus-offset);
+  }
+</style>

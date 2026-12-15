@@ -8,7 +8,8 @@ This monorepo for all my \*.chiubaca.com sites.
 
 - What it is: The public website for chiubaca.com built with Astro and deployed to Cloudflare.
 - Notable config:
-  - `astro.config.ts` uses Cloudflare adapter and custom remark plugins from `libs/remark-plugins` to rewrite Markdown links and images.
+  - `astro.config.ts` uses Cloudflare adapter, Preact (`@astrojs/preact`) for the live-readers Astro island, and custom remark plugins from `libs/remark-plugins` to rewrite Markdown links and images.
+  - Permanent-note pages mount `src/components/live-viewers/LiveReaders.tsx` with `client:idle`; it connects to `live-viewers.chiubaca.com` only once the reader scrolls into the article body, and renders messages as ephemeral mist that drifts away after a few seconds. For local development against `pnpm --filter live-viewers.chiubaca.com dev`, set `PUBLIC_LIVE_VIEWERS_URL=ws://localhost:1337`.
   - `wrangler.jsonc` serves the built `dist/` at the custom domain `chiubaca.com`.
 - Content sources:
   - `apps/chiubaca.com/fleeting-notes/` and `apps/chiubaca.com/permanent-notes/`
@@ -19,6 +20,18 @@ This monorepo for all my \*.chiubaca.com sites.
   - `preview` — Serves the built site with `astro preview`.
   - `deploy` — Deploys the built site via `wrangler deploy`.
   - `format` — Formats `./src` with Oxfmt.
+
+### apps/live-viewers.chiubaca.com
+
+- What it is: Infrastructure for the blog's live reader tracker and chat, built with Alchemy and Effect TS.
+  - `src/presence.ts` declares the `Presence` Durable Object (one instance per blog slug) using hibernatable WebSockets with no durable message storage.
+  - `src/worker.ts` serves `GET /ws/<slug>` (WebSocket presence + chat), `GET /presence/<slug>` (JSON snapshot), and `GET /health`.
+  - `alchemy.run.ts` deploys the Worker with the custom domain `live-viewers.chiubaca.com`.
+- Package scripts (in `apps/live-viewers.chiubaca.com/package.json`):
+  - `dev` — `alchemy dev` serves the Worker locally at `http://localhost:1337`.
+  - `plan` — Previews infrastructure changes.
+  - `deploy` — Deploys the Worker and Durable Object to Cloudflare.
+  - `check` — Type-checks the Alchemy stack and Worker.
 
 ### apps/notes.chiubaca.com
 

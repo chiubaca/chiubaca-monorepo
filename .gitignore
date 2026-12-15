@@ -32,3 +32,6 @@ apps/chiubaca.com/src/data/photos.ts
 
 # Cloudflare build output and generated types
 .cloudflare/
+
+# Alchemy local state/cache
+.alchemy/

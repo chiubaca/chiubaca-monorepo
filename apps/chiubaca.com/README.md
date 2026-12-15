@@ -11,6 +11,17 @@ Welcome to the chiubaca.com app! This is a web application built using Astro.js,
   - **pages/**: Contains the main entry points for the application.
   - **env.d.ts**: TypeScript declarations for environment variables.
 
+## Live readers
+
+Permanent notes include a `client:idle` Preact Astro island (`src/components/live-viewers/LiveReaders.tsx`) that connects over WebSocket to the `live-viewers.chiubaca.com` Worker + Durable Object in `apps/live-viewers.chiubaca.com`. It tracks readers only after they scroll into the article body, shows a sticky indicator when another reader is present, and offers a fleeting live chat where typed messages float outward like mist and disappear.
+
+To develop against the local Worker:
+
+```sh
+pnpm --filter live-viewers.chiubaca.com dev
+PUBLIC_LIVE_VIEWERS_URL=ws://localhost:1337 pnpm --filter chiubaca.com dev
+```
+
 ## Getting Started
 
 To get started with the chiubaca.com app, follow these steps:

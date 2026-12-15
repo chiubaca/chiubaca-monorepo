@@ -18,6 +18,7 @@
     "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdown-satteri": "catalog:",
+    "@astrojs/preact": "^6.1.7",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/ts-plugin": "^1.11.1",
     "@fontsource/bebas-neue": "catalog:",
@@ -30,6 +31,7 @@
     "astro": "catalog:",
     "github-slugger": "catalog:",
     "mdast-util-from-markdown": "^2.1.0",
+    "preact": "^11.3.0",
     "rough-notation": "^0.5.1",
     "roughjs": "^4.6.6",
     "satteri": "catalog:",
@@ -37,6 +39,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.19",
     "@cloudflare/puppeteer": "^2.0.1",
     "@storybook-astro/framework": "2.0.0",
     "@storybook/addon-a11y": "11.0.5",
