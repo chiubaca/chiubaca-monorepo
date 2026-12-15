@@ -55,7 +55,12 @@ const latestNoteDate = latestFleetingNoteEntry
     title="Alex Chiu"
     description="Notes on software, learning, and everyday life by Alex Chiu."
   >
-    <JournalShell active="home" homeHref="/" writingHref="/blogs/">
+    <JournalShell
+      active="home"
+      homeHref="/"
+      writingHref="/blogs/"
+      breadcrumbs={[{ label: "Home" }]}
+    >
       <h1 class="amber-visually-hidden">Alex Chiu’s journal</h1>
       <p class="amber-bio" id="about">
         I’m Alex, a software engineer and dad in London. Notes on software, learning, and everyday
