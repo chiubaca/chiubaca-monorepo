@@ -202,12 +202,16 @@ a:is(:hover, :focus-visible) .amber-nudge[data-direction="north-east"] {
 }
 
 /*
- * The old and new header snapshots are the same picture, so swapping them
- * without a cross-fade keeps the header fully opaque at every instant. A fade
- * between two identical semi-transparent snapshots lets the page bleed through
- * the text mid-transition, which reads as a blink.
+ * The header is the destination header for the whole page turn: show its
+ * snapshot immediately and drop the outgoing one. Leaving both stacked lets
+ * the old snapshot show through the transparent parts of the new one, so any
+ * hover or focus difference (the wordmark swash, a link colour) ghosts into a
+ * small pop when the transition ends.
  */
-::view-transition-old(amber-header),
+::view-transition-old(amber-header) {
+  display: none;
+}
+
 ::view-transition-new(amber-header) {
   animation: none;
 }

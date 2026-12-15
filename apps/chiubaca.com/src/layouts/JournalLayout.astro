@@ -1,5 +1,7 @@
 ---
 import AppearanceHead from "../components/journal/AppearanceHead.astro";
+import bricolageGrotesqueNormal from "../design-system/fonts/bricolage-grotesque-normal.woff2?url";
+import frauncesNormal from "../design-system/fonts/fraunces-normal.woff2?url";
 import "../design-system/index.css";
 
 interface Props {
@@ -20,6 +22,8 @@ const image = `https://og.chiubaca.com/?title=${encodeURIComponent(title)}&descr
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href={frauncesNormal} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bricolageGrotesqueNormal} as="font" type="font/woff2" crossorigin />
     <AppearanceHead />
     <title>{title} · chiubaca</title>
     <meta name="description" content={description} />
