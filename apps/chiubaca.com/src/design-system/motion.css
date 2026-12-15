@@ -201,10 +201,15 @@ a:is(:hover, :focus-visible) .amber-nudge[data-direction="north-east"] {
   view-transition-name: amber-header;
 }
 
+/*
+ * The old and new header snapshots are the same picture, so swapping them
+ * without a cross-fade keeps the header fully opaque at every instant. A fade
+ * between two identical semi-transparent snapshots lets the page bleed through
+ * the text mid-transition, which reads as a blink.
+ */
 ::view-transition-old(amber-header),
 ::view-transition-new(amber-header) {
-  animation-duration: 180ms;
-  animation-timing-function: var(--amber-ease-out);
+  animation: none;
 }
 
 ::view-transition-old(root) {
