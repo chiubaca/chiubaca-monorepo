@@ -374,14 +374,6 @@
   --amber-badge-turn: 1.4deg;
 }
 
-.amber-colophon-updated {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--amber-space-3);
-  margin-block-start: var(--amber-space-2);
-}
-
 /*
  * Callouts & featured asides: a slightly tilted taped index card in light mode,
  * and a rough hand-drawn chalk box with a corner chalk star on the blackboard.

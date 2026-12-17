@@ -82,6 +82,30 @@
   border-inline-start: var(--amber-border-width) solid var(--amber-color-control-border);
 }
 
+.amber-article-meta--updated {
+  margin-block-end: var(--amber-space-4);
+}
+
+.amber-article-date {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.amber-article-updated {
+  position: absolute;
+  inset-block-start: calc(100% + 0.08rem);
+  inset-inline-start: var(--amber-space-4);
+  white-space: nowrap;
+  font-family: var(--amber-font-hand);
+  font-size: 1.05rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--amber-color-accent) 65%, var(--amber-color-text-muted));
+  opacity: 0.85;
+  rotate: -1deg;
+  pointer-events: none;
+}
+
 .amber-article-art {
   position: absolute;
   inset: 0;
@@ -422,6 +446,16 @@
   .amber-article-meta > * + * {
     padding-inline-start: 0;
     border-inline-start: 0;
+  }
+
+  .amber-article-meta--updated {
+    margin-block-end: 0;
+  }
+
+  .amber-article-updated {
+    position: static;
+    margin-inline-start: var(--amber-space-2);
+    rotate: 0deg;
   }
 
   .amber-article-art {

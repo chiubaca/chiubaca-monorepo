@@ -10,6 +10,7 @@ import type { PermanentNotePageProps } from "./types";
 type Props = PermanentNotePageProps;
 const { title, description, tags, published, updated, readingMinutes, draft = false, slug } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const shortDateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const publishedDate = new Date(published);
 const updatedDate = new Date(updated ?? published);
 const changed = updatedDate.getTime() !== publishedDate.getTime();
@@ -32,12 +33,18 @@ const breadcrumbs = [
           )}
           <h1 id="permanent-note-title">{title}</h1>
           {description && <p class="amber-article-blurb">{description}</p>}
-          <div class="amber-article-meta">
+          <div class:list={["amber-article-meta", changed && "amber-article-meta--updated"]}>
             <span>Alex Chiu</span>
-            <time datetime={publishedDate.toISOString()}>{dateFormat.format(publishedDate)}</time>
+            <span class="amber-article-date">
+              <time datetime={publishedDate.toISOString()}>{dateFormat.format(publishedDate)}</time>
+              {changed && (
+                <span class="amber-article-updated">
+                  updated <time datetime={updatedDate.toISOString()}>{shortDateFormat.format(updatedDate)}</time>
+                </span>
+              )}
+            </span>
             <span>{readingMinutes} min read</span>
           </div>
-          {changed && <p class="amber-colophon-updated"><span class="amber-badge amber-badge--meta">Last updated</span> <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></p>}
           <NoteTags tags={tags} />
         </div>
       </div>
@@ -51,7 +58,7 @@ const breadcrumbs = [
           <p class="amber-eyebrow">Thanks for reading</p>
           {slug ? <NoteLikeButton slug={slug} /> : <NoteLikeButton preview count={12} />}
         </div>
-        <a href="/blogs/"><DoodleArrow direction="west" /> All writing</a>
+        <a href="/blogs/">All writing <DoodleArrow direction="east" /></a>
       </footer>
     </div>
   </article>
