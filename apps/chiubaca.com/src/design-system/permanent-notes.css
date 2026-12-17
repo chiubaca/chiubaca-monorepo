@@ -181,6 +181,235 @@
   text-decoration: none;
 }
 
+.amber-note-like {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-2);
+  min-block-size: var(--amber-tap-target);
+  padding: 0.25rem var(--amber-space-4);
+  border: 0;
+  border-radius: 1.15rem 1.35rem 1.05rem 1.25rem / 0.95rem 1.15rem 1rem 1.1rem;
+  background: color-mix(in oklab, var(--amber-color-surface) 88%, transparent);
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  font-weight: var(--amber-weight-medium);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  transition:
+    background-color var(--amber-duration) var(--amber-ease),
+    color var(--amber-duration) var(--amber-ease),
+    transform var(--amber-duration-quick) var(--amber-ease-spring);
+}
+
+.amber-note-like:hover:not(:disabled) {
+  background: var(--amber-color-surface);
+  color: var(--amber-color-text);
+}
+
+.amber-note-like:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.amber-note-like:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.amber-note-like:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: var(--amber-focus-offset);
+}
+
+.amber-note-like:disabled {
+  cursor: progress;
+}
+
+.amber-note-like.is-liked {
+  color: var(--amber-color-accent);
+}
+
+/* Hand-drawn double-pass pen frame */
+.amber-note-like-frame {
+  position: absolute;
+  inset: -0.18rem -0.22rem;
+  z-index: -1;
+  inline-size: calc(100% + 0.44rem);
+  block-size: calc(100% + 0.36rem);
+  pointer-events: none;
+  overflow: visible;
+  color: color-mix(in oklab, var(--amber-color-control-border) 78%, var(--amber-color-border));
+  transition: color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-note-like:hover:not(:disabled) .amber-note-like-frame,
+.amber-note-like.is-liked .amber-note-like-frame {
+  color: var(--amber-color-accent);
+}
+
+.amber-note-like-frame-primary,
+.amber-note-like-frame-secondary {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-note-like-frame-primary {
+  stroke-width: 1.45;
+  opacity: 0.88;
+}
+
+.amber-note-like-frame-secondary {
+  stroke-width: 1.05;
+  opacity: 0.45;
+}
+
+/* Sketchy double-pass heart with diagonal pen hachure fill */
+.amber-note-like-heart {
+  flex: none;
+  overflow: visible;
+}
+
+.amber-note-like-dab {
+  fill: color-mix(in oklab, var(--amber-color-accent) 26%, transparent);
+  opacity: 0;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition:
+    opacity var(--amber-duration) var(--amber-ease),
+    transform var(--amber-duration-scribble) var(--amber-ease-spring);
+}
+
+.amber-note-like-hachure {
+  fill: none;
+  stroke: var(--amber-color-accent);
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.88;
+  transition: stroke-dashoffset var(--amber-duration-draw) var(--amber-ease-out);
+}
+
+.amber-note-like-outline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-note-like-outline-echo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+.amber-note-like-sparks {
+  fill: none;
+  stroke: var(--amber-color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.amber-note-like.is-liked .amber-note-like-dab {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.amber-note-like.is-liked .amber-note-like-hachure {
+  stroke-dashoffset: 0;
+}
+
+.amber-note-like.is-pulsing .amber-note-like-heart {
+  animation: amber-like-pop 400ms var(--amber-ease-spring);
+}
+
+.amber-note-like.is-pulsing .amber-note-like-sparks {
+  animation: amber-like-sparks 420ms var(--amber-ease-out);
+}
+
+.amber-note-like-label {
+  font-family: var(--amber-font-hand);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  transform: translateY(-0.04em);
+}
+
+.amber-note-like-divider {
+  flex: none;
+  overflow: visible;
+  color: color-mix(in oklab, currentColor 42%, transparent);
+}
+
+.amber-note-like-divider path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+
+.amber-note-like-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--amber-weight-semibold);
+  min-inline-size: 1ch;
+  text-align: center;
+}
+
+@keyframes amber-like-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  38% {
+    transform: scale(1.26) rotate(-8deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes amber-like-sparks {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  30% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amber-note-like,
+  .amber-note-like-dab,
+  .amber-note-like-hachure {
+    transition: none;
+  }
+
+  .amber-note-like.is-pulsing .amber-note-like-heart,
+  .amber-note-like.is-pulsing .amber-note-like-sparks {
+    animation: none;
+  }
+}
+
 @media (max-width: 37.5rem) {
   .amber-article-hero h1 {
     max-inline-size: 18ch;

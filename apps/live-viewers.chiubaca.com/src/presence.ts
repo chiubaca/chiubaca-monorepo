@@ -63,6 +63,7 @@ type ServerMessage =
     }
   | { readonly type: "presence"; readonly readers: ReadonlyArray<Reader> }
   | { readonly type: "chat"; readonly message: ChatMessage }
+  | { readonly type: "likes"; readonly count: number }
   | { readonly type: "pong" };
 
 type Session = {
@@ -337,6 +338,12 @@ export default class Presence extends Cloudflare.DurableObject<Presence>()(
           Effect.succeed({
             slug,
             readers: readers(),
+          }),
+
+        /** Relay a durable like-count update from NoteLikes to live readers. */
+        broadcastLikes: (count: number) =>
+          Effect.sync(() => {
+            broadcast({ type: "likes", count });
           }),
       };
     });

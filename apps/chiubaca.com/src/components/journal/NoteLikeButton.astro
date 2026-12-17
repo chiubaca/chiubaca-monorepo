@@ -1,0 +1,113 @@
+---
+interface Props {
+  slug?: string;
+  endpoint?: string;
+  /** Preview mode for Storybook: toggles locally without calling the worker. */
+  preview?: boolean;
+  count?: number | null;
+  liked?: boolean;
+  pending?: boolean;
+}
+
+const {
+  slug = "",
+  endpoint = import.meta.env.PUBLIC_LIVE_VIEWERS_URL ?? "",
+  preview = false,
+  count = null,
+  liked = false,
+  pending = false,
+} = Astro.props;
+
+const countLabel = count === null ? "–" : count.toLocaleString();
+const accessibleLabel = liked
+  ? `Unlike this note (${countLabel} ${count === 1 ? "like" : "likes"})`
+  : `Like this note (${countLabel} ${count === 1 ? "like" : "likes"})`;
+---
+
+{
+  (slug || preview) && (
+    <button
+      type="button"
+      class:list={["amber-note-like", liked && "is-liked"]}
+      aria-pressed={String(liked)}
+      aria-label={accessibleLabel}
+      disabled={pending}
+      data-slug={slug}
+      data-endpoint={endpoint}
+      data-preview={preview ? "true" : undefined}
+      data-count={count === null ? "" : String(count)}
+    >
+      <svg
+        class="amber-note-like-frame"
+        viewBox="0 0 180 46"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          class="amber-note-like-frame-primary"
+          vector-effect="non-scaling-stroke"
+          d="M 14 6.2 C 54 3.6, 118 5.4, 166 6.4 C 174.2 7.4, 176.4 15.8, 175.6 24.4 C 174.8 33.4, 171.8 39.2, 164.2 39.8 C 118 41.4, 62 39.2, 15.4 40.2 C 6.6 39.8, 4.4 31.8, 5.2 22.4 C 5.8 13.4, 7.8 7.6, 16.4 5.8"
+        />
+        <path
+          class="amber-note-like-frame-secondary"
+          vector-effect="non-scaling-stroke"
+          d="M 18 8.2 C 66 6.2, 126 7.2, 163 7.8 C 171.4 8.8, 173.4 16.8, 172.8 25.2 C 172 32.6, 169.2 37.6, 161.6 38.4 C 112 39.8, 58 40.4, 17.2 38.2 C 9.4 37.2, 7.6 30.2, 8 21.6 C 8.6 13.8, 10.8 9, 19.4 7.8"
+        />
+      </svg>
+
+      <svg
+        class="amber-note-like-heart"
+        viewBox="0 0 28 28"
+        width="22"
+        height="22"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          class="amber-note-like-sparks"
+          pathLength="1"
+          d="M 14 2.2 L 14.3 4.5 M 5.2 5.4 L 6.9 7.1 M 23.2 5.6 L 21.4 7.3 M 2.4 13.8 L 4.5 13.5 M 25.6 13.6 L 23.5 13.9"
+        />
+        <path
+          class="amber-note-like-dab"
+          d="M 14.1 22.4 C 10.6 19.4, 5.6 15.6, 5.1 10.9 C 4.7 7.6, 7.3 5.5, 10.1 5.8 C 11.9 6, 13.2 7.2, 14.1 8.8 C 14.9 7.1, 16.4 5.8, 18.4 5.8 C 21.1 5.8, 23.1 8.1, 22.6 11.2 C 21.9 15.8, 17.2 19.5, 14.1 22.4 Z"
+        />
+        <path
+          class="amber-note-like-hachure"
+          pathLength="1"
+          d="M 6.8 11.4 L 11.6 6.8 M 6.6 14.8 L 14.6 7.4 M 8.6 17.4 L 19.4 7.1 M 10.8 19.6 L 21.8 9.2 M 13.2 21.4 L 21.4 13.6"
+        />
+        <path
+          class="amber-note-like-outline"
+          d="M 14.1 22.6 C 10.4 19.6, 5.3 15.8, 4.9 10.8 C 4.5 7.4, 7.2 5.2, 10.1 5.6 C 12 5.8, 13.3 7.1, 14.1 8.7 C 14.9 7, 16.5 5.6, 18.5 5.6 C 21.4 5.6, 23.4 8, 22.9 11.2 C 22.2 16, 17.3 19.7, 13.8 22.8"
+        />
+        <path
+          class="amber-note-like-outline-echo"
+          d="M 13.7 21.8 C 10.5 19, 6.2 15.4, 5.8 11.2 C 5.5 8.2, 7.8 6.4, 10.2 6.6 C 11.8 6.8, 13 7.9, 13.9 9.4 C 14.8 7.8, 16.2 6.6, 18.1 6.6 C 20.6 6.6, 22.2 8.6, 21.8 11.4 C 21.2 15.5, 16.9 19, 14.2 21.9"
+        />
+      </svg>
+
+      <span class="amber-note-like-label">{liked ? "Liked" : "Like"}</span>
+
+      <svg
+        class="amber-note-like-divider"
+        viewBox="0 0 6 22"
+        width="6"
+        height="20"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M 3.4 2.2 C 2.6 8.2, 3.6 13.8, 2.8 19.8" />
+      </svg>
+
+      <span class="amber-note-like-count" aria-live="polite">
+        {countLabel}
+      </span>
+    </button>
+  )
+}
+
+<script>
+  import "./note-like";
+</script>

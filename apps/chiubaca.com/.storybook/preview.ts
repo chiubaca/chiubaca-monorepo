@@ -5,6 +5,7 @@ import StoryFrame from "./StoryFrame.astro";
 import "../src/components/journal/appearance";
 import "../src/components/journal/code-copy";
 import "../src/components/journal/notation";
+import "../src/components/journal/note-like";
 import "../src/components/journal/photo-tape";
 import "../src/components/journal/rough-table";
 import "../src/components/journal/sidenotes";

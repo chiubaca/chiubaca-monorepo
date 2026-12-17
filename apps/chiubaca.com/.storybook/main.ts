@@ -30,6 +30,7 @@ const config: StorybookConfig = {
   },
   core: {
     disableTelemetry: true,
+    allowedHosts: [".ts.net", "100.123.70.76"],
     builder: {
       name: "@storybook/builder-vite",
       options: { viteConfigPath: ".storybook/vite.config.ts" },

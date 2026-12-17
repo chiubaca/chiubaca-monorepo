@@ -2,6 +2,7 @@
 import DoodleArrow from "./DoodleArrow.astro";
 import JournalArt from "./JournalArt.astro";
 import JournalShell from "./JournalShell.astro";
+import NoteLikeButton from "./NoteLikeButton.astro";
 import NoteTags from "./NoteTags.astro";
 import LiveReaders from "../live-viewers/LiveReaders.astro";
 import type { PermanentNotePageProps } from "./types";
@@ -36,6 +37,7 @@ const breadcrumbs = [
             <time datetime={publishedDate.toISOString()}>{dateFormat.format(publishedDate)}</time>
             <span>{readingMinutes} min read</span>
           </div>
+          {changed && <p class="amber-colophon-updated"><span class="amber-badge amber-badge--meta">Last updated</span> <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></p>}
           <NoteTags tags={tags} />
         </div>
       </div>
@@ -47,8 +49,7 @@ const breadcrumbs = [
       <footer class="amber-article-colophon">
         <div>
           <p class="amber-eyebrow">Thanks for reading</p>
-          <p>Written by Alex Chiu.</p>
-          {changed && <p class="amber-colophon-updated"><span class="amber-badge amber-badge--meta">Last updated</span> <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></p>}
+          {slug ? <NoteLikeButton slug={slug} /> : <NoteLikeButton preview count={12} />}
         </div>
         <a href="/blogs/"><DoodleArrow direction="west" /> All writing</a>
       </footer>

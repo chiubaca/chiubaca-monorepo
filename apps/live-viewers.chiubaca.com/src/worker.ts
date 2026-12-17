@@ -2,6 +2,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
 import { HttpServerRequest } from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
+import NoteLikes, { normalizeVoterId } from "./note-likes.ts";
 import Presence from "./presence.ts";
 
 const SLUG_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9/_-]{0,199}$/;
@@ -57,12 +58,18 @@ const json = (
     },
   });
 
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+};
+
 /**
- * Realtime presence + chat worker for chiubaca.com blog posts.
+ * Realtime presence, chat, and permanent-note likes worker for chiubaca.com.
  *
- * GET /ws/<slug>       — WebSocket upgrade routed to the Presence Durable Object for that blog.
- * GET /presence/<slug> — JSON snapshot of readers currently in the room.
- * GET /                — small service description / health check.
+ * GET  /ws/<slug>       — WebSocket upgrade routed to the Presence Durable Object for that blog.
+ * GET  /presence/<slug> — JSON snapshot of readers currently in the room.
+ * GET  /likes/<slug>    — Durable like count (+ whether the optional voter has liked it).
+ * POST /likes/<slug>    — Toggle a voter's like in NoteLikes and broadcast the new count.
+ * GET  /                — small service description / health check.
  */
 export default Cloudflare.Worker(
   "LiveViewers",
@@ -79,6 +86,7 @@ export default Cloudflare.Worker(
   },
   Effect.gen(function* () {
     const presence = yield* Presence;
+    const noteLikes = yield* NoteLikes;
 
     return {
       fetch: Effect.gen(function* () {
@@ -89,9 +97,9 @@ export default Cloudflare.Worker(
           return HttpServerResponse.empty({
             status: 204,
             headers: {
-              "access-control-allow-origin": "*",
-              "access-control-allow-methods": "GET, OPTIONS",
-              "access-control-allow-headers": "content-type",
+              ...corsHeaders,
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-headers": "content-type, x-voter-id",
               "access-control-max-age": "86400",
             },
           });
@@ -131,8 +139,46 @@ export default Cloudflare.Worker(
 
           const snapshot = yield* presence.getByName(slug).getPresenceForSlug(slug);
           return json(snapshot, {
-            headers: { "access-control-allow-origin": "*" },
+            headers: corsHeaders,
           });
+        }
+
+        if (url.pathname.startsWith("/likes/")) {
+          if (!isAllowedOrigin(request.headers.origin)) {
+            return json({ error: "Origin not allowed" }, { status: 403, headers: corsHeaders });
+          }
+          const slug = parseSlug(url.pathname.slice("/likes/".length));
+          if (!slug) {
+            return json({ error: "Invalid blog slug" }, { status: 400, headers: corsHeaders });
+          }
+
+          if (request.method === "GET") {
+            const rawVoter =
+              url.searchParams.get("voter") ?? request.headers["x-voter-id"] ?? undefined;
+            const voterId = normalizeVoterId(rawVoter);
+            const state = yield* noteLikes.getByName(slug).getLikes(voterId);
+            return json({ slug, ...state }, { headers: corsHeaders });
+          }
+
+          if (request.method === "POST") {
+            const body = yield* request.json.pipe(Effect.catch(() => Effect.succeed(undefined)));
+            const bodyVoter =
+              typeof body === "object" && body !== null && "voterId" in body
+                ? (body as { voterId?: unknown }).voterId
+                : undefined;
+            const voterId = normalizeVoterId(
+              bodyVoter ?? url.searchParams.get("voter") ?? request.headers["x-voter-id"],
+            );
+            if (!voterId) {
+              return json({ error: "Invalid voterId" }, { status: 400, headers: corsHeaders });
+            }
+
+            const state = yield* noteLikes.getByName(slug).toggleLike(voterId);
+            yield* presence.getByName(slug).broadcastLikes(state.count).pipe(Effect.ignore);
+            return json({ slug, ...state }, { headers: corsHeaders });
+          }
+
+          return json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
         }
 
         return json({ error: "Not found" }, { status: 404 });

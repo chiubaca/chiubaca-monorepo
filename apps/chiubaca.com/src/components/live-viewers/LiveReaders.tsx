@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { NOTE_LIKES_EVENT, type NoteLikesEventDetail } from "../journal/note-like";
 import PresenceWidget from "./PresenceWidget";
 import {
   cloudLifetimeMs,
@@ -18,6 +19,7 @@ type ServerMessage =
   | { type: "welcome"; you: Reader; readers: Reader[] }
   | { type: "presence"; readers: Reader[] }
   | { type: "chat"; message: ChatMessage }
+  | { type: "likes"; count: number }
   | { type: "pong" };
 
 interface StoredIdentity {
@@ -145,6 +147,10 @@ const parseServerMessage = (data: string): ServerMessage | undefined => {
     }
     return { type: "chat", message: { id, readerId, name, text, sentAt } };
   }
+  if (parsed.type === "likes") {
+    if (typeof parsed.count !== "number" || !Number.isFinite(parsed.count)) return undefined;
+    return { type: "likes", count: parsed.count };
+  }
   if (parsed.type === "pong") return { type: "pong" };
   return undefined;
 };
@@ -230,6 +236,14 @@ export default function LiveReaders({ slug, endpoint }: LiveReadersProps) {
       }
       if (message.type === "presence") {
         setReaders(message.readers);
+        return;
+      }
+      if (message.type === "likes") {
+        window.dispatchEvent(
+          new CustomEvent<NoteLikesEventDetail>(NOTE_LIKES_EVENT, {
+            detail: { slug, count: message.count },
+          }),
+        );
         return;
       }
       if (message.type === "chat") {

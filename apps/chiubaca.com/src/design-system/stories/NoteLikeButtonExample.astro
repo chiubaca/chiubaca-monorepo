@@ -1,0 +1,41 @@
+---
+import DoodleArrow from "../../components/journal/DoodleArrow.astro";
+import NoteLikeButton from "../../components/journal/NoteLikeButton.astro";
+
+interface Props {
+  count?: number | null;
+  liked?: boolean;
+  pending?: boolean;
+  inColophon?: boolean;
+}
+
+const { count = 12, liked = false, pending = false, inColophon = false } = Astro.props;
+---
+
+<div class="amber-like-story">
+  {
+    inColophon ? (
+      <footer class="amber-article-colophon amber-like-story-colophon">
+        <div>
+          <p class="amber-eyebrow">Thanks for reading</p>
+          <NoteLikeButton preview count={count} liked={liked} pending={pending} />
+        </div>
+        <a href="/blogs/">
+          <DoodleArrow direction="west" /> All writing
+        </a>
+      </footer>
+    ) : (
+      <NoteLikeButton preview count={count} liked={liked} pending={pending} />
+    )
+  }
+</div>
+
+<style>
+  .amber-like-story {
+    max-inline-size: var(--amber-measure-reading);
+  }
+
+  .amber-like-story-colophon {
+    margin-block-start: 0;
+  }
+</style>

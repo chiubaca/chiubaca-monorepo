@@ -8,10 +8,15 @@ Alchemy + Effect TS infrastructure for the blog's live reader tracker and chat.
   - Accepts hibernatable WebSockets via `Cloudflare.upgrade()`.
   - Tracks connected readers from socket attachments (survives hibernation; no storage required).
   - Broadcasts a `presence` message whenever a reader joins or leaves.
-  - Relays live `chat` messages between readers in the same blog room.
-- **LiveViewers Worker** (`src/worker.ts`): routes requests to the matching `Presence` instance.
+  - Relays live `chat` messages and `likes` count updates between readers in the same blog room.
+- **NoteLikes Durable Object** (`src/note-likes.ts`): one SQLite-backed instance per permanent note slug, addressed with `getByName(slug)`.
+  - Persists one toggleable like per anonymous `voterId` in SQLite (`likes` table).
+  - Kept separate from `Presence` so ephemeral presence/chat never owns durable user data.
+- **LiveViewers Worker** (`src/worker.ts`): routes requests to the matching `Presence` and `NoteLikes` instances.
   - `GET /ws/<slug>` — WebSocket upgrade (used by the Astro island on chiubaca.com).
   - `GET /presence/<slug>` — JSON snapshot: `{ slug, readers: [{ id, name }] }`.
+  - `GET /likes/<slug>?voter=<voterId>` — durable like state: `{ slug, count, liked }`.
+  - `POST /likes/<slug>` — body `{ voterId }`; toggles the voter's like, broadcasts the new count to `Presence`, and returns `{ slug, count, liked }`.
   - `GET /` — health check.
 - **Alchemy Stack** (`alchemy.run.ts`): deploys the Worker with the custom domain `live-viewers.chiubaca.com` and Cloudflare state.
 
@@ -35,6 +40,7 @@ Server → client messages:
 - `{ type: "welcome", you: { id, name }, readers: [...] }`
 - `{ type: "presence", readers: [...] }`
 - `{ type: "chat", message: { id, readerId, name, text, sentAt } }`
+- `{ type: "likes", count }`
 - `{ type: "pong" }`
 
 Client → server messages:
