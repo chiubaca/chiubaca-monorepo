@@ -204,7 +204,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding: var(--amber-space-1) 0.25em;
+  margin-inline: -0.2em;
   color: var(--amber-color-text-muted);
+  text-decoration: none;
+  background: var(--amber-doodle-marker) no-repeat 0 50% / 0% 100%;
+  transition:
+    background-size var(--amber-duration-draw) var(--amber-ease-out),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-breadcrumb-current:is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: var(--amber-color-text);
 }
 
 .amber-bio {

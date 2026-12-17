@@ -25,10 +25,17 @@ const { items, homeHref = "/" } = Astro.props;
               <span class="amber-breadcrumb-sep" aria-hidden="true">/</span>
               {!isLast && item.href ? (
                 <a class="amber-breadcrumb-link" href={item.href}>{item.label}</a>
-              ) : (
-                <span class="amber-breadcrumb-current" aria-current={isLast ? "page" : undefined}>
+              ) : isLast ? (
+                <a
+                  class="amber-breadcrumb-current"
+                  href={item.href ?? "#"}
+                  aria-current="page"
+                  data-scroll-top={item.href ? undefined : "true"}
+                >
                   {item.label}
-                </span>
+                </a>
+              ) : (
+                <span class="amber-breadcrumb-current">{item.label}</span>
               )}
             </li>
           );

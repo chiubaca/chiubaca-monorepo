@@ -6,7 +6,18 @@ export function registerStickyBreadcrumb() {
   class AmberStickyBreadcrumb extends HTMLElement {
     private observer?: IntersectionObserver;
 
+    private onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('a[data-scroll-top="true"]');
+      if (!link) return;
+      event.preventDefault();
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    };
+
     connectedCallback() {
+      this.addEventListener("click", this.onClick);
       const page = this.closest(".amber-page") ?? document;
       const header = page.querySelector<HTMLElement>(".amber-header");
       if (!header) return;
@@ -29,6 +40,7 @@ export function registerStickyBreadcrumb() {
     }
 
     disconnectedCallback() {
+      this.removeEventListener("click", this.onClick);
       this.observer?.disconnect();
       this.observer = undefined;
     }
