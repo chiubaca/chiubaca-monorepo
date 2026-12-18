@@ -1,0 +1,966 @@
+/* Doodlepad: full-viewport collaborative rough-sketch guestbook for Amber Journal. */
+
+.amber-page--wide:has(.amber-doodlepad) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  min-block-size: 100svh;
+  overflow: hidden;
+}
+
+.amber-page--wide:has(.amber-doodlepad) > .amber-header {
+  flex-shrink: 0;
+}
+
+.amber-page--wide:has(.amber-doodlepad) > main {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.amber-page--wide:has(.amber-doodlepad) > .amber-footer {
+  display: none;
+}
+
+.amber-doodlepad {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+/* Curated ink & chalk palette (adapts cleanly between notebook paper and blackboard). */
+.amber-doodle-ink--ink {
+  --doodle-ink: light-dark(#303d36, #f3f1ea);
+}
+
+.amber-doodle-ink--ochre {
+  --doodle-ink: light-dark(#856230, #f2d085);
+}
+
+.amber-doodle-ink--terracotta {
+  --doodle-ink: light-dark(#a64432, #f29a86);
+}
+
+.amber-doodle-ink--pine {
+  --doodle-ink: light-dark(#2a6b58, #8fd6be);
+}
+
+.amber-doodle-ink--cobalt {
+  --doodle-ink: light-dark(#35568a, #9ec2f5);
+}
+
+.amber-doodle-ink--plum {
+  --doodle-ink: light-dark(#74457a, #dba8e0);
+}
+
+.amber-doodle-ink {
+  color: var(--doodle-ink);
+}
+
+/* Full-view drawing viewport (clips the larger pannable world) */
+.amber-doodlepad-sheet {
+  position: relative;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  background-color: var(--amber-color-page);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* Pannable world sheet (centered at 0,0 offset; pans via --pan-x / --pan-y) */
+.amber-doodlepad-world {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--world-w, 2200px);
+  block-size: var(--world-h, 1400px);
+  background-color: var(--amber-color-surface);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--amber-color-text-muted) 22%, transparent) 1px,
+    transparent 1.1px
+  );
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  border: 1.5px dashed color-mix(in oklab, var(--amber-color-control-border) 45%, transparent);
+  transform: translate3d(calc(-50% + var(--pan-x, 0px)), calc(-50% + var(--pan-y, 0px)), 0);
+  will-change: transform;
+}
+
+.amber-doodlepad-recenter {
+  position: absolute;
+  inset-block-start: var(--amber-space-3);
+  inset-inline-start: var(--amber-space-4);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0 var(--amber-space-3);
+  border: var(--amber-border-width) solid var(--amber-color-control-border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--amber-color-surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  font-weight: var(--amber-weight-medium);
+  cursor: pointer;
+}
+
+.amber-doodlepad-recenter[hidden] {
+  display: none;
+}
+
+.amber-doodlepad-recenter:hover {
+  color: var(--amber-color-text);
+  border-color: var(--amber-color-accent);
+}
+
+.amber-doodlepad-recenter:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+}
+
+/* Quiet live status tucked into the top-right corner of the canvas */
+.amber-doodlepad-status {
+  position: absolute;
+  inset-block-start: var(--amber-space-3);
+  inset-inline-end: var(--amber-space-4);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-2);
+  padding: var(--amber-space-1) var(--amber-space-3);
+  font-family: var(--amber-font-hand);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--amber-color-text-muted);
+  text-shadow: var(--amber-hand-shadow);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.amber-doodlepad-live-dot {
+  flex-shrink: 0;
+  color: light-dark(#2a6b58, #8fd6be);
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-doodlepad-live-dot-halo {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25;
+  opacity: 0.45;
+  transform-origin: center;
+  animation: amber-doodle-pulse 2.8s ease-in-out infinite;
+}
+
+.amber-doodlepad-live-dot-core {
+  fill: currentcolor;
+}
+
+@keyframes amber-doodle-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+/* SVG committed & draft layers + live drawing canvas */
+.amber-doodlepad-layer,
+.amber-doodlepad-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+
+.amber-doodlepad-layer {
+  pointer-events: none;
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-doodlepad-layer--committed {
+  z-index: 1;
+}
+
+.amber-doodlepad-layer--draft {
+  z-index: 2;
+}
+
+.amber-doodlepad-canvas {
+  z-index: 3;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.amber-doodlepad[data-mode="pan"] .amber-doodlepad-canvas,
+.amber-doodlepad[data-space-pan="true"] .amber-doodlepad-canvas {
+  cursor: grab;
+}
+
+.amber-doodlepad[data-panning="true"] .amber-doodlepad-canvas {
+  cursor: grabbing;
+}
+
+.amber-doodlepad[data-sign-in-open="true"] .amber-doodlepad-canvas {
+  pointer-events: none;
+}
+
+/* Empty sheet hint */
+.amber-doodlepad-empty-hint {
+  position: absolute;
+  inset-block-start: 46%;
+  inset-inline-start: 50%;
+  z-index: 1;
+  margin: 0;
+  translate: -50% -50%;
+  rotate: -1.5deg;
+  font-family: var(--amber-font-hand);
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2.1rem);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--amber-color-text-muted);
+  opacity: 0.72;
+  pointer-events: none;
+  padding-inline: var(--amber-space-4);
+}
+
+/* Guest name stamps pinned next to each doodle */
+.amber-doodlepad-stamps {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.amber-doodlepad-stamp {
+  position: absolute;
+  inset-inline-start: var(--stamp-x, 50%);
+  inset-block-start: var(--stamp-y, 50%);
+  translate: -50% -50%;
+  rotate: var(--stamp-rot, -2deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.48rem 0.14rem;
+  font-family: var(--amber-badge-font);
+  font-size: 0.7rem;
+  font-weight: var(--amber-weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--doodle-ink, var(--amber-badge-color));
+  background-color: color-mix(in oklab, var(--amber-color-surface) 92%, transparent);
+  background-image: var(--amber-notebook-stamp-speckle);
+  background-size: 120px 60px;
+  border: 1.5px solid color-mix(in oklab, var(--doodle-ink, currentcolor) 78%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--doodle-ink, currentcolor) 32%, transparent);
+  outline-offset: 1.5px;
+  border-radius: 2px;
+  white-space: nowrap;
+  pointer-events: auto;
+  text-shadow: var(--amber-badge-shadow);
+  transition: transform var(--amber-duration-quick) var(--amber-ease-spring);
+}
+
+.amber-doodlepad-stamp:hover {
+  transform: scale(1.06);
+}
+
+.amber-doodlepad-stamp.is-fresh {
+  animation: amber-stamp-thud 420ms var(--amber-ease-spring) both;
+}
+
+@keyframes amber-stamp-thud {
+  0% {
+    opacity: 0;
+    transform: scale(1.75) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.amber-doodlepad-stamp-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.85;
+}
+
+.amber-doodlepad-stamp-name {
+  text-transform: uppercase;
+}
+
+/* Floating bottom dock stuck to the bottom of the viewport */
+.amber-doodlepad-dock {
+  position: fixed;
+  inset-block-end: calc(var(--amber-space-4) + env(safe-area-inset-bottom, 0px));
+  inset-inline: var(--amber-space-4);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--amber-space-2);
+  pointer-events: none;
+}
+
+.amber-doodlepad-toolbar {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--amber-space-2) var(--amber-space-3);
+  max-inline-size: 100%;
+  padding: var(--amber-space-2) var(--amber-space-4);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--amber-color-surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.amber-doodlepad-toolbar-frame {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--amber-color-control-border);
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-doodlepad-frame-primary {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--amber-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+
+.amber-doodlepad-frame-secondary {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.34;
+}
+
+/* Draw / Pan mode toggle */
+.amber-doodlepad-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.amber-doodlepad-mode-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--amber-tap-target);
+  block-size: var(--amber-tap-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text-muted);
+  cursor: pointer;
+  transition: color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-doodlepad-mode-btn::before,
+.amber-doodlepad-brush::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 1.95rem;
+  block-size: 1.95rem;
+  translate: -50% -50%;
+  rotate: -5deg;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M 9 11 C 14 5.5, 25 6.5, 28.5 12 C 32 17.8, 29.5 27.5, 22.5 29.5 C 14.5 31.8, 6.5 26.8, 6.8 18.8 C 7 14.4, 7.6 12.6, 9 11 Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M 9 11 C 14 5.5, 25 6.5, 28.5 12 C 32 17.8, 29.5 27.5, 22.5 29.5 C 14.5 31.8, 6.5 26.8, 6.8 18.8 C 7 14.4, 7.6 12.6, 9 11 Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--amber-duration-quick) var(--amber-ease);
+}
+
+.amber-doodlepad-mode-btn::after,
+.amber-doodlepad-brush::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 2.05rem;
+  block-size: 2.05rem;
+  translate: -50% -50%;
+  rotate: 3deg;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M 18.8 3.6 C 27.4 3.1, 33.4 9.6, 32.6 18.6 C 31.9 27.2, 25.2 33.4, 16.8 32.5 C 8.4 31.6, 2.8 25.2, 3.6 16.8 C 4.4 8.4, 11.2 3.8, 20.6 4.2'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.1' stroke-opacity='.55' stroke-linecap='round' d='M 16.4 5.2 C 24.8 4.4, 31.4 10.6, 31 19.2 C 30.4 26.8, 23.8 31.8, 15.8 31.2 C 9.2 30.4, 4.6 24.4, 5.2 16.4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M 18.8 3.6 C 27.4 3.1, 33.4 9.6, 32.6 18.6 C 31.9 27.2, 25.2 33.4, 16.8 32.5 C 8.4 31.6, 2.8 25.2, 3.6 16.8 C 4.4 8.4, 11.2 3.8, 20.6 4.2'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.1' stroke-opacity='.55' stroke-linecap='round' d='M 16.4 5.2 C 24.8 4.4, 31.4 10.6, 31 19.2 C 30.4 26.8, 23.8 31.8, 15.8 31.2 C 9.2 30.4, 4.6 24.4, 5.2 16.4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--amber-duration-quick) var(--amber-ease);
+}
+
+.amber-doodlepad-mode-btn:hover {
+  color: var(--amber-color-text);
+}
+
+.amber-doodlepad-mode-btn:hover::before {
+  opacity: 0.09;
+}
+
+.amber-doodlepad-mode-btn[aria-checked="true"] {
+  color: var(--amber-color-accent);
+}
+
+.amber-doodlepad-mode-btn[aria-checked="true"]::before {
+  opacity: 0.16;
+}
+
+.amber-doodlepad-mode-btn[aria-checked="true"]::after {
+  opacity: 0.85;
+}
+
+.amber-doodlepad-mode-btn:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+}
+
+.amber-doodlepad-palette {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.amber-doodlepad-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--amber-tap-target);
+  block-size: var(--amber-tap-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--doodle-ink);
+  cursor: pointer;
+  transition: transform var(--amber-duration-quick) var(--amber-ease-spring);
+}
+
+.amber-doodlepad-swatch:hover {
+  transform: scale(1.1);
+}
+
+.amber-doodlepad-swatch:active {
+  transform: scale(var(--amber-press-scale));
+}
+
+.amber-doodlepad-swatch:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.amber-doodlepad-swatch-ring {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity var(--amber-duration-quick) var(--amber-ease);
+}
+
+.amber-doodlepad-swatch[aria-checked="true"] .amber-doodlepad-swatch-ring {
+  opacity: 0.95;
+}
+
+.amber-doodlepad-swatch-dab {
+  fill: currentcolor;
+  opacity: 0.92;
+}
+
+.amber-doodlepad-swatch-scribble {
+  fill: none;
+  stroke: var(--amber-color-surface);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.38;
+}
+
+.amber-doodlepad-sep {
+  inline-size: 1px;
+  block-size: 1.5rem;
+  background: var(--amber-color-border);
+}
+
+/* Brush thickness selector */
+.amber-doodlepad-brushes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.amber-doodlepad-brush {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--amber-tap-target);
+  block-size: var(--amber-tap-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text-muted);
+  cursor: pointer;
+  transition: color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-doodlepad-brush:hover {
+  color: var(--amber-color-text);
+}
+
+.amber-doodlepad-brush:hover::before {
+  opacity: 0.09;
+}
+
+.amber-doodlepad-brush[aria-checked="true"] {
+  color: var(--amber-color-accent);
+}
+
+.amber-doodlepad-brush[aria-checked="true"]::before {
+  opacity: 0.16;
+}
+
+.amber-doodlepad-brush[aria-checked="true"]::after {
+  opacity: 0.85;
+}
+
+.amber-doodlepad-brush:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+}
+
+.amber-doodlepad-brush-dot {
+  inline-size: var(--dot-size, 8px);
+  block-size: var(--dot-size, 8px);
+  border-radius: 52% 48% 45% 55% / 48% 54% 46% 52%;
+  background: currentcolor;
+}
+
+/* Undo / Clear buttons */
+.amber-doodlepad-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.amber-doodlepad-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--amber-space-1);
+  min-block-size: var(--amber-tap-target);
+  padding: 0 var(--amber-space-2);
+  border: 0;
+  border-radius: var(--amber-radius);
+  background: transparent;
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  font-weight: var(--amber-weight-medium);
+  cursor: pointer;
+  transition:
+    color var(--amber-duration) var(--amber-ease),
+    background-color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-doodlepad-tool-btn:hover:not(:disabled) {
+  color: var(--amber-color-text);
+  background: var(--amber-color-surface-muted);
+}
+
+.amber-doodlepad-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.amber-doodlepad-tool-btn:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+}
+
+/* Primary Leave doodle CTA */
+.amber-doodlepad-submit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--amber-tap-target);
+  padding: 0 var(--amber-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-summary);
+  font-weight: var(--amber-weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--amber-duration) var(--amber-ease),
+    transform var(--amber-duration-quick) var(--amber-ease-out),
+    opacity var(--amber-duration) var(--amber-ease);
+}
+
+.amber-doodlepad-submit:hover:not(:disabled) {
+  color: var(--amber-color-accent);
+  transform: translateY(-1px);
+}
+
+.amber-doodlepad-submit:active:not(:disabled) {
+  transform: scale(var(--amber-press-scale));
+}
+
+.amber-doodlepad-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.amber-doodlepad-submit:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: var(--amber-focus-offset);
+}
+
+.amber-doodlepad-submit-frame {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--amber-color-accent);
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-doodlepad-submit:disabled .amber-doodlepad-submit-frame {
+  color: var(--amber-color-control-border);
+}
+
+.amber-doodlepad-submit-primary {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-doodlepad-submit-secondary {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+/* Rough hand-drawn confirmation toast above the bottom dock */
+.amber-doodlepad-toast {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--amber-space-2);
+  max-inline-size: 100%;
+  padding: var(--amber-space-2) var(--amber-space-4);
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, var(--amber-callout-bg-tip) 94%, transparent);
+  font-family: var(--amber-font-hand);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  color: var(--amber-color-text);
+  rotate: -0.6deg;
+  pointer-events: auto;
+}
+
+.amber-doodlepad-toast[hidden] {
+  display: none;
+}
+
+.amber-doodlepad-toast-frame {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--amber-color-control-border);
+  filter: var(--amber-stroke-filter);
+}
+
+.amber-doodlepad-toast p {
+  margin: 0;
+}
+
+.amber-doodlepad-toast-again {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0 var(--amber-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-accent);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.amber-doodlepad-toast-again:hover {
+  color: var(--amber-color-accent-hover);
+}
+
+.amber-doodlepad-toast-again:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
+}
+
+/* Sign-in modal card over the board */
+.amber-doodlepad-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: var(--amber-space-4);
+  background: color-mix(in oklab, var(--amber-color-page) 68%, transparent);
+}
+
+.amber-doodlepad-modal-backdrop[hidden] {
+  display: none;
+}
+
+.amber-doodlepad-modal {
+  position: relative;
+  inline-size: min(24rem, 100%);
+  padding: var(--amber-space-6);
+  background-color: var(--amber-color-surface);
+  background-image: var(--amber-callout-bg-image);
+  background-size: var(--amber-callout-bg-size);
+  border: var(--amber-callout-border);
+  box-shadow: var(--amber-callout-shadow);
+  color: var(--amber-color-text);
+  animation: amber-modal-in 220ms var(--amber-ease-out) both;
+}
+
+@keyframes amber-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-0.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+.amber-doodlepad-modal-tape {
+  position: absolute;
+  inset-block-start: -0.65rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  rotate: -2deg;
+  inline-size: 5rem;
+  block-size: 1.35rem;
+  background: var(--amber-tape);
+  border-block: 1px solid color-mix(in oklab, var(--amber-tape-edge) 55%, transparent);
+  opacity: var(--amber-callout-tape-opacity);
+  pointer-events: none;
+}
+
+.amber-doodlepad-modal h2 {
+  margin-block: var(--amber-space-1) var(--amber-space-2);
+}
+
+.amber-doodlepad-modal-copy {
+  margin: 0 0 var(--amber-space-5);
+  font-size: var(--amber-font-size-summary);
+  line-height: var(--amber-leading-compact);
+  color: var(--amber-color-text-muted);
+}
+
+.amber-doodlepad-auth-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amber-space-3);
+}
+
+.amber-doodlepad-auth-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--amber-space-3);
+  inline-size: 100%;
+  min-block-size: var(--amber-tap-target);
+  padding: var(--amber-space-2) var(--amber-space-4);
+  border: 0;
+  background: var(--amber-color-surface);
+  color: var(--amber-color-text);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-body);
+  font-weight: var(--amber-weight-medium);
+  cursor: pointer;
+  transition:
+    transform var(--amber-duration-quick) var(--amber-ease-out),
+    background-color var(--amber-duration) var(--amber-ease),
+    color var(--amber-duration) var(--amber-ease);
+}
+
+.amber-doodlepad-auth-btn:hover {
+  background: var(--amber-color-surface-muted);
+  transform: translateY(-1px);
+}
+
+.amber-doodlepad-auth-btn:active {
+  transform: scale(var(--amber-press-scale));
+}
+
+.amber-doodlepad-auth-btn:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: var(--amber-focus-offset);
+}
+
+.amber-doodlepad-btn-frame {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  color: var(--amber-color-control-border);
+}
+
+.amber-doodlepad-btn-frame path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amber-doodlepad-auth-btn:hover .amber-doodlepad-btn-frame {
+  color: var(--amber-color-accent);
+}
+
+.amber-doodlepad-provider-icon {
+  flex-shrink: 0;
+}
+
+.amber-doodlepad-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amber-space-2);
+  margin-block-start: var(--amber-space-4);
+  padding-block-start: var(--amber-space-3);
+  border-block-start: var(--amber-border-width) dashed var(--amber-color-border);
+}
+
+.amber-doodlepad-modal-note {
+  margin: 0;
+  font-size: var(--amber-font-size-caption);
+  color: var(--amber-color-text-muted);
+}
+
+.amber-doodlepad-cancel {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding: 0 var(--amber-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-text-muted);
+  font-family: var(--amber-font-interface);
+  font-size: var(--amber-font-size-caption);
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.amber-doodlepad-cancel:hover {
+  color: var(--amber-color-text);
+}
+
+.amber-doodlepad-cancel:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: var(--amber-focus-offset);
+}
+
+/* Responsive tweaks for compact phones */
+@media (max-width: 42rem) {
+  .amber-doodlepad-dock {
+    inset-block-end: calc(var(--amber-space-2) + env(safe-area-inset-bottom, 0px));
+    inset-inline: var(--amber-space-2);
+  }
+
+  .amber-doodlepad-sep {
+    display: none;
+  }
+
+  .amber-doodlepad-toolbar {
+    gap: var(--amber-space-1) var(--amber-space-2);
+    padding: var(--amber-space-2);
+  }
+
+  .amber-doodlepad-tool-btn span {
+    display: none;
+  }
+
+  .amber-doodlepad-stamp {
+    font-size: 0.625rem;
+    padding: 0.12rem 0.36rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amber-doodlepad-live-dot-halo,
+  .amber-doodlepad-stamp.is-fresh,
+  .amber-doodlepad-modal {
+    animation: none;
+  }
+}

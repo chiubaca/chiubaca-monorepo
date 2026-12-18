@@ -11,6 +11,7 @@ import "../src/components/journal/rough-table";
 import "../src/components/journal/sidenotes";
 import "../src/components/journal/sticky-breadcrumb";
 import "../src/components/live-viewers/presence-story";
+import "../src/components/doodlepad/doodlepad-controller";
 import "../src/design-system/index.css";
 import "../src/design-system/stories/review.css";
 
