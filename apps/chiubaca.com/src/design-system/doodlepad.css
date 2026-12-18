@@ -822,6 +822,19 @@
   color: var(--amber-color-text-muted);
 }
 
+.amber-doodlepad-modal-error {
+  margin: 0 0 var(--amber-space-4);
+  padding: var(--amber-space-2) var(--amber-space-3);
+  border: 1px solid color-mix(in oklab, var(--amber-badge-draft-color) 45%, transparent);
+  border-radius: var(--amber-radius);
+  font-size: var(--amber-font-size-caption);
+  color: var(--amber-badge-draft-color);
+}
+
+.amber-doodlepad-modal-error[hidden] {
+  display: none;
+}
+
 .amber-doodlepad-auth-buttons {
   display: flex;
   flex-direction: column;

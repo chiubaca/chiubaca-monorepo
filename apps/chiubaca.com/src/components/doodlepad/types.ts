@@ -58,6 +58,10 @@ export interface DoodlepadPageProps {
     author: string;
     provider: AuthProvider;
   } | null;
+  /** Worker base URL for live WebSockets, persistence, and OAuth. */
+  endpoint?: string;
+  /** When true (Storybook), simulates auth/stamping locally without network calls. */
+  preview?: boolean;
 }
 
 export const BOARD_WIDTH = 2200;

@@ -12,12 +12,31 @@ Alchemy + Effect TS infrastructure for the blog's live reader tracker and chat.
 - **NoteLikes Durable Object** (`src/note-likes.ts`): one SQLite-backed instance per permanent note slug, addressed with `getByName(slug)`.
   - Persists one toggleable like per anonymous `voterId` in SQLite (`likes` table).
   - Kept separate from `Presence` so ephemeral presence/chat never owns durable user data.
-- **LiveViewers Worker** (`src/worker.ts`): routes requests to the matching `Presence` and `NoteLikes` instances.
+- **Doodlepad Durable Object** (`src/doodlepad.ts`): SQLite-backed + hibernatable WebSocket collaborative drawing board (`getByName("main")`).
+  - Persists stamped guest doodles (`doodles` table) with rough stroke data, colour, and verified Google/GitHub author stamp.
+  - Broadcasts live guest counts (`presence`) and newly stamped doodles (`doodle`) to all connected visitors.
+- **LiveViewers Worker** (`src/worker.ts`): routes requests to `Presence`, `NoteLikes`, and `Doodlepad`, and handles Google / GitHub OAuth (`src/oauth.ts`).
   - `GET /ws/<slug>` — WebSocket upgrade (used by the Astro island on chiubaca.com).
   - `GET /presence/<slug>` — JSON snapshot: `{ slug, readers: [{ id, name }] }`.
   - `GET /likes/<slug>?voter=<voterId>` — durable like state: `{ slug, count, liked }`.
   - `POST /likes/<slug>` — body `{ voterId }`; toggles the voter's like, broadcasts the new count to `Presence`, and returns `{ slug, count, liked }`.
+  - `GET /doodlepad/ws` — WebSocket upgrade for live board presence and new doodles.
+  - `GET /doodlepad/doodles` — JSON snapshot: `{ liveCount, doodles }`.
+  - `POST /doodlepad/doodles` — Saves a stamped doodle (requires signed `doodlepad_session` cookie).
+  - `GET /doodlepad/auth/me` — Returns `{ user: { author, provider } | null }`.
+  - `GET /doodlepad/auth/google` & `GET /doodlepad/auth/github` — Starts the OAuth popup flow.
+  - `GET /doodlepad/auth/google/callback` & `GET /doodlepad/auth/github/callback` — Completes OAuth and sets the signed `HttpOnly` session cookie.
+  - `POST /doodlepad/auth/logout` — Clears the session cookie.
   - `GET /` — health check.
+
+### Doodlepad OAuth environment variables
+
+Configure these secrets on the Worker for production Google and GitHub sign-in:
+
+- `DOODLEPAD_SESSION_SECRET` — random 32+ byte secret used to sign OAuth state & session cookies
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — callback URL: `https://live-viewers.chiubaca.com/doodlepad/auth/google/callback`
+- `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` — callback URL: `https://live-viewers.chiubaca.com/doodlepad/auth/github/callback`
+- `DOODLEPAD_DEV_AUTH=1` — optional local-dev shortcut to simulate Google/GitHub sign-in without OAuth credentials
 - **Alchemy Stack** (`alchemy.run.ts`): deploys the Worker with the custom domain `live-viewers.chiubaca.com` and Cloudflare state.
 
 ## Commands

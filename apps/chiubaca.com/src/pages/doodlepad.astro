@@ -1,0 +1,17 @@
+---
+import DoodlepadPage from "../components/doodlepad/DoodlepadPage.astro";
+import JournalLayout from "../layouts/JournalLayout.astro";
+
+const endpoint = import.meta.env.PUBLIC_LIVE_VIEWERS_URL ?? "https://live-viewers.chiubaca.com";
+---
+
+<JournalLayout
+  title="Doodlepad"
+  description="A live collaborative drawing board for visitors to leave a rough doodle with a stamp of their name."
+>
+  <DoodlepadPage doodles={[]} liveCount={1} endpoint={endpoint} preview={false} />
+</JournalLayout>
+
+<script>
+  import "../components/doodlepad/doodlepad-controller";
+</script>

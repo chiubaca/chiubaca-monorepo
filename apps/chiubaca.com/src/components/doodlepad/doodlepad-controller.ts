@@ -13,6 +13,23 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 type ToolMode = "draw" | "pan";
 
+interface AuthUser {
+  author: string;
+  provider: AuthProvider;
+}
+
+interface RemoteDoodle {
+  id: string;
+  author: string;
+  provider: AuthProvider;
+  stampX: number;
+  stampY: number;
+  rotation: number;
+  colorId: DoodleColorId;
+  createdAt: number;
+  strokes: DoodleStroke[];
+}
+
 interface DoodlepadState {
   mode: ToolMode;
   spacePan: boolean;
@@ -20,6 +37,7 @@ interface DoodlepadState {
   brushWidth: number;
   draftStrokes: DoodleStroke[];
   doodleCount: number;
+  renderedIds: Set<string>;
   drawing: boolean;
   panning: boolean;
   activePointerId: number | null;
@@ -32,6 +50,9 @@ interface DoodlepadState {
   panY: number;
   touchPointers: Map<number, { x: number; y: number }>;
   nextSeed: number;
+  user: AuthUser | null;
+  saving: boolean;
+  liveConnected: boolean;
 }
 
 const states = new WeakMap<HTMLElement, DoodlepadState>();
@@ -60,6 +81,11 @@ function getState(root: HTMLElement): DoodlepadState {
   let state = states.get(root);
   if (!state) {
     const initial = parseInitialState(root);
+    const renderedIds = new Set<string>();
+    for (const el of root.querySelectorAll<Element>("[data-doodle-id]")) {
+      const id = el.getAttribute("data-doodle-id");
+      if (id) renderedIds.add(id);
+    }
     state = {
       mode: "draw",
       spacePan: false,
@@ -67,6 +93,7 @@ function getState(root: HTMLElement): DoodlepadState {
       brushWidth: 3.8,
       draftStrokes: initial.draftStrokes,
       doodleCount: initial.doodleCount,
+      renderedIds,
       drawing: false,
       panning: false,
       activePointerId: null,
@@ -79,10 +106,39 @@ function getState(root: HTMLElement): DoodlepadState {
       panY: 0,
       touchPointers: new Map(),
       nextSeed: 1000 + Math.floor(Math.random() * 9000),
+      user: null,
+      saving: false,
+      liveConnected: false,
     };
     states.set(root, state);
   }
   return state;
+}
+
+function isPreviewMode(root: HTMLElement): boolean {
+  return root.dataset.preview !== "false" || !root.dataset.endpoint;
+}
+
+function getEndpoint(root: HTMLElement): string {
+  return (root.dataset.endpoint ?? "").replace(/\/+$/, "");
+}
+
+function setModalError(root: HTMLElement, message: string | null): void {
+  const el = root.querySelector<HTMLElement>("[data-doodlepad-error]");
+  if (!el) return;
+  if (message) {
+    el.textContent = message;
+    el.hidden = false;
+  } else {
+    el.textContent = "";
+    el.hidden = true;
+  }
+}
+
+function setLiveCount(root: HTMLElement, count: number): void {
+  const label = root.querySelector<HTMLElement>("[data-doodlepad-live-label]");
+  if (!label) return;
+  label.textContent = count <= 1 ? "Board open" : `${count} guests doodling`;
 }
 
 function applyPan(root: HTMLElement, state: DoodlepadState, nextX: number, nextY: number): void {
@@ -132,9 +188,9 @@ function syncControls(root: HTMLElement, state: DoodlepadState): void {
   const submit = root.querySelector<HTMLButtonElement>("[data-doodlepad-submit]");
   const empty = root.querySelector<HTMLElement>("[data-doodlepad-empty]");
 
-  if (undo) undo.disabled = !hasDraft;
-  if (clear) clear.disabled = !hasDraft;
-  if (submit) submit.disabled = !hasDraft;
+  if (undo) undo.disabled = !hasDraft || state.saving;
+  if (clear) clear.disabled = !hasDraft || state.saving;
+  if (submit) submit.disabled = !hasDraft || state.saving;
   if (empty) empty.hidden = hasDraft || state.doodleCount > 0;
 }
 
@@ -143,6 +199,7 @@ function setModalOpen(root: HTMLElement, open: boolean): void {
   const modal = root.querySelector<HTMLElement>("[data-doodlepad-modal]");
   if (!modal) return;
   modal.hidden = !open;
+  if (!open) setModalError(root, null);
   if (open) {
     const firstBtn = modal.querySelector<HTMLButtonElement>("[data-doodlepad-auth]");
     firstBtn?.focus({ preventScroll: true });
@@ -184,6 +241,79 @@ function createProviderIcon(provider: AuthProvider): SVGSVGElement {
   );
   svg.appendChild(path);
   return svg;
+}
+
+function appendStampElement(
+  root: HTMLElement,
+  params: {
+    author: string;
+    provider: AuthProvider;
+    colorId: DoodleColorId;
+    stampX: number;
+    stampY: number;
+    rotation: number;
+    fresh: boolean;
+    label: string;
+  },
+): void {
+  const stampsLayer = root.querySelector<HTMLElement>("[data-doodlepad-stamps]");
+  if (!stampsLayer) return;
+
+  const providerLabel = params.provider === "github" ? "GitHub" : "Google";
+  const stamp = document.createElement("div");
+  stamp.className = `amber-doodlepad-stamp amber-doodle-ink--${params.colorId}${params.fresh ? " is-fresh" : ""}`;
+  stamp.style.setProperty("--stamp-x", `${params.stampX}px`);
+  stamp.style.setProperty("--stamp-y", `${params.stampY}px`);
+  stamp.style.setProperty("--stamp-rot", `${params.rotation}deg`);
+  stamp.title = `Doodle by ${params.author} (${providerLabel} · ${params.label})`;
+
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "amber-doodlepad-stamp-icon";
+  iconWrap.setAttribute("aria-hidden", "true");
+  iconWrap.appendChild(createProviderIcon(params.provider));
+
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "amber-doodlepad-stamp-name";
+  nameSpan.textContent = params.author;
+
+  stamp.appendChild(iconWrap);
+  stamp.appendChild(nameSpan);
+  stampsLayer.appendChild(stamp);
+}
+
+function renderRemoteDoodle(
+  root: HTMLElement,
+  state: DoodlepadState,
+  doodle: RemoteDoodle,
+  fresh: boolean,
+): void {
+  if (state.renderedIds.has(doodle.id)) return;
+  state.renderedIds.add(doodle.id);
+
+  const committedSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-committed]");
+  if (committedSvg) {
+    const guestGroup = document.createElementNS(SVG_NS, "g");
+    guestGroup.setAttribute("class", "amber-doodlepad-guest-group");
+    guestGroup.dataset.doodleId = doodle.id;
+    for (const stroke of doodle.strokes) {
+      guestGroup.appendChild(createRoughStrokeGroup(stroke));
+    }
+    committedSvg.appendChild(guestGroup);
+  }
+
+  appendStampElement(root, {
+    author: doodle.author,
+    provider: doodle.provider,
+    colorId: doodle.colorId,
+    stampX: doodle.stampX,
+    stampY: doodle.stampY,
+    rotation: doodle.rotation,
+    fresh,
+    label: fresh ? "just now" : "saved",
+  });
+
+  state.doodleCount += 1;
+  syncControls(root, state);
 }
 
 function clientToWorldPoint(canvas: HTMLCanvasElement, event: PointerEvent): DoodlePoint {
@@ -244,7 +374,35 @@ function drawLivePreview(
   ctx.restore();
 }
 
-function commitDraftWithStamp(root: HTMLElement, provider: AuthProvider): void {
+function showThankYouToast(root: HTMLElement): void {
+  const toast = root.querySelector<HTMLElement>("[data-doodlepad-toast]");
+  const toastText = root.querySelector<HTMLElement>("[data-doodlepad-toast-text]");
+  if (toast && toastText) {
+    toastText.textContent = "Thanks for the doodle!";
+    toast.hidden = false;
+  }
+}
+
+function computeDraftMetadata(state: DoodlepadState): {
+  stampX: number;
+  stampY: number;
+  rotation: number;
+  colorId: DoodleColorId;
+} {
+  const primaryColor = state.draftStrokes[state.draftStrokes.length - 1]?.colorId ?? state.colorId;
+  const bounds = strokesBounds(state.draftStrokes);
+  const rawX = bounds ? bounds.maxX - 10 : BOARD_WIDTH / 2;
+  const rawY = bounds ? bounds.maxY + 26 : BOARD_HEIGHT / 2 + 40;
+  return {
+    stampX: Math.max(96, Math.min(BOARD_WIDTH - 96, Math.round(rawX * 10) / 10)),
+    stampY: Math.max(44, Math.min(BOARD_HEIGHT - 44, Math.round(rawY * 10) / 10)),
+    rotation: Math.round((Math.random() * 5 - 2.5) * 10) / 10,
+    colorId: primaryColor,
+  };
+}
+
+/** Local preview-only stamping (Storybook). */
+function commitDraftLocally(root: HTMLElement, provider: AuthProvider): void {
   const state = getState(root);
   if (state.draftStrokes.length === 0) {
     setModalOpen(root, false);
@@ -252,62 +410,215 @@ function commitDraftWithStamp(root: HTMLElement, provider: AuthProvider): void {
   }
 
   const author = provider === "github" ? "@alexchen" : "Alex Chen";
-  const providerLabel = provider === "github" ? "GitHub" : "Google";
-  const primaryColor = state.draftStrokes[state.draftStrokes.length - 1]?.colorId ?? state.colorId;
-  const bounds = strokesBounds(state.draftStrokes);
+  const meta = computeDraftMetadata(state);
+  const id = `guest-${Date.now()}`;
 
   const draftSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-draft]");
   const committedSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-committed]");
   if (draftSvg && committedSvg) {
     const guestGroup = document.createElementNS(SVG_NS, "g");
     guestGroup.setAttribute("class", "amber-doodlepad-guest-group");
-    guestGroup.dataset.doodleId = `guest-${Date.now()}`;
+    guestGroup.dataset.doodleId = id;
     while (draftSvg.firstChild) {
       guestGroup.appendChild(draftSvg.firstChild);
     }
     committedSvg.appendChild(guestGroup);
   }
 
-  const stampsLayer = root.querySelector<HTMLElement>("[data-doodlepad-stamps]");
-  if (stampsLayer) {
-    const rawX = bounds ? bounds.maxX - 10 : BOARD_WIDTH / 2;
-    const rawY = bounds ? bounds.maxY + 26 : BOARD_HEIGHT / 2 + 40;
-    const clampedX = Math.max(96, Math.min(BOARD_WIDTH - 96, rawX));
-    const clampedY = Math.max(44, Math.min(BOARD_HEIGHT - 44, rawY));
-    const rotation = (Math.random() * 5 - 2.5).toFixed(1);
-
-    const stamp = document.createElement("div");
-    stamp.className = `amber-doodlepad-stamp amber-doodle-ink--${primaryColor} is-fresh`;
-    stamp.style.setProperty("--stamp-x", `${clampedX}px`);
-    stamp.style.setProperty("--stamp-y", `${clampedY}px`);
-    stamp.style.setProperty("--stamp-rot", `${rotation}deg`);
-    stamp.title = `Doodle by ${author} (${providerLabel} · just now)`;
-
-    const iconWrap = document.createElement("span");
-    iconWrap.className = "amber-doodlepad-stamp-icon";
-    iconWrap.setAttribute("aria-hidden", "true");
-    iconWrap.appendChild(createProviderIcon(provider));
-
-    const nameSpan = document.createElement("span");
-    nameSpan.className = "amber-doodlepad-stamp-name";
-    nameSpan.textContent = author;
-
-    stamp.appendChild(iconWrap);
-    stamp.appendChild(nameSpan);
-    stampsLayer.appendChild(stamp);
-  }
+  state.renderedIds.add(id);
+  appendStampElement(root, {
+    author,
+    provider,
+    colorId: meta.colorId,
+    stampX: meta.stampX,
+    stampY: meta.stampY,
+    rotation: meta.rotation,
+    fresh: true,
+    label: "just now",
+  });
 
   state.doodleCount += 1;
   state.draftStrokes = [];
   syncControls(root, state);
   setModalOpen(root, false);
+  showThankYouToast(root);
+}
 
-  const toast = root.querySelector<HTMLElement>("[data-doodlepad-toast]");
-  const toastText = root.querySelector<HTMLElement>("[data-doodlepad-toast-text]");
-  if (toast && toastText) {
-    toastText.textContent = "Thanks for the doodle!";
-    toast.hidden = false;
+/** Persist the guest's draft to the Durable Object via POST /doodlepad/doodles. */
+async function submitDraftToBackend(root: HTMLElement): Promise<boolean> {
+  const state = getState(root);
+  if (state.draftStrokes.length === 0 || state.saving) return false;
+
+  const endpoint = getEndpoint(root);
+  const meta = computeDraftMetadata(state);
+
+  state.saving = true;
+  syncControls(root, state);
+  setModalError(root, null);
+
+  try {
+    const res = await fetch(`${endpoint}/doodlepad/doodles`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        strokes: state.draftStrokes,
+        stampX: meta.stampX,
+        stampY: meta.stampY,
+        rotation: meta.rotation,
+        colorId: meta.colorId,
+      }),
+    });
+
+    if (res.status === 401) {
+      state.user = null;
+      return false;
+    }
+
+    if (!res.ok) {
+      const errData = (await res.json().catch(() => ({}))) as { error?: string };
+      setModalError(root, errData.error ?? "Could not save your doodle. Please try again.");
+      return false;
+    }
+
+    const data = (await res.json()) as { doodle?: RemoteDoodle };
+    const draftSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-draft]");
+    if (draftSvg) draftSvg.replaceChildren();
+    state.draftStrokes = [];
+
+    if (data.doodle) {
+      renderRemoteDoodle(root, state, data.doodle, true);
+    }
+
+    setModalOpen(root, false);
+    showThankYouToast(root);
+    return true;
+  } catch {
+    setModalError(root, "Network error while saving your doodle.");
+    return false;
+  } finally {
+    state.saving = false;
+    syncControls(root, state);
   }
+}
+
+/** Open Google or GitHub OAuth in a popup and save the doodle once authenticated. */
+function launchOAuthPopup(root: HTMLElement, provider: AuthProvider): void {
+  const endpoint = getEndpoint(root);
+  const authUrl = `${endpoint}/doodlepad/auth/${provider}?returnOrigin=${encodeURIComponent(window.location.origin)}`;
+  const endpointOrigin = new URL(endpoint).origin;
+
+  setModalError(root, null);
+
+  const width = 520;
+  const height = 640;
+  const left = Math.round(window.screenX + (window.outerWidth - width) / 2);
+  const top = Math.round(window.screenY + (window.outerHeight - height) / 2);
+  const popup = window.open(
+    authUrl,
+    "doodlepad-auth",
+    `width=${width},height=${height},left=${left},top=${top},popup=yes`,
+  );
+
+  if (!popup) {
+    setModalError(root, "Please allow popups for this site to sign in.");
+    return;
+  }
+
+  const onMessage = (event: MessageEvent): void => {
+    if (event.origin !== endpointOrigin) return;
+    const data = event.data as {
+      type?: string;
+      ok?: boolean;
+      user?: AuthUser | null;
+      error?: string | null;
+    };
+    if (!data || data.type !== "doodlepad:auth") return;
+
+    window.removeEventListener("message", onMessage);
+    if (!data.ok || !data.user) {
+      setModalError(root, data.error ?? "Sign-in was cancelled or failed.");
+      return;
+    }
+
+    const state = getState(root);
+    state.user = data.user;
+    void submitDraftToBackend(root);
+  };
+
+  window.addEventListener("message", onMessage);
+}
+
+/** Connect a live (non-Storybook) Doodlepad root to WebSockets + session check. */
+function connectLiveBoard(root: HTMLElement): void {
+  const state = getState(root);
+  if (state.liveConnected || isPreviewMode(root)) return;
+  state.liveConnected = true;
+
+  const endpoint = getEndpoint(root);
+
+  // Check if visitor already has an active Google/GitHub session cookie
+  void fetch(`${endpoint}/doodlepad/auth/me`, { credentials: "include" })
+    .then((res) => (res.ok ? (res.json() as Promise<{ user?: AuthUser | null }>) : null))
+    .then((data) => {
+      if (data?.user) state.user = data.user;
+    })
+    .catch(() => {
+      // Ignore offline/network errors; sign-in modal handles auth when needed.
+    });
+
+  const wsUrl = `${endpoint.replace(/^http/, "ws")}/doodlepad/ws`;
+  let reconnectDelay = 1000;
+  let pingTimer: number | undefined;
+
+  const openSocket = (): void => {
+    if (!root.isConnected) return;
+    const ws = new WebSocket(wsUrl);
+
+    ws.addEventListener("open", () => {
+      reconnectDelay = 1000;
+      pingTimer = window.setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping" }));
+        }
+      }, 25_000);
+    });
+
+    ws.addEventListener("message", (event) => {
+      try {
+        const msg = JSON.parse(String(event.data)) as
+          | { type: "welcome"; liveCount: number; doodles: RemoteDoodle[] }
+          | { type: "presence"; liveCount: number }
+          | { type: "doodle"; doodle: RemoteDoodle }
+          | { type: "pong" };
+
+        if (msg.type === "welcome") {
+          setLiveCount(root, msg.liveCount);
+          for (const doodle of msg.doodles) {
+            renderRemoteDoodle(root, state, doodle, false);
+          }
+        } else if (msg.type === "presence") {
+          setLiveCount(root, msg.liveCount);
+        } else if (msg.type === "doodle") {
+          renderRemoteDoodle(root, state, msg.doodle, true);
+        }
+      } catch {
+        // Ignore malformed server frames.
+      }
+    });
+
+    ws.addEventListener("close", () => {
+      if (pingTimer !== undefined) {
+        window.clearInterval(pingTimer);
+        pingTimer = undefined;
+      }
+      if (!root.isConnected) return;
+      window.setTimeout(openSocket, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 15_000);
+    });
+  };
+
+  openSocket();
 }
 
 function twoFingerMidpoint(pointers: Map<number, { x: number; y: number }>): {
@@ -330,6 +641,20 @@ function installDoodlepad(): void {
   if (installed || typeof document === "undefined") return;
   installed = true;
 
+  const initLiveBoards = (): void => {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-doodlepad][data-preview="false"]',
+    )) {
+      connectLiveBoard(root);
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLiveBoards, { once: true });
+  } else {
+    initLiveBoards();
+  }
+
   document.addEventListener("pointerdown", (event) => {
     if (!(event.target instanceof HTMLCanvasElement)) return;
     if (!event.target.hasAttribute("data-doodlepad-canvas")) return;
@@ -339,11 +664,9 @@ function installDoodlepad(): void {
 
     const state = getState(root);
 
-    // Track touch pointers for two-finger panning
     if (event.pointerType === "touch") {
       state.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (state.touchPointers.size >= 2) {
-        // Cancel any in-progress single-finger stroke and switch to smooth two-finger pan
         if (state.drawing) {
           state.drawing = false;
           state.activePoints = [];
@@ -411,7 +734,6 @@ function installDoodlepad(): void {
     if (!root) return;
     const state = getState(root);
 
-    // Two-finger touch pan
     if (event.pointerType === "touch" && state.touchPointers.has(event.pointerId)) {
       state.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (state.touchPointers.size >= 2 && state.panning) {
@@ -501,7 +823,6 @@ function installDoodlepad(): void {
   document.addEventListener("pointerup", finishPointer);
   document.addEventListener("pointercancel", finishPointer);
 
-  // Two-finger trackpad scroll / mouse wheel pans the board smoothly
   document.addEventListener(
     "wheel",
     (event) => {
@@ -522,7 +843,6 @@ function installDoodlepad(): void {
     if (!root) return;
     const state = getState(root);
 
-    // Draw / Pan mode toggle
     const modeBtn = event.target.closest<HTMLButtonElement>("[data-doodlepad-mode]");
     if (modeBtn) {
       const mode = modeBtn.dataset.doodlepadMode as ToolMode | undefined;
@@ -532,13 +852,11 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Re-center board
     if (event.target.closest("[data-doodlepad-recenter]")) {
       applyPan(root, state, 0, 0);
       return;
     }
 
-    // Colour palette selection (also switches back to Draw mode if currently Panning)
     const swatch = event.target.closest<HTMLButtonElement>("[data-doodlepad-color]");
     if (swatch) {
       const colorId = swatch.dataset.doodlepadColor as DoodleColorId | undefined;
@@ -552,7 +870,6 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Brush size selection
     const brush = event.target.closest<HTMLButtonElement>("[data-doodlepad-brush]");
     if (brush) {
       const width = Number(brush.dataset.width);
@@ -566,7 +883,6 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Undo last draft stroke
     if (event.target.closest("[data-doodlepad-undo]")) {
       if (state.draftStrokes.length > 0) {
         state.draftStrokes.pop();
@@ -577,7 +893,6 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Clear all draft strokes
     if (event.target.closest("[data-doodlepad-clear]")) {
       state.draftStrokes = [];
       const draftSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-draft]");
@@ -586,15 +901,18 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Open sign-in modal
     if (event.target.closest("[data-doodlepad-submit]")) {
-      if (state.draftStrokes.length > 0) {
+      if (state.draftStrokes.length === 0) return;
+      if (!isPreviewMode(root) && state.user) {
+        void submitDraftToBackend(root).then((saved) => {
+          if (!saved && !state.user) setModalOpen(root, true);
+        });
+      } else {
         setModalOpen(root, true);
       }
       return;
     }
 
-    // Close sign-in modal via cancel button or backdrop click
     if (
       event.target.closest("[data-doodlepad-cancel]") ||
       event.target.hasAttribute("data-doodlepad-modal")
@@ -603,17 +921,19 @@ function installDoodlepad(): void {
       return;
     }
 
-    // Sign in with Google or GitHub -> stamp doodle on the board
     const authBtn = event.target.closest<HTMLButtonElement>("[data-doodlepad-auth]");
     if (authBtn) {
       const provider = authBtn.dataset.doodlepadAuth as AuthProvider | undefined;
       if (provider === "google" || provider === "github") {
-        commitDraftWithStamp(root, provider);
+        if (isPreviewMode(root)) {
+          commitDraftLocally(root, provider);
+        } else {
+          launchOAuthPopup(root, provider);
+        }
       }
       return;
     }
 
-    // Dismiss toast and draw another
     if (event.target.closest("[data-doodlepad-again]")) {
       const toast = root.querySelector<HTMLElement>("[data-doodlepad-toast]");
       if (toast) toast.hidden = true;

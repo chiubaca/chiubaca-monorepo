@@ -18,6 +18,8 @@ const {
   initialDraftStrokes = [],
   signInOpen = false,
   stampedAs = null,
+  endpoint = import.meta.env.PUBLIC_LIVE_VIEWERS_URL ?? "https://live-viewers.chiubaca.com",
+  preview = true,
 } = Astro.props as Props;
 
 const renderedDoodles = doodles.map((doodle) => ({
@@ -44,12 +46,14 @@ const initialState = JSON.stringify({
 });
 ---
 
-<JournalShell active="home" homeHref="/" writingHref="/blogs/" wide={true}>
+<JournalShell active="doodlepad" homeHref="/" writingHref="/blogs/" wide={true}>
   <h1 class="amber-visually-hidden">Doodlepad</h1>
 
   <div
     class="amber-doodlepad"
     data-doodlepad="true"
+    data-endpoint={endpoint}
+    data-preview={preview ? "true" : "false"}
     data-initial-state={initialState}
     data-has-draft={hasDraft ? "true" : "false"}
     data-sign-in-open={signInOpen ? "true" : "false"}
@@ -430,6 +434,8 @@ const initialState = JSON.stringify({
           <p class="amber-doodlepad-modal-copy">
             It will be pinned to the board with a little stamp of your name.
           </p>
+
+          <p class="amber-doodlepad-modal-error" data-doodlepad-error role="alert" hidden></p>
 
           <div class="amber-doodlepad-auth-buttons">
             <button type="button" class="amber-doodlepad-auth-btn" data-doodlepad-auth="google">

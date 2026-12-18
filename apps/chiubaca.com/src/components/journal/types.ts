@@ -28,7 +28,7 @@ export interface BreadcrumbItem {
 }
 
 export interface JournalShellProps {
-  active?: "home" | "writing" | "notes" | "memories";
+  active?: "home" | "writing" | "notes" | "memories" | "doodlepad";
   homeHref?: string;
   writingHref?: string;
   wide?: boolean;
