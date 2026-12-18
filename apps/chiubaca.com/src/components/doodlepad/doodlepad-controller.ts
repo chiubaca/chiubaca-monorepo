@@ -3,6 +3,7 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   COLOR_BY_ID,
+  DOODLE_BRUSHES,
   type AuthProvider,
   type DoodleColorId,
   type DoodlePoint,
@@ -10,6 +11,9 @@ import {
 } from "./types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const PENDING_STORAGE_KEY = "amber-doodlepad-pending";
+const MIN_ZOOM = 0.45;
+const MAX_ZOOM = 2.2;
 
 type ToolMode = "draw" | "pan";
 
@@ -30,10 +34,20 @@ interface RemoteDoodle {
   strokes: DoodleStroke[];
 }
 
+interface PendingDraftSnapshot {
+  strokes: DoodleStroke[];
+  panX: number;
+  panY: number;
+  zoom: number;
+  colorId: DoodleColorId;
+  brushIndex: number;
+}
+
 interface DoodlepadState {
   mode: ToolMode;
   spacePan: boolean;
   colorId: DoodleColorId;
+  brushIndex: number;
   brushWidth: number;
   draftStrokes: DoodleStroke[];
   doodleCount: number;
@@ -48,6 +62,11 @@ interface DoodlepadState {
   panOriginY: number;
   panX: number;
   panY: number;
+  zoom: number;
+  pinchStartDist: number;
+  pinchStartZoom: number;
+  pinchWorldX: number;
+  pinchWorldY: number;
   touchPointers: Map<number, { x: number; y: number }>;
   nextSeed: number;
   user: AuthUser | null;
@@ -90,7 +109,8 @@ function getState(root: HTMLElement): DoodlepadState {
       mode: "draw",
       spacePan: false,
       colorId: "ink",
-      brushWidth: 3.8,
+      brushIndex: 1,
+      brushWidth: DOODLE_BRUSHES[1]!.width,
       draftStrokes: initial.draftStrokes,
       doodleCount: initial.doodleCount,
       renderedIds,
@@ -104,6 +124,11 @@ function getState(root: HTMLElement): DoodlepadState {
       panOriginY: 0,
       panX: 0,
       panY: 0,
+      zoom: 1,
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      pinchWorldX: BOARD_WIDTH / 2,
+      pinchWorldY: BOARD_HEIGHT / 2,
       touchPointers: new Map(),
       nextSeed: 1000 + Math.floor(Math.random() * 9000),
       user: null,
@@ -141,24 +166,69 @@ function setLiveCount(root: HTMLElement, count: number): void {
   label.textContent = count <= 1 ? "Board open" : `${count} guests doodling`;
 }
 
-function applyPan(root: HTMLElement, state: DoodlepadState, nextX: number, nextY: number): void {
+function syncViewportCanvas(root: HTMLElement): {
+  canvas: HTMLCanvasElement;
+  dpr: number;
+  width: number;
+  height: number;
+} | null {
+  const canvas = root.querySelector<HTMLCanvasElement>("[data-doodlepad-canvas]");
+  const sheet = root.querySelector<HTMLElement>("[data-doodlepad-sheet]");
+  if (!canvas || !sheet) return null;
+
+  const rect = sheet.getBoundingClientRect();
+  const width = Math.max(1, Math.round(rect.width));
+  const height = Math.max(1, Math.round(rect.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelW = Math.round(width * dpr);
+  const pixelH = Math.round(height * dpr);
+
+  if (canvas.width !== pixelW || canvas.height !== pixelH) {
+    canvas.width = pixelW;
+    canvas.height = pixelH;
+  }
+
+  return { canvas, dpr, width, height };
+}
+
+function clearLiveCanvas(root: HTMLElement): void {
+  const canvas = root.querySelector<HTMLCanvasElement>("[data-doodlepad-canvas]");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function applyTransform(
+  root: HTMLElement,
+  state: DoodlepadState,
+  nextX: number,
+  nextY: number,
+  nextZoom = state.zoom,
+): void {
   const sheet = root.querySelector<HTMLElement>("[data-doodlepad-sheet]");
   const world = root.querySelector<HTMLElement>("[data-doodlepad-world]");
   if (!sheet || !world) return;
 
   const rect = sheet.getBoundingClientRect();
-  const maxX = Math.max(0, (BOARD_WIDTH - rect.width) / 2);
-  const maxY = Math.max(0, (BOARD_HEIGHT - rect.height) / 2);
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextZoom * 1000) / 1000));
+  const scaledW = BOARD_WIDTH * zoom;
+  const scaledH = BOARD_HEIGHT * zoom;
+  const maxX = Math.max(0, (scaledW - rect.width) / 2);
+  const maxY = Math.max(0, (scaledH - rect.height) / 2);
 
-  state.panX = Math.max(-maxX, Math.min(maxX, Math.round(nextX)));
-  state.panY = Math.max(-maxY, Math.min(maxY, Math.round(nextY)));
+  state.zoom = zoom;
+  state.panX = Math.max(-maxX, Math.min(maxX, Math.round(nextX * 10) / 10));
+  state.panY = Math.max(-maxY, Math.min(maxY, Math.round(nextY * 10) / 10));
 
   world.style.setProperty("--pan-x", `${state.panX}px`);
   world.style.setProperty("--pan-y", `${state.panY}px`);
+  world.style.setProperty("--zoom", String(state.zoom));
 
   const recenter = root.querySelector<HTMLButtonElement>("[data-doodlepad-recenter]");
   if (recenter) {
-    recenter.hidden = Math.hypot(state.panX, state.panY) < 40;
+    recenter.hidden = Math.hypot(state.panX, state.panY) < 40 && Math.abs(state.zoom - 1) < 0.04;
   }
 }
 
@@ -167,6 +237,27 @@ function setMode(root: HTMLElement, state: DoodlepadState, mode: ToolMode): void
   root.dataset.mode = mode;
   for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-doodlepad-mode]")) {
     btn.setAttribute("aria-checked", btn.dataset.doodlepadMode === mode ? "true" : "false");
+  }
+}
+
+function setBrushByIndex(root: HTMLElement, state: DoodlepadState, index: number): void {
+  const clamped = ((index % DOODLE_BRUSHES.length) + DOODLE_BRUSHES.length) % DOODLE_BRUSHES.length;
+  const brush = DOODLE_BRUSHES[clamped]!;
+  state.brushIndex = clamped;
+  state.brushWidth = brush.width;
+
+  for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-doodlepad-brush]")) {
+    btn.setAttribute("aria-checked", btn.dataset.doodlepadBrush === brush.id ? "true" : "false");
+  }
+
+  const cycleBtn = root.querySelector<HTMLButtonElement>("[data-doodlepad-brush-cycle]");
+  const cycleDot = root.querySelector<HTMLElement>("[data-doodlepad-brush-cycle-dot]");
+  if (cycleBtn) {
+    cycleBtn.setAttribute("aria-label", `Pen thickness: ${brush.label} (tap to cycle)`);
+    cycleBtn.title = `${brush.label} (tap to cycle)`;
+  }
+  if (cycleDot) {
+    cycleDot.style.setProperty("--dot-size", `${brush.dotSize}px`);
   }
 }
 
@@ -316,26 +407,75 @@ function renderRemoteDoodle(
   syncControls(root, state);
 }
 
-function clientToWorldPoint(canvas: HTMLCanvasElement, event: PointerEvent): DoodlePoint {
-  const rect = canvas.getBoundingClientRect();
-  const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * BOARD_WIDTH;
-  const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * BOARD_HEIGHT;
+/** Convert screen client coordinates into world board coordinates (accounting for pan + zoom). */
+function clientToWorldPoint(
+  root: HTMLElement,
+  state: DoodlepadState,
+  clientX: number,
+  clientY: number,
+): DoodlePoint {
+  const sheet = root.querySelector<HTMLElement>("[data-doodlepad-sheet]");
+  if (!sheet) return [BOARD_WIDTH / 2, BOARD_HEIGHT / 2];
+  const rect = sheet.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const x = BOARD_WIDTH / 2 + (clientX - cx - state.panX) / state.zoom;
+  const y = BOARD_HEIGHT / 2 + (clientY - cy - state.panY) / state.zoom;
   return [
     Math.max(0, Math.min(BOARD_WIDTH, Math.round(x * 10) / 10)),
     Math.max(0, Math.min(BOARD_HEIGHT, Math.round(y * 10) / 10)),
   ];
 }
 
+function drawSmoothPolyline(
+  ctx: CanvasRenderingContext2D,
+  points: DoodlePoint[],
+  offset = 0,
+): void {
+  if (points.length === 0) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0]![0] + offset, points[0]![1] - offset * 0.7);
+
+  if (points.length === 2) {
+    ctx.lineTo(points[1]![0] + offset, points[1]![1] - offset * 0.7);
+    ctx.stroke();
+    return;
+  }
+
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const curr = points[i]!;
+    const next = points[i + 1]!;
+    const wobble = offset ? ((i % 3) - 1) * 0.65 : 0;
+    const midX = (curr[0] + next[0]) / 2 + wobble;
+    const midY = (curr[1] + next[1]) / 2 - wobble;
+    ctx.quadraticCurveTo(curr[0] + wobble, curr[1] - wobble, midX, midY);
+  }
+  const last = points[points.length - 1]!;
+  ctx.lineTo(last[0] + offset, last[1] - offset * 0.7);
+  ctx.stroke();
+}
+
 function drawLivePreview(
-  canvas: HTMLCanvasElement,
+  root: HTMLElement,
+  state: DoodlepadState,
   points: DoodlePoint[],
   color: string,
   width: number,
 ): void {
+  const info = syncViewportCanvas(root);
+  if (!info) return;
+  const { canvas, dpr, width: viewW, height: viewH } = info;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (points.length === 0) return;
+
+  // Map world coordinates directly onto the Retina viewport canvas
+  const tx = viewW / 2 + state.panX - (BOARD_WIDTH / 2) * state.zoom;
+  const ty = viewH / 2 + state.panY - (BOARD_HEIGHT / 2) * state.zoom;
+  ctx.setTransform(dpr * state.zoom, 0, 0, dpr * state.zoom, dpr * tx, dpr * ty);
 
   ctx.save();
   ctx.strokeStyle = color;
@@ -353,24 +493,12 @@ function drawLivePreview(
     return;
   }
 
-  ctx.beginPath();
-  ctx.moveTo(points[0]![0], points[0]![1]);
-  for (let i = 1; i < points.length; i += 1) {
-    const [x, y] = points[i]!;
-    ctx.lineTo(x, y);
-  }
-  ctx.stroke();
+  drawSmoothPolyline(ctx, points, 0);
 
+  // Subtle sketchy echo pass so live strokes already feel hand-drawn
   ctx.globalAlpha = 0.35;
   ctx.lineWidth = Math.max(1, width * 0.65);
-  ctx.beginPath();
-  ctx.moveTo(points[0]![0] + 0.9, points[0]![1] - 0.7);
-  for (let i = 1; i < points.length; i += 1) {
-    const [x, y] = points[i]!;
-    const wobble = ((i % 3) - 1) * 0.7;
-    ctx.lineTo(x + wobble, y - wobble);
-  }
-  ctx.stroke();
+  drawSmoothPolyline(ctx, points, 0.85);
   ctx.restore();
 }
 
@@ -399,6 +527,45 @@ function computeDraftMetadata(state: DoodlepadState): {
     rotation: Math.round((Math.random() * 5 - 2.5) * 10) / 10,
     colorId: primaryColor,
   };
+}
+
+function savePendingDraft(state: DoodlepadState): void {
+  try {
+    const snapshot: PendingDraftSnapshot = {
+      strokes: state.draftStrokes,
+      panX: state.panX,
+      panY: state.panY,
+      zoom: state.zoom,
+      colorId: state.colorId,
+      brushIndex: state.brushIndex,
+    };
+    window.sessionStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage quota / private mode restrictions.
+  }
+}
+
+function consumePendingDraft(): PendingDraftSnapshot | null {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_STORAGE_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(PENDING_STORAGE_KEY);
+    const parsed = JSON.parse(raw) as Partial<PendingDraftSnapshot>;
+    if (!Array.isArray(parsed.strokes) || parsed.strokes.length === 0) return null;
+    return {
+      strokes: parsed.strokes,
+      panX: typeof parsed.panX === "number" ? parsed.panX : 0,
+      panY: typeof parsed.panY === "number" ? parsed.panY : 0,
+      zoom: typeof parsed.zoom === "number" ? parsed.zoom : 1,
+      colorId:
+        typeof parsed.colorId === "string" && parsed.colorId in COLOR_BY_ID
+          ? (parsed.colorId as DoodleColorId)
+          : "ink",
+      brushIndex: typeof parsed.brushIndex === "number" ? parsed.brushIndex : 1,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Local preview-only stamping (Storybook). */
@@ -502,13 +669,22 @@ async function submitDraftToBackend(root: HTMLElement): Promise<boolean> {
   }
 }
 
-/** Open Google or GitHub OAuth in a popup and save the doodle once authenticated. */
-function launchOAuthPopup(root: HTMLElement, provider: AuthProvider): void {
+/** Start Google or GitHub OAuth (same-tab redirect with draft restore on mobile; popup on desktop). */
+function launchOAuth(root: HTMLElement, provider: AuthProvider): void {
+  const state = getState(root);
   const endpoint = getEndpoint(root);
   const authUrl = `${endpoint}/doodlepad/auth/${provider}?returnOrigin=${encodeURIComponent(window.location.origin)}`;
   const endpointOrigin = new URL(endpoint).origin;
 
   setModalError(root, null);
+  savePendingDraft(state);
+
+  const preferSameTab = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 672;
+
+  if (preferSameTab) {
+    window.location.assign(authUrl);
+    return;
+  }
 
   const width = 520;
   const height = 640;
@@ -520,8 +696,9 @@ function launchOAuthPopup(root: HTMLElement, provider: AuthProvider): void {
     `width=${width},height=${height},left=${left},top=${top},popup=yes`,
   );
 
+  // Fall back to same-tab redirect if popup was blocked
   if (!popup) {
-    setModalError(root, "Please allow popups for this site to sign in.");
+    window.location.assign(authUrl);
     return;
   }
 
@@ -536,12 +713,17 @@ function launchOAuthPopup(root: HTMLElement, provider: AuthProvider): void {
     if (!data || data.type !== "doodlepad:auth") return;
 
     window.removeEventListener("message", onMessage);
+    try {
+      window.sessionStorage.removeItem(PENDING_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+
     if (!data.ok || !data.user) {
       setModalError(root, data.error ?? "Sign-in was cancelled or failed.");
       return;
     }
 
-    const state = getState(root);
     state.user = data.user;
     void submitDraftToBackend(root);
   };
@@ -549,7 +731,7 @@ function launchOAuthPopup(root: HTMLElement, provider: AuthProvider): void {
   window.addEventListener("message", onMessage);
 }
 
-/** Connect a live (non-Storybook) Doodlepad root to WebSockets + session check. */
+/** Connect a live (non-Storybook) Doodlepad root to WebSockets + session check + mobile OAuth return. */
 function connectLiveBoard(root: HTMLElement): void {
   const state = getState(root);
   if (state.liveConnected || isPreviewMode(root)) return;
@@ -557,11 +739,42 @@ function connectLiveBoard(root: HTMLElement): void {
 
   const endpoint = getEndpoint(root);
 
-  // Check if visitor already has an active Google/GitHub session cookie
+  // Check if returning from a mobile same-tab OAuth redirect
+  const url = new URL(window.location.href);
+  const authReturn = url.searchParams.get("doodlepad_auth");
+  if (authReturn) {
+    url.searchParams.delete("doodlepad_auth");
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  }
+
+  const pending = consumePendingDraft();
+  if (pending) {
+    state.draftStrokes = pending.strokes;
+    state.colorId = pending.colorId;
+    setBrushByIndex(root, state, pending.brushIndex);
+    applyTransform(root, state, pending.panX, pending.panY, pending.zoom);
+    const draftSvg = root.querySelector<SVGSVGElement>("[data-doodlepad-draft]");
+    if (draftSvg) {
+      draftSvg.replaceChildren();
+      for (const stroke of pending.strokes) {
+        draftSvg.appendChild(createRoughStrokeGroup(stroke));
+      }
+    }
+    syncControls(root, state);
+  }
+
   void fetch(`${endpoint}/doodlepad/auth/me`, { credentials: "include" })
     .then((res) => (res.ok ? (res.json() as Promise<{ user?: AuthUser | null }>) : null))
     .then((data) => {
-      if (data?.user) state.user = data.user;
+      if (data?.user) {
+        state.user = data.user;
+        if (authReturn === "ok" && state.draftStrokes.length > 0) {
+          void submitDraftToBackend(root);
+        }
+      } else if (authReturn === "error") {
+        setModalOpen(root, true);
+        setModalError(root, "Sign-in was cancelled or failed. Please try again.");
+      }
     })
     .catch(() => {
       // Ignore offline/network errors; sign-in modal handles auth when needed.
@@ -621,18 +834,20 @@ function connectLiveBoard(root: HTMLElement): void {
   openSocket();
 }
 
-function twoFingerMidpoint(pointers: Map<number, { x: number; y: number }>): {
+function twoFingerMetrics(pointers: Map<number, { x: number; y: number }>): {
   x: number;
   y: number;
+  dist: number;
 } {
-  let sumX = 0;
-  let sumY = 0;
-  for (const pt of pointers.values()) {
-    sumX += pt.x;
-    sumY += pt.y;
-  }
-  const n = Math.max(1, pointers.size);
-  return { x: sumX / n, y: sumY / n };
+  const [a, b] = Array.from(pointers.values());
+  if (!a || !b) return { x: a?.x ?? 0, y: a?.y ?? 0, dist: 1 };
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+    dist: Math.max(1, Math.hypot(dx, dy)),
+  };
 }
 
 let installed = false;
@@ -664,21 +879,23 @@ function installDoodlepad(): void {
 
     const state = getState(root);
 
+    // Track touch pointers for two-finger pinch-to-zoom + pan
     if (event.pointerType === "touch") {
       state.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (state.touchPointers.size >= 2) {
         if (state.drawing) {
           state.drawing = false;
+          state.activePointerId = null;
           state.activePoints = [];
-          const ctx = event.target.getContext("2d");
-          ctx?.clearRect(0, 0, event.target.width, event.target.height);
+          clearLiveCanvas(root);
         }
-        const mid = twoFingerMidpoint(state.touchPointers);
+        const metrics = twoFingerMetrics(state.touchPointers);
+        const [wx, wy] = clientToWorldPoint(root, state, metrics.x, metrics.y);
         state.panning = true;
-        state.panStartX = mid.x;
-        state.panStartY = mid.y;
-        state.panOriginX = state.panX;
-        state.panOriginY = state.panY;
+        state.pinchStartDist = metrics.dist;
+        state.pinchStartZoom = state.zoom;
+        state.pinchWorldX = wx;
+        state.pinchWorldY = wy;
         root.dataset.panning = "true";
         return;
       }
@@ -710,7 +927,7 @@ function installDoodlepad(): void {
 
     state.drawing = true;
     state.activePointerId = event.pointerId;
-    const pt = clientToWorldPoint(event.target, event);
+    const pt = clientToWorldPoint(root, state, event.clientX, event.clientY);
     state.activePoints = [pt];
 
     const empty = root.querySelector<HTMLElement>("[data-doodlepad-empty]");
@@ -723,7 +940,7 @@ function installDoodlepad(): void {
     }
 
     const color = resolveCanvasColor(root, state.colorId);
-    drawLivePreview(event.target, state.activePoints, color, state.brushWidth);
+    drawLivePreview(root, state, state.activePoints, color, state.brushWidth);
   });
 
   document.addEventListener("pointermove", (event) => {
@@ -734,22 +951,29 @@ function installDoodlepad(): void {
     if (!root) return;
     const state = getState(root);
 
+    // Two-finger pinch-to-zoom + pan anchored at the pinch midpoint
     if (event.pointerType === "touch" && state.touchPointers.has(event.pointerId)) {
       state.touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (state.touchPointers.size >= 2 && state.panning) {
-        const mid = twoFingerMidpoint(state.touchPointers);
-        applyPan(
-          root,
-          state,
-          state.panOriginX + (mid.x - state.panStartX),
-          state.panOriginY + (mid.y - state.panStartY),
+        const sheet = root.querySelector<HTMLElement>("[data-doodlepad-sheet]");
+        if (!sheet) return;
+        const rect = sheet.getBoundingClientRect();
+        const metrics = twoFingerMetrics(state.touchPointers);
+        const nextZoom = Math.max(
+          MIN_ZOOM,
+          Math.min(MAX_ZOOM, state.pinchStartZoom * (metrics.dist / state.pinchStartDist)),
         );
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const nextPanX = metrics.x - cx - (state.pinchWorldX - BOARD_WIDTH / 2) * nextZoom;
+        const nextPanY = metrics.y - cy - (state.pinchWorldY - BOARD_HEIGHT / 2) * nextZoom;
+        applyTransform(root, state, nextPanX, nextPanY, nextZoom);
         return;
       }
     }
 
     if (state.panning && state.activePointerId === event.pointerId) {
-      applyPan(
+      applyTransform(
         root,
         state,
         state.panOriginX + (event.clientX - state.panStartX),
@@ -760,17 +984,26 @@ function installDoodlepad(): void {
 
     if (!state.drawing || state.activePointerId !== event.pointerId) return;
 
-    const pt = clientToWorldPoint(event.target, event);
-    const prev = state.activePoints[state.activePoints.length - 1];
-    if (prev) {
-      const dx = pt[0] - prev[0];
-      const dy = pt[1] - prev[1];
-      if (dx * dx + dy * dy < 4) return;
-    }
-    state.activePoints.push(pt);
+    const samples =
+      typeof event.getCoalescedEvents === "function" ? event.getCoalescedEvents() : [event];
+    const list = samples.length > 0 ? samples : [event];
+    let added = false;
 
+    for (const sample of list) {
+      const pt = clientToWorldPoint(root, state, sample.clientX, sample.clientY);
+      const prev = state.activePoints[state.activePoints.length - 1];
+      if (prev) {
+        const dx = pt[0] - prev[0];
+        const dy = pt[1] - prev[1];
+        if (dx * dx + dy * dy < 3.5) continue;
+      }
+      state.activePoints.push(pt);
+      added = true;
+    }
+
+    if (!added) return;
     const color = resolveCanvasColor(root, state.colorId);
-    drawLivePreview(event.target, state.activePoints, color, state.brushWidth);
+    drawLivePreview(root, state, state.activePoints, color, state.brushWidth);
   });
 
   const finishPointer = (event: PointerEvent): void => {
@@ -800,9 +1033,7 @@ function installDoodlepad(): void {
 
     state.drawing = false;
     state.activePointerId = null;
-
-    const ctx = event.target.getContext("2d");
-    ctx?.clearRect(0, 0, event.target.width, event.target.height);
+    clearLiveCanvas(root);
 
     if (state.activePoints.length > 0) {
       const stroke: DoodleStroke = {
@@ -823,6 +1054,7 @@ function installDoodlepad(): void {
   document.addEventListener("pointerup", finishPointer);
   document.addEventListener("pointercancel", finishPointer);
 
+  // Trackpad scroll pans; Ctrl/Cmd + wheel zooms smoothly around cursor
   document.addEventListener(
     "wheel",
     (event) => {
@@ -831,8 +1063,23 @@ function installDoodlepad(): void {
       if (!root || root.dataset.signInOpen === "true") return;
       if (event.target.closest(".amber-doodlepad-dock")) return;
       event.preventDefault();
+
       const state = getState(root);
-      applyPan(root, state, state.panX - event.deltaX, state.panY - event.deltaY);
+      if (event.ctrlKey || event.metaKey) {
+        const sheet = root.querySelector<HTMLElement>("[data-doodlepad-sheet]");
+        if (!sheet) return;
+        const rect = sheet.getBoundingClientRect();
+        const [wx, wy] = clientToWorldPoint(root, state, event.clientX, event.clientY);
+        const factor = Math.exp(-event.deltaY * 0.004);
+        const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.zoom * factor));
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const nextPanX = event.clientX - cx - (wx - BOARD_WIDTH / 2) * nextZoom;
+        const nextPanY = event.clientY - cy - (wy - BOARD_HEIGHT / 2) * nextZoom;
+        applyTransform(root, state, nextPanX, nextPanY, nextZoom);
+      } else {
+        applyTransform(root, state, state.panX - event.deltaX, state.panY - event.deltaY);
+      }
     },
     { passive: false },
   );
@@ -853,7 +1100,7 @@ function installDoodlepad(): void {
     }
 
     if (event.target.closest("[data-doodlepad-recenter]")) {
-      applyPan(root, state, 0, 0);
+      applyTransform(root, state, 0, 0, 1);
       return;
     }
 
@@ -872,14 +1119,17 @@ function installDoodlepad(): void {
 
     const brush = event.target.closest<HTMLButtonElement>("[data-doodlepad-brush]");
     if (brush) {
-      const width = Number(brush.dataset.width);
-      if (Number.isFinite(width) && width > 0) {
-        state.brushWidth = width;
-        for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-doodlepad-brush]")) {
-          btn.setAttribute("aria-checked", btn === brush ? "true" : "false");
-        }
+      const idx = DOODLE_BRUSHES.findIndex((b) => b.id === brush.dataset.doodlepadBrush);
+      if (idx >= 0) {
+        setBrushByIndex(root, state, idx);
         if (state.mode === "pan") setMode(root, state, "draw");
       }
+      return;
+    }
+
+    if (event.target.closest("[data-doodlepad-brush-cycle]")) {
+      setBrushByIndex(root, state, state.brushIndex + 1);
+      if (state.mode === "pan") setMode(root, state, "draw");
       return;
     }
 
@@ -928,7 +1178,7 @@ function installDoodlepad(): void {
         if (isPreviewMode(root)) {
           commitDraftLocally(root, provider);
         } else {
-          launchOAuthPopup(root, provider);
+          launchOAuth(root, provider);
         }
       }
       return;
@@ -992,7 +1242,7 @@ function installDoodlepad(): void {
   window.addEventListener("resize", () => {
     for (const root of document.querySelectorAll<HTMLElement>("[data-doodlepad]")) {
       const state = getState(root);
-      applyPan(root, state, state.panX, state.panY);
+      applyTransform(root, state, state.panX, state.panY, state.zoom);
     }
   });
 }

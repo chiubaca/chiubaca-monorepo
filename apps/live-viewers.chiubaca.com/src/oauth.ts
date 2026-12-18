@@ -318,7 +318,9 @@ export const popupCompletionHtml = (params: {
     error: params.error ?? null,
   }).replaceAll("<", "\\u003c");
   const targetOrigin = JSON.stringify(params.returnOrigin).replaceAll("<", "\\u003c");
-  const fallbackUrl = JSON.stringify(`${params.returnOrigin}/doodlepad`).replaceAll("<", "\\u003c");
+  const fallbackUrl = JSON.stringify(
+    `${params.returnOrigin}/doodlepad/?doodlepad_auth=${params.ok ? "ok" : "error"}`,
+  ).replaceAll("<", "\\u003c");
 
   return `<!doctype html>
 <html lang="en">

@@ -1,5 +1,11 @@
 /* Doodlepad: full-viewport collaborative rough-sketch guestbook for Amber Journal. */
 
+/* Prevent iOS Safari / Android Chrome pull-to-refresh and rubber-banding while drawing. */
+html:has(.amber-doodlepad),
+body:has(.amber-doodlepad) {
+  overscroll-behavior: none;
+}
+
 .amber-page--wide:has(.amber-doodlepad) {
   display: flex;
   flex-direction: column;
@@ -73,10 +79,12 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: none;
 }
 
-/* Pannable world sheet (centered at 0,0 offset; pans via --pan-x / --pan-y) */
+/* Pannable & zoomable world sheet (centered at 0,0 offset; pans via --pan-x / --pan-y / --zoom) */
 .amber-doodlepad-world {
   position: absolute;
   inset-block-start: 50%;
@@ -92,7 +100,9 @@
   background-size: 24px 24px;
   background-position: 12px 12px;
   border: 1.5px dashed color-mix(in oklab, var(--amber-color-control-border) 45%, transparent);
-  transform: translate3d(calc(-50% + var(--pan-x, 0px)), calc(-50% + var(--pan-y, 0px)), 0);
+  transform: translate3d(calc(-50% + var(--pan-x, 0px)), calc(-50% + var(--pan-y, 0px)), 0)
+    scale(var(--zoom, 1));
+  transform-origin: center center;
   will-change: transform;
 }
 
@@ -323,6 +333,9 @@
   align-items: center;
   gap: var(--amber-space-2);
   pointer-events: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .amber-doodlepad-toolbar {
@@ -578,6 +591,46 @@
   block-size: var(--dot-size, 8px);
   border-radius: 52% 48% 45% 55% / 48% 54% 46% 52%;
   background: currentcolor;
+}
+
+/* Compact mobile-only brush-size cycle button */
+.amber-doodlepad-brush-cycle {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--amber-color-accent);
+  cursor: pointer;
+}
+
+.amber-doodlepad-brush-cycle::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  translate: -50% -50%;
+  rotate: 4deg;
+  background-color: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M 18.8 3.6 C 27.4 3.1, 33.4 9.6, 32.6 18.6 C 31.9 27.2, 25.2 33.4, 16.8 32.5 C 8.4 31.6, 2.8 25.2, 3.6 16.8 C 4.4 8.4, 11.2 3.8, 20.6 4.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M 18.8 3.6 C 27.4 3.1, 33.4 9.6, 32.6 18.6 C 31.9 27.2, 25.2 33.4, 16.8 32.5 C 8.4 31.6, 2.8 25.2, 3.6 16.8 C 4.4 8.4, 11.2 3.8, 20.6 4.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.amber-doodlepad-brush-cycle:focus-visible {
+  outline: var(--amber-focus-width) solid var(--amber-color-focus);
+  outline-offset: 2px;
 }
 
 /* Undo / Clear buttons */
@@ -955,12 +1008,74 @@
     display: none;
   }
 
+  .amber-doodlepad-brushes {
+    display: none;
+  }
+
+  .amber-doodlepad-brush-cycle {
+    display: inline-flex;
+    order: 2;
+  }
+
   .amber-doodlepad-toolbar {
-    gap: var(--amber-space-1) var(--amber-space-2);
-    padding: var(--amber-space-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem var(--amber-space-2);
+    inline-size: min(23rem, 100%);
+    padding: 0.45rem 0.65rem;
+  }
+
+  .amber-doodlepad-palette {
+    order: 1;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .amber-doodlepad-swatch {
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+  }
+
+  .amber-doodlepad-swatch svg {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+
+  .amber-doodlepad-modes {
+    order: 3;
+    gap: 0;
+  }
+
+  .amber-doodlepad-mode-btn {
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+  }
+
+  .amber-doodlepad-actions {
+    order: 4;
+    gap: 0;
+  }
+
+  .amber-doodlepad-tool-btn {
+    min-block-size: 2.35rem;
+    padding: 0 0.5rem;
   }
 
   .amber-doodlepad-tool-btn span {
+    display: none;
+  }
+
+  .amber-doodlepad-submit {
+    order: 5;
+    min-block-size: 2.35rem;
+    padding: 0 var(--amber-space-3);
+    font-size: var(--amber-font-size-caption);
+  }
+
+  .amber-doodlepad[data-has-draft="false"] .amber-doodlepad-submit {
     display: none;
   }
 

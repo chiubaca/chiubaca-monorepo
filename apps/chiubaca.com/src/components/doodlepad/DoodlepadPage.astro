@@ -150,15 +150,6 @@ const initialState = JSON.stringify({
           }
         </svg>
 
-        <canvas
-          class="amber-doodlepad-canvas"
-          data-doodlepad-canvas
-          width={BOARD_WIDTH}
-          height={BOARD_HEIGHT}
-          aria-label="Drawing canvas. Click or drag to sketch a doodle, or switch to Pan mode to move around."
-          role="img"
-        ></canvas>
-
         <div class="amber-doodlepad-stamps" data-doodlepad-stamps aria-label="Guest doodle stamps">
           {
             doodles.map((doodle) => (
@@ -188,6 +179,14 @@ const initialState = JSON.stringify({
           }
         </div>
       </div>
+
+      <!-- Viewport-sized Retina-sharp live drawing surface -->
+      <canvas
+        class="amber-doodlepad-canvas"
+        data-doodlepad-canvas
+        aria-label="Drawing canvas. Click or drag to sketch a doodle, or switch to Pan mode to move around."
+        role="img"
+      ></canvas>
 
       <!-- Empty board whisper -->
       <p class="amber-doodlepad-empty-hint" data-doodlepad-empty hidden={!isEmpty}>
@@ -346,6 +345,21 @@ const initialState = JSON.stringify({
               ))
             }
           </div>
+
+          <button
+            type="button"
+            class="amber-doodlepad-brush-cycle"
+            data-doodlepad-brush-cycle
+            aria-label="Pen thickness: Sketch pen (tap to cycle)"
+            title="Cycle pen thickness"
+          >
+            <span
+              class="amber-doodlepad-brush-dot"
+              data-doodlepad-brush-cycle-dot
+              style="--dot-size: 8px;"
+              aria-hidden="true"
+            />
+          </button>
 
           <span class="amber-doodlepad-sep" aria-hidden="true"></span>
 
