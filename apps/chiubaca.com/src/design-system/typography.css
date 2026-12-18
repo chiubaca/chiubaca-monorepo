@@ -1,3 +1,8 @@
+/* Reserve a consistent scrollbar gutter across tall and viewport-locked routes so the header never shifts. */
+html[data-journal-layout] {
+  scrollbar-gutter: stable;
+}
+
 .amber-theme {
   position: relative;
   overflow-x: clip;
