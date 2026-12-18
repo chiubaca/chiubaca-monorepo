@@ -63,6 +63,10 @@
   color: var(--amber-color-text-muted);
 }
 
+.amber-header nav a[aria-current] {
+  color: var(--amber-color-text);
+}
+
 /* Discreet sticky breadcrumb: full-width frosted strip with a hand-drawn rule, appearing once .amber-header scrolls out of view. */
 .amber-sticky-breadcrumb {
   position: fixed;

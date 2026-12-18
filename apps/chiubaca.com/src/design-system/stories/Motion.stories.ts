@@ -41,14 +41,14 @@ export const PlayfulMotion: Story = {
         <header class="amber-header" style="padding-block:var(--amber-space-4)">
           <a class="amber-wordmark" href="#motion">chiubaca<span class="amber-wordmark-dot">.</span>${scribbleSvg("swash")}</a>
           <nav aria-label="Motion specimen navigation">
-            <a href="#motion">Writing${scribbleSvg("underline")}</a>
+            <a href="#motion" aria-current="page">Writing${scribbleSvg("underline")}</a>
             <a href="#motion">Notes${scribbleSvg("underline")}</a>
-            <a href="#motion">Memories${scribbleSvg("underline")}</a>
+            <a href="#motion">Doodlepad${scribbleSvg("underline")}</a>
           </nav>
         </header>
         <dl class="ds-principles" style="margin-block-start:var(--amber-space-6)">
-          <div><dt>The signature</dt><dd>Hover the wordmark. A swash signs itself underneath, loop and all.</dd></div>
-          <div><dt>A steady header</dt><dd>The same header sits on every route, so a page turn never shifts it. Hovering a nav or footer link draws a single pen underline.</dd></div>
+          <div><dt>The signature</dt><dd>Hover the wordmark—or visit the homepage—and a swash signs itself underneath, loop and all.</dd></div>
+          <div><dt>You are here</dt><dd>The current page is underlined twice in pen. Hovering another page, or a footer link, draws a single underline.</dd></div>
           <div><dt>A chonky press</dt><dd>Links that behave like buttons give a little when pushed, then spring back.</dd></div>
         </dl>
       </section>
